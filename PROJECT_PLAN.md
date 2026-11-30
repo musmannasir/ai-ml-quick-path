@@ -69,4 +69,6 @@ Internal links name the clean address in clean-address builds (no redirect); sea
 
 ## 2026-11-30: fixes from the SEO and GEO audit
 
-The audit report of that day is kept outside the repository, because it quotes search figures. Done in code: fuller structured data, a corrected and longer `llms.txt`, a defining first sentence in 16 lessons, the About page dates and wording, and a one-day HSTS header. Open (owner or later): GitHub repository details, Bing Webmaster Tools and IndexNow, a named author or reviewer, outside links, source links for the 22 lessons without one, and the low-priority items L2 to L7.
+The audit report of that day is kept outside the repository, because it quotes search figures. Done in code: fuller structured data, a corrected and longer `llms.txt`, a defining first sentence in 16 lessons, the About page dates and wording, and a one-day HSTS header. Open (owner or later): Bing Webmaster Tools and IndexNow, a named author or reviewer, outside links, and the low-priority items L2 to L7.
+
+Later the same day: the 22 lessons without an outside source each got one to three further-reading links (43 sources added to `src/data/sources.mjs`), so all 73 lessons now have at least one. The box is headed "Further reading (optional)" because it holds papers and courses as well as documentation.

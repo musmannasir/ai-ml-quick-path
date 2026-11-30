@@ -201,3 +201,14 @@ HSTS header for https builds.
 
 Not done: no check with Google's Rich Results Test or another outside validator; nothing measured on the live site (not published yet); the
 16 new sentences have had no independent subject review.
+
+## Source links for 22 lessons, 2026-11-30
+
+Real results on this date: `check:links` 118 sources, 112 ok, 2 moved and 4 blocked (the same six older sources as before; all 43 new ones ok);
+build 131 pages; static checks passed on the default, clean-address and advertising builds; `check:maths` 1012 calculations, 0 problems; diagram
+check 529 diagrams, 0 problems; `check:sims` 13 simulations agree; browser tests in Microsoft Edge 141 of 141; in the browser at 360 px, all 22
+lessons show the "Further reading (optional)" box (48 links), no sideways scroll on the page checked and no console errors; local IIS deploy and
+smoke test passed. All 73 lessons now have at least one outside source link.
+
+Each new page was opened and checked for its topic words before it was registered. That is not a subject review: nobody checked that each source
+supports every statement in its lesson. Some lessons are covered only in part (for example no new source for genetic algorithms or the Kalman filter).

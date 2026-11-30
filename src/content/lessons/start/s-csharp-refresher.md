@@ -8,6 +8,7 @@ maths: none
 goal: Read and write the small amount of C# that the lessons use (records, LINQ grouping, generic methods, async tasks and spans), by comparing each idea with the Python you already know.
 prereqs:
 reviewed: 2026-11-19
+updated: 2026-11-30
 evidence: The refresher program run on your machine with the .NET SDK, plus the same four tasks written again by you in your own words and checked against the output.
 code: Python executed 2026-11-19 (examples/refreshers/refresher_csharp.py); the C# version (csharp_tasks) prints the same output when built with the .NET SDK
 ---

@@ -223,7 +223,7 @@ LESSON_ORDER.forEach((id, idx) => {
   const langOf = (t) => (t === 'Python example' ? 'python' : t.startsWith('.NET') ? 'cs' : '');
   const evidence = codeEvidence(l);
   const refs = (LESSON_REFS[id] || []).filter((r) => { if (!SOURCES[r]) { errors.push(`${l.file}: LESSON_REFS lists unknown source ${r}`); return false; } usedSources.add(r); return true; });
-  const refsHtml = refs.length ? `<aside class="refs" aria-labelledby="refs-h"><h2 id="refs-h" class="refs-title">Official documentation (optional reading)</h2><p class="small muted">You do not need these to finish the lesson. They open outside sites, which are not part of this guide.</p><ul class="refs-list">${refs.map((r) => sourceItem(r)).join('')}</ul></aside>` : '';
+  const refsHtml = refs.length ? `<aside class="refs" aria-labelledby="refs-h"><h2 id="refs-h" class="refs-title">Further reading (optional)</h2><p class="small muted">You do not need these to finish the lesson. They open outside sites, which are not part of this guide.</p><ul class="refs-list">${refs.map((r) => sourceItem(r)).join('')}</ul></aside>` : '';
   const sections = l.sections.map((s) => {
     let inner;
     const before = ctx.moments.length;

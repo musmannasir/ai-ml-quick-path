@@ -8,6 +8,7 @@ maths: algebra
 goal: Solve a linear regression with the normal equation instead of a library call, see how one change (a log link) turns it into a count model, and choose a decision threshold from the real cost of each kind of mistake.
 prereqs: ml-regression, ml-classification
 reviewed: 2026-11-18
+updated: 2026-11-30
 evidence: The same line fitted by the normal equation and by a library, with both sets of numbers shown, plus a cost table that justifies one threshold.
 code: Python executed 2026-11-18 (examples/linear-deeper/linear_deeper.py); the C# version prints the same numbers
 ---

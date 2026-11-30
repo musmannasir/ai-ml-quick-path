@@ -8,6 +8,7 @@ maths: none
 goal: Read and write the small amount of Python that the lessons use (list comprehensions, dictionaries, recursion, error handling and simple text data), by comparing each idea with the C# you already know.
 prereqs:
 reviewed: 2026-11-19
+updated: 2026-11-30
 evidence: The refresher program run on your machine, plus the same five tasks written again by you in your own words and checked against the output.
 code: Python executed 2026-11-19 (examples/refreshers/refresher_python.py); the C# version prints the same output
 ---
