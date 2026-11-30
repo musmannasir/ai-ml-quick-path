@@ -8,12 +8,12 @@ maths: basic arithmetic
 goal: Recognise the main kinds of data, tell features from labels, and split data into training, validation and test sets.
 prereqs: s-lifecycle
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-11-30
 evidence: A table of three datasets from your own work or life, with their data type, features, label and how you would split them.
 code: Python executed 2026-11-02 (quickpath.py data)
 ---
 ## In plain words
-Data comes in a few shapes. **Tabular data** is rows and columns, like a spreadsheet of customers. **Text** is emails, tickets, documents. **Images** and **video** are grids of pixels. **Audio** is sound waves. **Time series** are measurements over time, like daily sales. Tabular data is **structured**; text, images and audio are **unstructured**. In a table, each **row** is one example (one house) and each **column** is one fact about it. The columns the model uses as input are **features** (size, rooms, city). The column you want to predict is the **label** or **target** (price). You never test a model on the data it learned from, so you **split** the data: a **training set** to learn from, a **validation set** to compare ideas, and a **test set** you open only once at the end, like a final exam.
+**Data** is the recorded examples that a model learns from and is tested on. Data comes in a few shapes. **Tabular data** is rows and columns, like a spreadsheet of customers. **Text** is emails, tickets, documents. **Images** and **video** are grids of pixels. **Audio** is sound waves. **Time series** are measurements over time, like daily sales. Tabular data is **structured**; text, images and audio are **unstructured**. In a table, each **row** is one example (one house) and each **column** is one fact about it. The columns the model uses as input are **features** (size, rooms, city). The column you want to predict is the **label** or **target** (price). You never test a model on the data it learned from, so you **split** the data: a **training set** to learn from, a **validation set** to compare ideas, and a **test set** you open only once at the end, like a final exam.
 
 ```diagram compare Structured and unstructured data
 ## Structured | store

@@ -8,12 +8,12 @@ maths: algebra
 goal: Evaluate language models with perplexity, benchmarks and your own task tests, and avoid contamination and misleading comparisons.
 prereqs: llm-train-laptop
 reviewed: 2026-11-02
-updated: 2026-11-19
+updated: 2026-11-30
 evidence: An evaluation report for two models on your own 50-question task set, with failure examples and a recommendation.
 code: Perplexity values computed 2026-11-02 from the executed tiny-model run
 ---
 ## In plain words
-Different questions need different tests. **Perplexity** turns a model's loss on held-out text into "how many equally likely choices it is unsure between": lower is better. It is useful for comparing models that share a tokeniser on the same text, but says little about usefulness. **Benchmarks** are standard test sets for skills such as knowledge, reasoning or coding; they allow comparisons between models but can be **contaminated** (the test questions leaked into training data) and may not match your work. **Task evaluations** test exactly what your product needs, on your own examples; they decide in practice. **Human evaluation** catches quality that numbers miss. Results go into a **model card**: intended use, data, results and known limits.
+**Language model evaluation** means measuring how well a model does a task, with a measure that matches the question you are asking. Different questions need different tests. **Perplexity** turns a model's loss on held-out text into "how many equally likely choices it is unsure between": lower is better. It is useful for comparing models that share a tokeniser on the same text, but says little about usefulness. **Benchmarks** are standard test sets for skills such as knowledge, reasoning or coding; they allow comparisons between models but can be **contaminated** (the test questions leaked into training data) and may not match your work. **Task evaluations** test exactly what your product needs, on your own examples; they decide in practice. **Human evaluation** catches quality that numbers miss. Results go into a **model card**: intended use, data, results and known limits.
 
 ```diagram compare Four ways to evaluate a model
 ## Perplexity | process

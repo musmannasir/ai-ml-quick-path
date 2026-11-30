@@ -8,12 +8,12 @@ maths: basic arithmetic
 goal: Clean and normalise text with tokens, stop words and stemming, score generated text with BLEU, and explain how a hidden Markov model with the Viterbi algorithm finds the best tags for a sentence.
 prereqs: dl-sequences
 reviewed: 2026-11-18
-updated: 2026-11-19
+updated: 2026-11-30
 evidence: A short pipeline that tokenises, removes stop words and stems a sentence, a BLEU-2 score worked out by hand for one candidate sentence, and a Viterbi table for three words.
 code: Python executed 2026-11-18 (examples/nlp-classic/text_basics.py, standard library only); the C# version prints the same output
 ---
 ## In plain words
-Before neural networks read text, people prepared it by hand, and those steps are still useful. **Tokenising** splits text into words. **Stop words** are very common words such as "the" that carry little meaning for some tasks, so they are sometimes removed. **Stemming** and **lemmatisation** reduce words to a base form so that "dogs" and "dog" count as one. A stemmer chops endings by rule and can be rough. A lemmatiser uses a dictionary and gives real words. For comparing a machine's sentence with a human's, **BLEU** counts how many of the machine's words and word pairs also appear in the human sentence. For tagging each word with its part of speech, a **hidden Markov model** treats the tags as hidden states and uses the **Viterbi algorithm** to find the most probable chain of tags for the whole sentence.
+**Classic text processing** cleans, counts and tags text with rules and simple statistics, without neural networks. Before neural networks read text, people prepared it by hand, and those steps are still useful. **Tokenising** splits text into words. **Stop words** are very common words such as "the" that carry little meaning for some tasks, so they are sometimes removed. **Stemming** and **lemmatisation** reduce words to a base form so that "dogs" and "dog" count as one. A stemmer chops endings by rule and can be rough. A lemmatiser uses a dictionary and gives real words. For comparing a machine's sentence with a human's, **BLEU** counts how many of the machine's words and word pairs also appear in the human sentence. For tagging each word with its part of speech, a **hidden Markov model** treats the tags as hidden states and uses the **Viterbi algorithm** to find the most probable chain of tags for the whole sentence.
 
 ```diagram flow A classic text pipeline
 note: Each step makes the text simpler for the next one. Skip steps your model does not need.

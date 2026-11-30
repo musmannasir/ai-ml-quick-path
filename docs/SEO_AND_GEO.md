@@ -6,11 +6,18 @@ describe. Nobody can promise rankings or citations; links from other sites, ment
 ## What the build does (needs `SITE_URL`; Cloudflare builds also set clean addresses)
 - Canonical tag and `og:url` on every page; clean addresses (no `.html`) on Cloudflare (`WORKERS_CI`, `CF_PAGES` or `CLEAN_URLS=on`).
 - `sitemap.xml` with a real `lastmod` per page: a lesson uses its `updated` front matter date, otherwise `reviewed`; other pages use the newest lesson date.
-- Structured data (JSON-LD, schema.org, a data block that the strict CSP does not touch): `WebSite` on the home page,
-  `BreadcrumbList` on pages with breadcrumbs, `LearningResource` on every lesson.
+- Structured data (JSON-LD, schema.org, a data block that the strict CSP does not touch): the full `Organization`
+  (logo `public/assets/logo.png`, topics, and `CONTACT_EMAIL` when set) and `WebSite` on the home page, referred to by `@id`
+  elsewhere; `BreadcrumbList` on pages with breadcrumbs; `LearningResource` on every lesson (with what it teaches) and every
+  capstone; `ItemList` on part pages; `Article` on case studies; `DefinedTermSet` on the glossary. A page definition adds
+  its own data through `schema` in `src/pages/pages.mjs`. No author person, publication date or outside profile address
+  (`sameAs`) is claimed: the first two are not recorded and the third would publish a personal account, so the owner decides.
+- `Strict-Transport-Security: max-age=86400` (one day) in `_headers`, only for an https `SITE_URL`. Raise the time only after
+  the site has run well with it: a browser keeps the rule for that long.
 - Social sharing: `og:image` (`public/assets/og-image.png`, 1200 x 630, made by `scripts/make-og-image.mjs`), `twitter:card` and the matching title and description.
 - Titles: the brand suffix is added only when the whole title fits in 60 characters.
-- `llms.txt`: a plain list of the main pages and every lesson with its goal, for AI tools. An optional convention whose benefit is unproven.
+- `llms.txt`: a plain list of the main pages, every lesson with its goal, every case study and every capstone, for AI tools. An optional convention whose benefit is unproven.
+- A lesson's "In plain words" should open with one sentence that defines its topic, so that the passage can be quoted on its own.
 - `robots.txt` allows all crawlers and names the sitemap.
 - `npm run test:static` (with `SITE_URL` set) checks the JSON-LD, the image tags, title length, sitemap dates and `llms.txt`.
 

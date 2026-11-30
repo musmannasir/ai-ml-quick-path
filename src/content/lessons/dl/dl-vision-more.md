@@ -8,11 +8,12 @@ maths: basic arithmetic
 goal: Apply an edge filter by hand, explain how mixup and CutMix make training images more varied, and describe how a triplet loss teaches a network to place similar images close together, as in face matching.
 prereqs: dl-vision
 reviewed: 2026-11-18
+updated: 2026-11-30
 evidence: A Sobel filter applied by hand to a 3 by 3 patch, a mixup of two small images with its label mix, and a triplet loss worked out for one easy and one hard negative.
 code: Python executed 2026-11-18 (examples/vision-more/vision_more.py, NumPy only); PyTorch was not run; the C# version prints the same output
 ---
 ## In plain words
-The first computer-vision lesson showed what a convolution does. Three more ideas fill in the picture. **Classic filters** such as the Sobel filter find edges by sliding a small table of numbers over the image; a convolutional network learns tables like these by itself, and its first layers often look like them. **Mixing** methods make training images more varied: **mixup** blends two images and their labels, and **CutMix** pastes a patch of one image into another. They stop a network from memorising the training set. **Metric learning** teaches a network to place images in a space where similar ones are close, using a **triplet loss**: an anchor image, a positive image of the same thing and a negative image of something else. This is how face matching and image search work: the network does not say who is in the picture, it says how close two pictures are.
+**Computer vision** is the work of getting a computer to make sense of images. The first computer-vision lesson showed what a convolution does. Three more ideas fill in the picture. **Classic filters** such as the Sobel filter find edges by sliding a small table of numbers over the image; a convolutional network learns tables like these by itself, and its first layers often look like them. **Mixing** methods make training images more varied: **mixup** blends two images and their labels, and **CutMix** pastes a patch of one image into another. They stop a network from memorising the training set. **Metric learning** teaches a network to place images in a space where similar ones are close, using a **triplet loss**: an anchor image, a positive image of the same thing and a negative image of something else. This is how face matching and image search work: the network does not say who is in the picture, it says how close two pictures are.
 
 ```diagram flow Edge detection with a filter
 note: Where the brightness changes, the filter gives a big number. In flat areas it gives zero.

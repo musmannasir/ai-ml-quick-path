@@ -8,12 +8,12 @@ maths: basic arithmetic
 goal: Recognise the main risks to LLM applications (prompt injection, data leakage, excessive agency and others), apply layered defences, and redact personal data before it reaches a model.
 prereqs: app-agents, app-rag
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-11-30
 evidence: A threat list for one of your apps plus 15 adversarial tests (injection, data leakage, unsafe output, cost abuse) with results and fixes.
 code: Python executed 2026-11-02 (quickpath.py pii)
 ---
 ## In plain words
-AI apps add new ways to be attacked. **Prompt injection** is text that tries to make the model ignore its instructions: typed by a user (**direct**) or hidden in a document, web page or email the system reads (**indirect**). Other key risks, as listed in the OWASP Top 10 for LLM Applications (2025 edition): sensitive information disclosure, supply-chain risks (untrusted models and packages), data and model poisoning, improper output handling (showing model output as HTML or running it as code), **excessive agency** (tools with too much power), system prompt leakage, weaknesses in vector stores and embeddings, misinformation, and unbounded consumption (runaway cost). The core rule: treat everything going into and coming out of the model as **untrusted**, and enforce security **in code**, not in the prompt. **Redact personal data** you do not need before sending text to a model.
+**Security for AI applications** means protecting an app that uses a language model, together with its data and tools, against attack and misuse. AI apps add new ways to be attacked. **Prompt injection** is text that tries to make the model ignore its instructions: typed by a user (**direct**) or hidden in a document, web page or email the system reads (**indirect**). Other key risks, as listed in the OWASP Top 10 for LLM Applications (2025 edition): sensitive information disclosure, supply-chain risks (untrusted models and packages), data and model poisoning, improper output handling (showing model output as HTML or running it as code), **excessive agency** (tools with too much power), system prompt leakage, weaknesses in vector stores and embeddings, misinformation, and unbounded consumption (runaway cost). The core rule: treat everything going into and coming out of the model as **untrusted**, and enforce security **in code**, not in the prompt. **Redact personal data** you do not need before sending text to a model.
 
 ```diagram compare Direct and indirect prompt injection
 ## Direct | warn

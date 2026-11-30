@@ -192,6 +192,32 @@ if (SITE_URL) {
   const featured = (home.match(/<ul class="lp-feat">[\s\S]*?<\/ul>/) || [''])[0].match(/<a href="lessons\/[^"]+">/g) || [];
   if (featured.length !== 6) problems.push(`index.html: expected 6 featured lesson links, found ${featured.length}`);
 }
+// ---- Structured data, llms.txt and HSTS (only with SITE_URL) ----
+if (SITE_URL) {
+  const read = (p) => readFileSync(join(DIST, p), 'utf8');
+  const graph = (p) => { const m = read(p).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/); return m ? JSON.parse(m[1])['@graph'] : []; };
+  const node = (p, type) => graph(p).find((n) => n['@type'] === type);
+  const org = node('index.html', 'Organization');
+  if (!org || !org['@id'] || !org.logo || !org.knowsAbout) problems.push('index.html: needs the full Organization block (@id, logo, knowsAbout)');
+  else if (!existsSync(join(DIST, org.logo.slice(SITE_URL.length + 1)))) problems.push('index.html: the Organization logo file is missing');
+  for (const f of files) {
+    const rel = f.slice(DIST.length + 1).replace(/\\/g, '/');
+    if (rel.startsWith('lessons/')) { const l = node(rel, 'LearningResource'); if (l && (!l.teaches || !l.image || l.publisher?.['@id'] !== org?.['@id'])) problems.push(`${rel}: lesson data needs teaches, image and the publisher @id`); }
+    if (rel.startsWith('cases/') && !node(rel, 'Article')) problems.push(`${rel}: case has no Article data`);
+    if (rel.startsWith('projects/') && !node(rel, 'LearningResource')) problems.push(`${rel}: capstone has no LearningResource data`);
+    if (/^part-[0-9]/.test(rel)) { const l = node(rel, 'ItemList'); if (!l || l.numberOfItems !== l.itemListElement.length || !l.numberOfItems) problems.push(`${rel}: part page needs an ItemList of its lessons`); }
+  }
+  const terms = node('glossary.html', 'DefinedTermSet')?.hasDefinedTerm || [], shown = (read('glossary.html').match(/<div class="gl-item /g) || []).length;
+  if (!shown || terms.length !== shown) problems.push(`glossary.html: ${terms.length} terms in the data, ${shown} on the page`);
+  const llms = read('llms.txt');
+  for (const dir of ['cases', 'projects']) for (const f of files) {
+    const rel = f.slice(DIST.length + 1).replace(/\\/g, '/');
+    if (rel.startsWith(dir + '/') && !llms.includes(`(${SITE_URL}/${CLEAN_URLS ? rel.replace(/\.html$/, '') : rel})`)) problems.push(`llms.txt does not list ${rel}`);
+  }
+  const sheetCount = files.filter((f) => /cheat-[^/\\]+\.html$/.test(f)).length;
+  if (!llms.includes(`one for each of the 7 parts and ${sheetCount - 7} by topic`)) problems.push('llms.txt: the cheat sheet count does not match the cheat sheet pages');
+}
+if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_headers'), 'utf8')) !== SITE_URL.startsWith('https://')) problems.push('_headers: Strict-Transport-Security must be sent by an https site build and by no other');
 // ---- Advertising build only: what AdSense requires, and claims that must not become false ----
 if (process.env.ADSENSE_CLIENT) {
   const privacy = readFileSync(join(DIST, 'privacy.html'), 'utf8');

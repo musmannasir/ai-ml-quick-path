@@ -314,7 +314,7 @@ ${adSlot('end')}
   emit(path, {
     title: l.title, description: l.goal, body, crumbs: [[mod.short, mod.page], [l.title, path]],
     section: mod.short, bodyClass: 'is-lesson', lessonId: id,
-    modified: l.updated || l.reviewed, lessonMeta: { level: l.level, minutes: l.minutes, modified: l.updated || l.reviewed, part: [mod.title, mod.page] },
+    modified: l.updated || l.reviewed, lessonMeta: { level: l.level, teaches: l.goal.replace(/[`*]/g, ''), minutes: l.minutes, modified: l.updated || l.reviewed, part: [mod.title, mod.page] },
     scripts: ctx.sims && ctx.sims.size ? simScripts(ctx.sims) : [],
     keywords: `${l.goal} ${plain.slice(0, 600)}`,
   });
@@ -342,7 +342,10 @@ const CSP = `default-src 'self'; script-src 'self' 'sha256-${scriptHash}'; style
 // With AdSense on, Google supports only a strict nonce-based CSP, and a static host cannot add per-request nonces.
 // So the policy is sent as Report-Only (violations are reported, nothing is blocked) until a host that can add nonces is chosen.
 const CSP_HEADER = ADS.client ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
-const HEADERS = { [CSP_HEADER]: CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
+// Strict-Transport-Security tells browsers to use HTTPS only. Sent only by a build for a real https address. It starts at one
+// day on purpose: a browser keeps the rule for that long, so raise it only after the site has run well with it.
+const HSTS = SITE.url.startsWith('https://') ? { 'Strict-Transport-Security': 'max-age=86400' } : {};
+const HEADERS = { [CSP_HEADER]: CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', ...HSTS };
 writeFileSync(join(DIST, '_headers'), '/*\n' + Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}`).join('\n') + '\n');
 writeFileSync(join(DIST, 'staticwebapp.config.json'), JSON.stringify({ globalHeaders: HEADERS, responseOverrides: { 404: { rewrite: '/404.html' } } }, null, 2));
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE.url ? `Sitemap: ${SITE.url}/sitemap.xml\n` : ''}`);
@@ -354,9 +357,12 @@ if (SITE.url) {
     pages.filter((p) => p.path !== '404.html').map((p) => `  <url><loc>${SITE.url}/${publicPath(p.path)}</loc><lastmod>${p.modified || newestLesson}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain list of the main pages for AI tools (an optional, still unproven convention; it costs nothing).
   const at = (p) => `${SITE.url}/${publicPath(p)}`;
-  const main = [['Start here', 'start.html', 'Choose where to start, with a suggested first lesson'], ['Simulation lab', 'simulations.html', 'Live, interactive simulations that explain the main ideas'], ['All lessons', 'lessons.html', 'The lesson catalogue with filters'], ['Visual roadmaps', 'roadmaps.html', 'Three paths through the lessons'], ['Cheat sheets', 'cheatsheets.html', 'One-page revision summaries, one for each part and five by topic'], ['Glossary', 'glossary.html', 'Plain-words definitions of the terms'], ['Real-world cases', 'cases.html', 'How companies use AI, with sources'], ['Capstone projects', 'projects.html', 'Eight projects to build']];
+  const main = [['Start here', 'start.html', 'Choose where to start, with a suggested first lesson'], ['Simulation lab', 'simulations.html', 'Live, interactive simulations that explain the main ideas'], ['All lessons', 'lessons.html', 'The lesson catalogue with filters'], ['Visual roadmaps', 'roadmaps.html', 'Three paths through the lessons'], ['Cheat sheets', 'cheatsheets.html', `One-page revision summaries: one for each of the ${MODULES.length} parts and ${CHEATSHEETS.length - MODULES.length} by topic`], ['Glossary', 'glossary.html', 'Plain-words definitions of the terms'], ['Real-world cases', 'cases.html', 'How companies use AI, with sources'], ['Capstone projects', 'projects.html', `${PROJECTS.length} projects to build`]];
+  const entry = (title, path, own) => `- [${title}](${at(path)}): ${SEARCH[path]?.description || own}`;
   writeFileSync(join(DIST, 'llms.txt'), [`# ${SITE.name}`, '', `> ${SITE.description}`, '', 'Every lesson explains a concept in plain words, shows how industry uses it, and has Python and .NET (C#) examples. Where a calculation matters, it is worked out by hand with small numbers. Many lessons have a live simulation.', '', '## Start here', ...main.map(([t, p, d]) => `- [${t}](${at(p)}): ${d}`),
     ...MODULES.flatMap((m) => ['', `## ${m.title}`, ...m.groups.flatMap((g) => g.lessons).map((id) => `- [${lessons[id].title}](${at(`lessons/${id}.html`)}): ${lessons[id].goal}`)]),
+    '', '## Company cases', ...CASES.map((c) => entry(`${c.company} case study`, `cases/${c.id}.html`, c.problem)),
+    '', '## Capstone projects', ...PROJECTS.map((p) => entry(p.title, `projects/${p.id}.html`, p.requirement)),
     '', '## Optional', `- [About this guide](${at('about.html')}): Who it is for and how it was checked`, `- [Privacy](${at('privacy.html')}): What the site does and does not collect`, ''].join('\n'));
 }
 console.log(`Built ${pages.length} pages (${LESSON_ORDER.length} lessons, ${PROJECTS.length} capstones, ${CASES.length} case studies) into dist/${ADS.client ? ` [AdSense ${ADS.client}; ad slots ${ADS.slotsOn ? 'ON' : 'OFF'}]` : ''}${SITE.url ? ' with sitemap for ' + SITE.url : ' (set SITE_URL to emit sitemap.xml and canonical URLs)'}`);

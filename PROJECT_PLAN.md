@@ -66,3 +66,7 @@ Privacy wording and opt-out links for the advertising build, no false "no tracki
 ## 2026-11-26: search ranking fixes
 
 Internal links name the clean address in clean-address builds (no redirect); search titles and descriptions moved to `src/data/seo.mjs`, with new titles for case studies and the pages already shown in Google, and every description at most 160 characters; six featured lessons on the home page. Static checks cover all of this. Details in `docs/SEO_AND_GEO.md`.
+
+## 2026-11-30: fixes from the SEO and GEO audit
+
+The audit report of that day is kept outside the repository, because it quotes search figures. Done in code: fuller structured data, a corrected and longer `llms.txt`, a defining first sentence in 16 lessons, the About page dates and wording, and a one-day HSTS header. Open (owner or later): GitHub repository details, Bing Webmaster Tools and IndexNow, a named author or reviewer, outside links, source links for the 22 lessons without one, and the low-priority items L2 to L7.

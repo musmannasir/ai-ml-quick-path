@@ -8,11 +8,12 @@ maths: algebra
 goal: Tune hyperparameters with grid, random and automated search, reduce overfitting with regularisation and ensembles, and explain predictions with feature importance and Shapley values.
 prereqs: ml-evaluation, ml-algorithms
 reviewed: 2026-11-02
+updated: 2026-11-30
 evidence: A tuning report (search space, best cross-validated score, single test score) and a plain-language explanation of one prediction.
 code: Python executed 2026-11-02 (gap_topics.py tune and interp)
 ---
 ## In plain words
-Once you have a working model, three levers improve it. **Tuning** searches for the best hyperparameters (tree depth, learning rate, number of trees). **Grid search** tries every combination; **random search** samples combinations and often finds good ones faster; **AutoML** tools search algorithms and settings for you. **Regularisation** stops overfitting by keeping the model simpler (penalising large weights, limiting tree depth, stopping early). **Ensembles** combine several models (bagging, boosting, stacking) for more stable results. People also need to know **why** a model decided something. **Feature importance** shows which inputs matter overall; **permutation importance** measures how much the score drops when one feature is shuffled; **Shapley values** (the SHAP library) split one specific prediction into contributions from each feature, and the parts add up exactly to the prediction.
+**Improving a model** means making it predict better on new data, and **explaining** it means showing which inputs led to its answers. Once you have a working model, three levers improve it. **Tuning** searches for the best hyperparameters (tree depth, learning rate, number of trees). **Grid search** tries every combination; **random search** samples combinations and often finds good ones faster; **AutoML** tools search algorithms and settings for you. **Regularisation** stops overfitting by keeping the model simpler (penalising large weights, limiting tree depth, stopping early). **Ensembles** combine several models (bagging, boosting, stacking) for more stable results. People also need to know **why** a model decided something. **Feature importance** shows which inputs matter overall; **permutation importance** measures how much the score drops when one feature is shuffled; **Shapley values** (the SHAP library) split one specific prediction into contributions from each feature, and the parts add up exactly to the prediction.
 
 ```diagram fan Three levers to improve a model
 - A working model | Now make it better and explainable | model
