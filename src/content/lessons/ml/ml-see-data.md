@@ -8,11 +8,12 @@ maths: basic arithmetic
 goal: Explain what PCA, kernel PCA, t-SNE and UMAP each try to keep when they squeeze many features into a 2-D picture, read such pictures safely, and measure how well a picture keeps the neighbours.
 prereqs: ml-unsupervised
 reviewed: 2026-11-18
+updated: 2026-11-30
 evidence: A neighbour-preservation score for at least three 2-D pictures of the same dataset, and a short note on what each picture keeps and loses.
 code: Python executed 2026-11-18 (examples/seeing-data/see_data.py); the C# version prints the matching line for the first two columns
 ---
 ## In plain words
-You cannot draw five or fifty features on a page. To see the shape of the data you squeeze it into two numbers per point and plot those. Squeezing always loses something, so each method chooses what to keep. **PCA** keeps the directions in which the data varies most. **Kernel PCA** does the same after bending the space, so it can follow curved shapes. **t-SNE** and **UMAP** try to keep each point's near neighbours near, which makes groups easy to see. These pictures are for looking, not for measuring. Distances between far-apart groups, the size of groups and the empty space around them can all mean nothing. To avoid fooling yourself, measure how many of each point's true neighbours survive in the picture.
+**Dimensionality reduction** turns many features into a few, often two, so that you can plot the data. You cannot draw five or fifty features on a page. To see the shape of the data you squeeze it into two numbers per point and plot those. Squeezing always loses something, so each method chooses what to keep. **PCA** keeps the directions in which the data varies most. **Kernel PCA** does the same after bending the space, so it can follow curved shapes. **t-SNE** and **UMAP** try to keep each point's near neighbours near, which makes groups easy to see. These pictures are for looking, not for measuring. Distances between far-apart groups, the size of groups and the empty space around them can all mean nothing. To avoid fooling yourself, measure how many of each point's true neighbours survive in the picture.
 
 ```diagram compare What each method tries to keep
 note: Different goals give different pictures of the same data.

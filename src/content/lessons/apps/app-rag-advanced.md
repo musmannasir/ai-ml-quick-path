@@ -8,12 +8,12 @@ maths: basic arithmetic
 goal: Improve RAG quality with better chunking, hybrid keyword-plus-vector search, reciprocal rank fusion, re-ranking, query rewriting and metadata filters, and measure each change.
 prereqs: app-rag
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-11-30
 evidence: A before-and-after table of retrieval hit rate (correct passage in top 5) on at least 30 questions for vector-only versus hybrid retrieval with re-ranking.
 code: Python executed 2026-11-02 (quickpath.py chunking and hybrid)
 ---
 ## In plain words
-The model cannot cite a passage it never receives, so **retrieval quality decides RAG quality**. Five techniques fix most problems. **Chunking**: split by meaning (paragraphs or headings) rather than blindly every N words, add a little **overlap**, and put the document title in each chunk. **Hybrid search**: run **keyword search** (BM25 finds exact codes, names and rare words) and **vector search** (finds meaning) together and merge the lists, commonly with **reciprocal rank fusion (RRF)**, which rewards items ranked high in either list. **Re-ranking**: a slower, more accurate model re-scores the top 20–50 candidates. **Query rewriting**: an LLM turns a vague or conversational question into a clear search query, or into several sub-questions. **Metadata filters**: restrict by permission, product, region or date before ranking. Some teams also use knowledge graphs (**GraphRAG**) for questions about relationships. Measure every change with **retrieval** metrics (is the right passage in the top k?) and **answer** metrics (is the answer faithful to the sources?).
+**Advanced RAG** adds steps to retrieval-augmented generation so that it finds the right passages more often, and measures whether each step helps. The model cannot cite a passage it never receives, so **retrieval quality decides RAG quality**. Five techniques fix most problems. **Chunking**: split by meaning (paragraphs or headings) rather than blindly every N words, add a little **overlap**, and put the document title in each chunk. **Hybrid search**: run **keyword search** (BM25 finds exact codes, names and rare words) and **vector search** (finds meaning) together and merge the lists, commonly with **reciprocal rank fusion (RRF)**, which rewards items ranked high in either list. **Re-ranking**: a slower, more accurate model re-scores the top 20–50 candidates. **Query rewriting**: an LLM turns a vague or conversational question into a clear search query, or into several sub-questions. **Metadata filters**: restrict by permission, product, region or date before ranking. Some teams also use knowledge graphs (**GraphRAG**) for questions about relationships. Measure every change with **retrieval** metrics (is the right passage in the top k?) and **answer** metrics (is the answer faithful to the sources?).
 
 ```diagram fan Five techniques that improve retrieval
 note: The model cannot cite a passage it never receives.

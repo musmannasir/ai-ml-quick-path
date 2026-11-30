@@ -8,12 +8,12 @@ maths: algebra
 goal: Estimate how good each state is from experience with Monte Carlo and temporal-difference learning, learn the value of each action with Q-learning and SARSA, and explain how a deep Q-network replaces the table with a neural network.
 prereqs: dl-rl
 reviewed: 2026-11-18
-updated: 2026-11-24
+updated: 2026-11-30
 evidence: A table of state values on a small corridor from two methods that agree, and a comparison of the Q-learning and SARSA values after the same number of episodes, with a sentence saying why they differ.
 code: Python executed 2026-11-18 (examples/rl-value/rl_value.py, standard library only); PyTorch was not installed, so no deep Q-network was run; the C# version prints the same output
 ---
 ## In plain words
-A reinforcement-learning agent acts, gets rewards and wants the largest total over time. A **value** says how much total reward to expect from here on. If the agent knows the value of every state, or of every action in every state, it can simply choose well. **Monte Carlo** learning plays a whole episode, then looks back and averages the rewards that followed each state. **Temporal-difference (TD) learning** updates after every step: it nudges its estimate towards the reward just received plus its current estimate of the next state. That lets it learn before an episode ends. **Q-learning** and **SARSA** apply the same idea to the value of each action, called Q. They differ in one thing: Q-learning looks at the best action in the next state, SARSA looks at the action the agent actually takes. When the problem has too many states for a table, a **deep Q-network (DQN)** uses a neural network to estimate Q.
+**Value-based reinforcement learning** estimates how much total reward to expect, then uses those estimates to choose actions. A reinforcement-learning agent acts, gets rewards and wants the largest total over time. A **value** says how much total reward to expect from here on. If the agent knows the value of every state, or of every action in every state, it can simply choose well. **Monte Carlo** learning plays a whole episode, then looks back and averages the rewards that followed each state. **Temporal-difference (TD) learning** updates after every step: it nudges its estimate towards the reward just received plus its current estimate of the next state. That lets it learn before an episode ends. **Q-learning** and **SARSA** apply the same idea to the value of each action, called Q. They differ in one thing: Q-learning looks at the best action in the next state, SARSA looks at the action the agent actually takes. When the problem has too many states for a table, a **deep Q-network (DQN)** uses a neural network to estimate Q.
 
 ```diagram compare Monte Carlo and temporal-difference learning
 note: Both estimate value from experience. They differ in when they learn.

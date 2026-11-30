@@ -185,3 +185,19 @@ New static checks: titles at most 60 characters, descriptions 50 to 160, six fea
 link ending in `.html`.
 
 Not done: nothing measured on the live site (not published yet); no speed (Core Web Vitals) measurement; the effect on Google ranking is unknown.
+
+## SEO and GEO audit fixes, 2026-11-30
+
+Real results on this date: build 131 pages; `check:maths` 1012 calculations, 0 problems; diagram check 529 diagrams, 0 problems; `check:sims`
+13 simulations agree; static checks passed on the default build, the clean-address build, a build with `SITE_URL` only and the advertising
+build (made-up ids); browser tests in Microsoft Edge 141 of 141; local IIS deploy and smoke test passed (pages 200, unknown page 404,
+security headers present, no HSTS on the local copy). The new static checks were tried against two deliberate faults and reported both. In the
+browser, on a clean-address build: the expected structured data types on six pages, the logo, the About wording and one new lesson opening;
+no console errors.
+
+Changed: structured data (Organization, ItemList, Article, DefinedTermSet, capstone LearningResource, lesson `teaches` and `image`),
+`llms.txt` (cheat sheet count, case studies, capstones), a defining first sentence in 16 lessons, About page dates and wording, and a one-day
+HSTS header for https builds.
+
+Not done: no check with Google's Rich Results Test or another outside validator; nothing measured on the live site (not published yet); the
+16 new sentences have had no independent subject review.

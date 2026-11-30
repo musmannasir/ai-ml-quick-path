@@ -113,18 +113,28 @@ const socialImage = (title, desc) => (SITE.url ? `
 
 // Structured data (JSON-LD, schema.org) tells search engines and AI tools what a page is. It is a data block, not a script
 // that runs, so the strict Content-Security-Policy is unaffected. Needs the full address, so only with SITE_URL.
-function structuredData({ path, title, desc, crumbs, lessonMeta, canonical }) {
+// The publisher is described in full once, on the home page; other pages point at it with the same @id. No author person
+// and no outside profile addresses are claimed (adding either is the owner's decision).
+const TOPICS = ['Artificial intelligence', 'Machine learning', 'Deep learning', 'Large language models', 'Retrieval-augmented generation', 'Python', 'ML.NET'];
+function structuredData({ path, title, desc, crumbs, lessonMeta, canonical, schema }) {
   if (!SITE.url) return '';
-  const org = { '@type': 'Organization', name: SITE.short, url: `${SITE.url}/` };
+  const url = (p) => `${SITE.url}/${publicPath(p)}`;
+  const orgId = `${SITE.url}/#organization`;
+  const org = { '@type': 'Organization', '@id': orgId, name: SITE.short, url: `${SITE.url}/` };
+  const picture = `${SITE.url}/assets/og-image.png`;
   const graph = [];
-  if (path === 'index.html') graph.push({ '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, alternateName: SITE.short, url: `${SITE.url}/`, description: SITE.description, inLanguage: 'en', publisher: org });
-  if (crumbs.length) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', 'index.html'], ...crumbs].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE.url}/${publicPath(p)}` })) });
-  if (lessonMeta) graph.push({ '@type': 'LearningResource', name: title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'lesson', educationalLevel: lessonMeta.level, timeRequired: `PT${lessonMeta.minutes}M`, dateModified: lessonMeta.modified, isPartOf: { '@type': 'CreativeWork', name: lessonMeta.part[0], url: `${SITE.url}/${publicPath(lessonMeta.part[1])}` }, publisher: org });
+  if (path === 'index.html') {
+    graph.push({ ...org, logo: `${SITE.url}/assets/logo.png`, description: SITE.description, ...(env('CONTACT_EMAIL') ? { email: env('CONTACT_EMAIL') } : {}), knowsAbout: TOPICS });
+    graph.push({ '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, alternateName: SITE.short, url: `${SITE.url}/`, description: SITE.description, inLanguage: 'en', publisher: { '@id': orgId } });
+  }
+  if (crumbs.length) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', 'index.html'], ...crumbs].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) })) });
+  if (lessonMeta) graph.push({ '@type': 'LearningResource', name: title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'lesson', educationalLevel: lessonMeta.level, teaches: lessonMeta.teaches, timeRequired: `PT${lessonMeta.minutes}M`, dateModified: lessonMeta.modified, image: picture, isPartOf: { '@type': 'CreativeWork', name: lessonMeta.part[0], url: url(lessonMeta.part[1]) }, publisher: org });
+  if (schema) graph.push(...schema({ url, canonical, desc, org, picture }));   // what a page definition adds about itself
   if (!graph.length) return '';
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
 }
 
-export function page({ path, title, description, body, crumbs = [], groups, toc = '', wide = false, bodyClass = '', lessonId = '', scripts = [], lessonMeta = null, landing = false, headTitle = '' }) {
+export function page({ path, title, description, body, crumbs = [], groups, toc = '', wide = false, bodyClass = '', lessonId = '', scripts = [], lessonMeta = null, landing = false, headTitle = '', schema = null }) {
   const depth = path.split('/').length - 1;
   const root = depth ? '../'.repeat(depth) : '';
   // The brand is added only when the whole title fits in about 60 characters; search results cut longer titles.
@@ -148,7 +158,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:site_name" content="${esc(SITE.name)}">${socialImage(title, desc)}
-${structuredData({ path, title, desc, crumbs, lessonMeta, canonical })}
+${structuredData({ path, title, desc, crumbs, lessonMeta, canonical, schema })}
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${root}assets/app.css">
 ${ADS.client ? `<meta name="google-adsense-account" content="${esc(ADS.client)}">

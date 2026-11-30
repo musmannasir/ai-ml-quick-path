@@ -8,11 +8,12 @@ maths: basic arithmetic
 goal: Choose between k-means, hierarchical clustering, DBSCAN and Gaussian mixtures for a given shape of data, and score a clustering with the silhouette score without being fooled by stray points.
 prereqs: ml-unsupervised
 reviewed: 2026-11-18
+updated: 2026-11-30
 evidence: A table comparing at least three clustering methods on one dataset with cluster sizes, noise points and silhouette scores, plus a sentence saying which you would use and why.
 code: Python executed 2026-11-18 (examples/clustering/clustering.py); the C# DBSCAN and silhouette print the same line as the Python run
 ---
 ## In plain words
-k-means is the clustering method most people learn first, but it makes strong assumptions: you must say how many groups there are, every group is round and about the same size, and every point must belong to a group, even a stray one. Other methods relax one assumption each. **Hierarchical clustering** builds a family tree of merges, so you can cut it at any number of groups. **DBSCAN** finds groups as dense crowds of points and labels the lonely points as **noise**, so you do not need to say the number of groups. A **Gaussian mixture** treats each group as a bell-shaped cloud and gives every point a soft share in each group. To compare clusterings you can use the **silhouette score**, which asks of every point whether it sits closer to its own group than to the nearest other group.
+**Clustering** means putting similar items into groups when no group labels are given. k-means is the clustering method most people learn first, but it makes strong assumptions: you must say how many groups there are, every group is round and about the same size, and every point must belong to a group, even a stray one. Other methods relax one assumption each. **Hierarchical clustering** builds a family tree of merges, so you can cut it at any number of groups. **DBSCAN** finds groups as dense crowds of points and labels the lonely points as **noise**, so you do not need to say the number of groups. A **Gaussian mixture** treats each group as a bell-shaped cloud and gives every point a soft share in each group. To compare clusterings you can use the **silhouette score**, which asks of every point whether it sits closer to its own group than to the nearest other group.
 
 ```diagram compare Four ways to cluster
 note: Pick by the shape of your data and by what you must decide in advance.

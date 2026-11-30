@@ -8,12 +8,12 @@ maths: algebra
 goal: Follow the chain rule through a small calculation by hand, see how automatic differentiation does the same thing for any model, and recognise why gradients can vanish in deep stacks of layers.
 prereqs: dl-neural-nets
 reviewed: 2026-11-18
-updated: 2026-11-24
+updated: 2026-11-30
 evidence: A hand-worked gradient for a one-neuron model that matches a program's gradient and a tiny numerical check, plus a sentence on why sigmoid stacks lose gradient.
 code: Python executed 2026-11-18 (examples/backprop/autograd.py, standard library only); PyTorch was not run for this lesson; the C# version prints the same numbers
 ---
 ## In plain words
-Training a network means asking, for every weight: if I nudge this weight up a little, does the loss go up or down, and by how much? That answer is the **gradient**. A network may have millions of weights, so we need a fast way to get all of them at once. **Backpropagation** is that way. First run the network forward and record every step. Then walk backwards from the loss, and at each step use the **chain rule**: how much the output changes with this step, times how much this step changes with the one before. **Automatic differentiation** (autograd) is the same idea built into libraries such as PyTorch, so you never write the gradients yourself. A loss that must pass its signal back through many layers can fade to almost nothing. That is the **vanishing gradient** problem, and it explains why activation choice and skip connections matter.
+**Backpropagation** is the method that works out how each weight in a neural network affects the error, so that training knows which way to change it. Training a network means asking, for every weight: if I nudge this weight up a little, does the loss go up or down, and by how much? That answer is the **gradient**. A network may have millions of weights, so we need a fast way to get all of them at once. **Backpropagation** is that way. First run the network forward and record every step. Then walk backwards from the loss, and at each step use the **chain rule**: how much the output changes with this step, times how much this step changes with the one before. **Automatic differentiation** (autograd) is the same idea built into libraries such as PyTorch, so you never write the gradients yourself. A loss that must pass its signal back through many layers can fade to almost nothing. That is the **vanishing gradient** problem, and it explains why activation choice and skip connections matter.
 
 ```diagram flow Forward pass, then backward pass
 note: The forward pass records. The backward pass uses the record to hand out blame.

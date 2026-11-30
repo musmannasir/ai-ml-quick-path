@@ -8,12 +8,12 @@ maths: none
 goal: Know what LangChain, LangGraph, Microsoft.Extensions.AI, Semantic Kernel, Microsoft Agent Framework and the Model Context Protocol do, and when plain code is better.
 prereqs: app-agents
 reviewed: 2026-11-02
-updated: 2026-11-19
+updated: 2026-11-30
 evidence: A short decision note for one project choosing a framework (or none) in your main language, with three reasons.
 code: Conceptual (framework packages not installed in the build environment)
 ---
 ## In plain words
-Frameworks save you writing the same plumbing again: connecting to models, tools, vector stores and workflow state. They do **not** train models; they **orchestrate** applications. In **Python**, **LangChain** connects models, prompts, tools and retrievers, and **LangGraph** builds stateful workflows as graphs with pause-and-resume (useful for approvals). LlamaIndex and Haystack focus on retrieval. In **.NET**, **Microsoft.Extensions.AI** gives standard interfaces (`IChatClient`, `IEmbeddingGenerator`) with middleware for logging, caching and telemetry; **Microsoft.Extensions.VectorData** standardises vector stores; **Microsoft Agent Framework** builds agents and multi-step workflows (it succeeds Semantic Kernel's agent features and AutoGen, and reached version 1.0 in April 2026). The **Model Context Protocol (MCP)** is an open standard: you write a tool server once and any MCP-aware AI app can use it. **Plain code** is often best for small, fixed workflows: fewer dependencies and easier debugging.
+An **AI framework** is a library of ready-made building blocks for applications that use AI models. Frameworks save you writing the same plumbing again: connecting to models, tools, vector stores and workflow state. They do **not** train models; they **orchestrate** applications. In **Python**, **LangChain** connects models, prompts, tools and retrievers, and **LangGraph** builds stateful workflows as graphs with pause-and-resume (useful for approvals). LlamaIndex and Haystack focus on retrieval. In **.NET**, **Microsoft.Extensions.AI** gives standard interfaces (`IChatClient`, `IEmbeddingGenerator`) with middleware for logging, caching and telemetry; **Microsoft.Extensions.VectorData** standardises vector stores; **Microsoft Agent Framework** builds agents and multi-step workflows (it succeeds Semantic Kernel's agent features and AutoGen, and reached version 1.0 in April 2026). The **Model Context Protocol (MCP)** is an open standard: you write a tool server once and any MCP-aware AI app can use it. **Plain code** is often best for small, fixed workflows: fewer dependencies and easier debugging.
 
 | Need | Python | .NET |
 |---|---|---|

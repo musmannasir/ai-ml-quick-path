@@ -407,7 +407,8 @@ ${m.groups.map((g, gi) => `<section aria-labelledby="g-${m.id}-${gi}">
       <p>${S.esc(l.goal)}</p><p class="meta-row">${S.levelBadge(l.level)}<span class="meta">${S.fmtMinutes(l.minutes)}</span>${l.prereqs.length ? `<span class="meta">Needs: ${l.prereqs.map((p) => S.esc(S.lessons[p].title)).join(', ')}</span>` : ''}</p></li>`;
   }).join('')}</ol></section>`).join('')}
 ${extra ? extra(S, ctx, 'after') : ''}`;
-  return { path: m.page, title: m.title, description: m.intro, body, crumbs: [[m.short, m.page]], section: m.short, keywords: `${m.intro} ${ids.join(' ')}` };
+  return { path: m.page, title: m.title, description: m.intro, body, crumbs: [[m.short, m.page]], section: m.short, keywords: `${m.intro} ${ids.join(' ')}`,
+    schema: ({ url, canonical }) => [{ '@type': 'ItemList', name: m.title, url: canonical, numberOfItems: ids.length, itemListElement: ids.map((id, i) => ({ '@type': 'ListItem', position: i + 1, name: S.lessons[id].title, url: url(`lessons/${id}.html`) })) }] };
 }
 
 // "At a glance" panel for a part page: only facts that come from the guide's own data.
@@ -497,7 +498,8 @@ ${sec('Definition of done', list(p.acceptance, S.esc))}
 ${sec('Stretch goals', list(p.stretch, S.esc))}
 ${sec('What to show an employer', `<p>${S.esc(p.evidence)}</p>`)}
 <section class="completion"><h2>Completion</h2><label class="check-row"><input type="checkbox" data-progress-checkbox="project:${p.id}"> I have met every item in the definition of done</label><p class="small muted">Saved in this browser only.</p></section>`;
-  return { path, title: p.title, headTitle: `Capstone: ${p.title}`, description: p.requirement, body, crumbs: [['Capstones', 'projects.html'], [`Capstone ${p.n}`, path]], section: 'Capstones', keywords: `${p.requirement} ${p.python} ${p.dotnet}` };
+  return { path, title: p.title, headTitle: `Capstone: ${p.title}`, description: p.requirement, body, crumbs: [['Capstones', 'projects.html'], [`Capstone ${p.n}`, path]], section: 'Capstones', keywords: `${p.requirement} ${p.python} ${p.dotnet}`,
+    schema: ({ canonical, desc, org, picture }) => [{ '@type': 'LearningResource', name: p.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'project', educationalLevel: p.level, image: picture, publisher: org }] };
 }
 
 // ---------- Case studies ----------
@@ -536,7 +538,8 @@ ${S.CASE_CHECKS[c.id] ? `<section aria-labelledby="checked"><h2 id="checked">Sou
 <section aria-labelledby="io"><h2 id="io">Small example</h2><dl class="kv"><dt>Input</dt><dd>${S.esc(c.example.input)}</dd><dt>Output</dt><dd>${S.esc(c.example.output)}</dd></dl></section>
 <section aria-labelledby="repro"><h2 id="repro">Rebuild it yourself</h2><p>${S.esc(c.project)}</p><h3>Definition of done</h3>${list(c.acceptance, S.esc)}<h3>Security and privacy risks</h3>${list(c.risks, S.esc)}</section>
 <section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">The facts and results above come only from these published sources. Each link opens the publisher's own site, which is outside this guide. The note after each link says what the last automatic link check found; "review needed" means a person should open it before relying on it.</p><ul class="refs-list">${c.sources.map((s) => (s.ref && S.SOURCES[s.ref] ? S.sourceItem(s.ref, [s.publisher.includes(',') ? s.publisher.slice(s.publisher.indexOf(',') + 1).trim() : '', s.type].filter(Boolean).join('. ')) : `<li><cite>${S.esc(s.title)}</cite>. <span class="small muted">${S.esc(s.publisher)}. ${S.esc(s.type)}.</span></li>`)).join('')}</ul></section>`;
-  return { path, title: `${c.company} case`, description: c.problem, body, crumbs: [['Company cases', 'cases.html'], [c.company, path]], section: 'Company cases', keywords: `${c.industry} ${c.category} ${c.problem}` };
+  return { path, title: `${c.company} case`, description: c.problem, body, crumbs: [['Company cases', 'cases.html'], [c.company, path]], section: 'Company cases', keywords: `${c.industry} ${c.category} ${c.problem}`,
+    schema: ({ canonical, desc, org, picture }) => [{ '@type': 'Article', headline: `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, publisher: org }] };
 }
 
 // ---------- Hardware ----------
@@ -609,7 +612,8 @@ function glossary(S) {
 <div class="filters" data-filter-target="#gl-list" role="group" aria-label="Filter glossary"><label class="field field-grow"><span>Find a term</span><input type="search" data-filter-text placeholder="For example: token"></label><button type="button" class="btn" data-filter-reset>Reset filters</button><p class="filter-status" role="status" aria-live="polite"></p></div>
 <dl id="gl-list" class="glossary">${terms.map(([t, d, l]) => `<div class="gl-item card-plain" data-text="${S.esc((t + ' ' + d).toLowerCase())}"><dt id="${S.slug(t)}">${S.esc(t)}</dt><dd>${S.esc(d)} <span class="small">Lesson: ${S.lessonLink(l, ctx)}</span></dd></div>`).join('')}</dl>
 ${emptyState('terms')}`;
-  return { path: 'glossary.html', title: 'Glossary', body, crumbs: [['Glossary', 'glossary.html']], section: 'Reference', keywords: terms.map((t) => t[0]).join(' ') };
+  return { path: 'glossary.html', title: 'Glossary', body, crumbs: [['Glossary', 'glossary.html']], section: 'Reference', keywords: terms.map((t) => t[0]).join(' '),
+    schema: ({ canonical }) => [{ '@type': 'DefinedTermSet', '@id': `${canonical}#terms`, name: 'AI and machine learning glossary', url: canonical, inLanguage: 'en', hasDefinedTerm: terms.map(([t, d]) => ({ '@type': 'DefinedTerm', name: t, description: d, url: `${canonical}#${S.slug(t)}` })) }] };
 }
 
 // ---------- Assessment ----------
@@ -669,13 +673,15 @@ function progress(S) {
 
 // ---------- About ----------
 function about(S) {
+  // "Reviewed" and "changed" are different claims: a later change to a lesson is not a new review.
+  const changed = S.LESSON_ORDER.map((id) => S.lessons[id].updated || S.lessons[id].reviewed).sort().pop();
   const body = `
 <h1>About, sources and privacy</h1>
 <section aria-labelledby="about-h"><h2 id="about-h">About this guide</h2><p>A free guide that takes someone new to AI to the point of planning and building industry AI and ML systems. It explains concepts and their implementation in Python and .NET. Maths is taught at the point of need: where a calculation matters, a "maths moment" works it out by hand with tiny numbers inside the lesson, and the <a href="maths.html">maths map</a> indexes them. Everything needed to learn is on these pages; links to official documentation and to case-study sources are optional reading on outside sites.</p>
-<p>Content reviewed ${S.REVIEWED}. Tools, model versions and package APIs change quickly: each lesson shows its review date and states honestly whether its code was run. Python outputs quoted in lessons were copied from real runs. ${codeSummary(S)} Durations are study estimates. Completing lessons does not certify job readiness.</p>
+<p>Content reviewed ${S.REVIEWED}; the newest lesson change was made on ${changed}. Tools, model versions and package APIs change quickly: each lesson shows its review date and states honestly whether its code was run. Python outputs quoted in lessons were copied from real runs. ${codeSummary(S)} Durations are study estimates. Completing lessons does not certify job readiness.</p>
 <p><strong>Review status.</strong> The arithmetic in every worked example is checked automatically. The lesson text has not yet had an independent review by a second subject expert, and no named author or reviewer is claimed.</p></section>
 <section aria-labelledby="sources"><h2 id="sources">Sources for company cases</h2>
-<p>Case facts and results come only from published sources, linked on each case page with the date of the last link check. Each case separates documented facts from the guide's suggested workflow. Research notes and confidence levels are in <code>CONTENT_SOURCES.md</code> in the source package.</p>
+<p>Case facts and results come only from published sources, linked on each case page with the date of the last link check. Each case separates documented facts from the guide's suggested workflow.</p>
 <ul>${S.CASES.map((c) => `<li><a href="cases/${c.id}.html">${S.esc(c.company)}</a>: ${c.sources.map((s) => S.esc(s.publisher)).join('; ')}</li>`).join('')}</ul></section>
 <section aria-labelledby="privacy"><h2 id="privacy">Privacy</h2><p>What the site stores, what it shares and how advertising works is on the <a href="privacy.html">Privacy and cookies</a> page. In short: no account or sign-in, and your progress stays in your browser. All example data is synthetic. Do not paste confidential data into exercises that call outside model APIs.</p></section>
 ${process.env.CONTACT_EMAIL ? `<section aria-labelledby="contact"><h2 id="contact">Contact</h2><p>Questions, or a mistake to report in a lesson: <a href="mailto:${S.esc(process.env.CONTACT_EMAIL)}">${S.esc(process.env.CONTACT_EMAIL)}</a>.</p></section>` : ''}
