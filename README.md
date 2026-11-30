@@ -3,6 +3,8 @@
 A free learning website for people **new to AI** who want a complete grip on AI and machine
 learning, from the first idea to designing and building industry systems.
 
+**Read it free, with no sign-up: [www.aimlquickpath.com](https://www.aimlquickpath.com/)**
+
 - **73 lessons in 7 parts**: the big picture, data, machine learning, deep learning, large language models,
   AI applications (RAG, agents, multimodal, evaluation, security, responsible AI) and production (serving,
   MLOps, monitoring, scale, architecture).
