@@ -2,466 +2,727 @@
  "ms-openai": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "ms-investmentnews": {
   "result": "blocked",
   "http": 403,
-  "checked": "2026-11-25",
+  "checked": "2026-11-30",
   "lastOk": null
  },
  "klarna-press": {
   "result": "blocked",
   "http": 403,
-  "checked": "2026-11-25",
+  "checked": "2026-11-30",
   "lastOk": null
  },
  "klarna-entrepreneur": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "indeed-openai": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "indeed-lead": {
   "result": "blocked",
   "http": 403,
-  "checked": "2026-11-25",
+  "checked": "2026-11-30",
   "lastOk": null
  },
  "duolingo-max": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "duolingo-techcrunch": {
   "result": "ok",
   "http": 200,
   "final": "https://techcrunch.com/2023/03/14/duolingo-launches-new-subscription-tier-with-access-to-ai-tutor-powered-by-gpt-4/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "deere-press": {
   "result": "moved",
   "http": 200,
   "final": "https://www.deere.com/en-us/content-library",
-  "checked": "2026-11-25",
+  "checked": "2026-11-30",
   "lastOk": "2026-11-13"
  },
  "deere-uaex": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "deepmind-blog": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "deepmind-techcrunch": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "intercom-blog": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "intercom-compare": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "moderna-openai": {
   "result": "ok",
   "http": 200,
   "final": "https://openai.com/index/moderna/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "moderna-biospace": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "lowes-openai": {
   "result": "ok",
   "http": 200,
   "final": "https://openai.com/index/lowes/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "lowes-prnewswire": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "copilot-research": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "copilot-arxiv": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "toyota-gcloud": {
   "result": "ok",
   "http": 200,
   "final": "https://cloud.google.com/blog/ja/topics/hybrid-cloud/toyota-ai-platform-manufacturing-efficiency?hl=ja",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "toyota-logistics": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "python-tutorial": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "dotnet-ai": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/ai/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "meai": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "mlnet": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/machine-learning/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "aspnet-minimal": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-11.0",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "agent-framework": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/agent-framework/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "google-mlcc": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "pandas-start": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sqlite-docs": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-guide": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-linear": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-metrics": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-cv": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-preprocessing": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-clustering": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "sklearn-ensemble": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "pytorch-tutorials": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "torchsharp": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "onnxruntime": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "hf-llm-course": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "hf-transformers": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "hf-peft": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "attention-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "lora-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "lorafa-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "vera-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "deltalora-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "loraplus-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "cuda-guide": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "pytorch-cuda": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "pytorch-hip": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "pytorch-mps": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "hf-accelerate-big": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "onnxrt-eps": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "google-ads-settings": {
   "result": "ok",
   "http": 200,
   "final": "https://www.google.com/ads/preferences/html/blocked-cookies.html",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "aboutads-choices": {
   "result": "blocked",
   "http": 429,
   "final": "https://optout.aboutads.info/",
-  "checked": "2026-11-25",
+  "checked": "2026-11-30",
   "lastOk": null
  },
  "google-ad-partners": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "google-ads-cookies": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "cs336": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "ollama": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "vllm": {
   "result": "ok",
   "http": 200,
   "final": "https://docs.vllm.ai/en/latest/",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "langgraph": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "mcp": {
   "result": "ok",
   "http": 200,
   "final": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "fastapi": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "mlflow": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "opentelemetry": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "owasp-llm": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "nist-ai-rmf": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "gymnasium": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "pyg": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "whisper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  },
  "docker-start": {
   "result": "moved",
   "http": 200,
   "final": "https://docs.docker.com/learn/",
-  "checked": "2026-11-25",
+  "checked": "2026-11-30",
   "lastOk": "2026-11-13"
  },
  "wcag22": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-11-25",
-  "lastOk": "2026-11-25"
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "python-datastructures": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "csharp-tour": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "csharp-linq": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/dotnet/csharp/linq/",
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-threshold": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-lda": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-mixture": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-decomposition": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-manifold": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "umap-docs": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-covariance": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-density": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "mlxtend-rules": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "cs50ai-search": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "cs50ai-knowledge": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "cs50ai-optimization": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "whatif-book": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "dowhy": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "pymc-intro": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "pgmpy": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-calibration": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sklearn-learning-curve": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "pytorch-autograd": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "autodiff-survey": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "mixup-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "cutmix-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "facenet-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "nltk-text": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "nltk-hmm": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "bleu-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "vae-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "flows-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "ddpm-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "gymnasium-train": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "dqn-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "spinningup-policy": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "ppo-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "sbert-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "simcse-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "gpt3-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "double-descent-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "model-soups-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "ml-tech-debt": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
+ "tfdv": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://www.tensorflow.org/tfx/data_validation/get_started?hl=ja",
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
  }
 }
