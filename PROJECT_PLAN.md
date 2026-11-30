@@ -72,3 +72,5 @@ Internal links name the clean address in clean-address builds (no redirect); sea
 The audit report of that day is kept outside the repository, because it quotes search figures. Done in code: fuller structured data, a corrected and longer `llms.txt`, a defining first sentence in 16 lessons, the About page dates and wording, and a one-day HSTS header. Open (owner or later): Bing Webmaster Tools and IndexNow, a named author or reviewer, outside links, and the low-priority items L2 to L7.
 
 Later the same day: the 22 lessons without an outside source each got one to three further-reading links (43 sources added to `src/data/sources.mjs`), so all 73 lessons now have at least one. The box is headed "Further reading (optional)" because it holds papers and courses as well as documentation.
+
+Also 2026-11-30, small audit items: Cloudflare named on the privacy page of the Cloudflare build (L2), `favicon.ico` (L5), fingerprinted scripts and styles with long caching in hosted builds (L4). L6 (menu position in the page code) is left as it is, to keep keyboard order matching the screen. L3 (two redirects for old addresses) needs a rule in the Cloudflare dashboard.

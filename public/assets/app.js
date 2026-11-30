@@ -220,7 +220,8 @@
   var textState = 'idle'; // idle -> loading -> ready | failed
   function loadSearchText() {
     if (textState !== 'idle') return; textState = 'loading';
-    var s = doc.createElement('script'); s.src = ROOT + 'assets/search-text.js';
+    var s = doc.createElement('script'), idx = $('script[data-text-version]');   // set by hosted builds, which cache scripts for a year
+    s.src = ROOT + 'assets/search-text.js' + (idx ? '?v=' + idx.getAttribute('data-text-version') : '');
     s.onload = function () { textState = 'ready'; if (sInput.value.trim().length >= 2) runSearch(); };
     s.onerror = function () { textState = 'failed'; if (sInput.value.trim().length >= 2) runSearch(); };
     doc.head.appendChild(s);

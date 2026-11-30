@@ -212,3 +212,16 @@ smoke test passed. All 73 lessons now have at least one outside source link.
 
 Each new page was opened and checked for its topic words before it was registered. That is not a subject review: nobody checked that each source
 supports every statement in its lesson. Some lessons are covered only in part (for example no new source for genetic algorithms or the Kalman filter).
+
+## Small audit items, 2026-11-30
+
+Real results on this date: `check:links` 119 sources, 113 ok, 2 moved and 4 blocked (the same six older sources), including the new Cloudflare
+privacy policy; build 131 pages; static checks passed on the default, Cloudflare-style and advertising builds; the new checks reported a changed
+script with an old fingerprint and a privacy page that did not name Cloudflare (a third trial, a missing icon file, was not run); `check:maths`
+1012 calculations, 0 problems; diagram check 529 diagrams, 0 problems; `check:sims` 13 simulations agree; browser tests in Microsoft Edge 141 of
+141. In the browser on a Cloudflare-style build: all seven scripts and style sheet of a lesson loaded with fingerprints (the search text too),
+the search showed results, the simulation controls appeared, `favicon.ico` answered, no console errors. Local IIS deploy and smoke test passed
+(no HSTS and no year-long caching on the local copy).
+
+Not done: the year-long caching itself is applied by Cloudflare, so it can only be checked after publishing; L6 left open on purpose; L3 needs
+the Cloudflare dashboard.

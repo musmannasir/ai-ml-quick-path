@@ -21,6 +21,15 @@ describe. Nobody can promise rankings or citations; links from other sites, ment
 - `robots.txt` allows all crawlers and names the sitemap.
 - `npm run test:static` (with `SITE_URL` set) checks the JSON-LD, the image tags, title length, sitemap dates and `llms.txt`.
 
+## Caching, icon and hosting statement
+In a build for an https `SITE_URL`, every style sheet and script address ends in `?v=` and a fingerprint of the file, and
+`_headers` lets browsers keep those files for a year. A changed file gets a new address, so nobody sees an old one. Pictures
+keep the host's normal caching. Local builds keep plain names. `public/favicon.ico` is made from `favicon.svg` by
+`node scripts/make-og-image.mjs logo`. In a Cloudflare build the privacy page says that Cloudflare delivers the site.
+
+The sidebar stays before the main text in the page code (audit item L6, left open on purpose): moving it would make the
+keyboard order differ from what the screen shows.
+
 ## Search titles and descriptions
 `src/data/seo.mjs` holds the title and description used in search results where a page's own are weak or too long. Page
 headings do not change. Lessons without an entry use their title and goal. `npm run test:static` fails on a title over

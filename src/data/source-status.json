@@ -180,6 +180,7 @@
  "google-mlcc": {
   "result": "ok",
   "http": 200,
+  "final": "https://developers.google.com/machine-learning/crash-course?hl=zh-tw",
   "checked": "2026-11-30",
   "lastOk": "2026-11-30"
  },
@@ -458,6 +459,12 @@
   "checked": "2026-11-30",
   "lastOk": "2026-11-13"
  },
+ "cloudflare-privacy": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-11-30",
+  "lastOk": "2026-11-30"
+ },
  "wcag22": {
   "result": "ok",
   "http": 200,
@@ -721,7 +728,7 @@
  "tfdv": {
   "result": "ok",
   "http": 200,
-  "final": "https://www.tensorflow.org/tfx/data_validation/get_started?hl=ja",
+  "final": "https://www.tensorflow.org/tfx/data_validation/get_started?hl=ru",
   "checked": "2026-11-30",
   "lastOk": "2026-11-30"
  }
