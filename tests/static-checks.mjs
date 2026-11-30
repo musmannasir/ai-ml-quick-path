@@ -8,6 +8,7 @@
 //     samples are allowed because they point at the learner's own machine.
 // Run: node tests/static-checks.mjs   (after npm run build)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from '../src/data/sources.mjs';
@@ -42,8 +43,8 @@ for (const f of files) {
       if (!/class="sim-leaves"/.test(s)) problems.push(rel + ': a simulation has no "What this leaves out" note');
       if (!/class="sim-watch"/.test(s)) problems.push(rel + ': a simulation has no "What to watch" list');
     }
-    if (!/<script src="[^"]*assets\/sim\.js" defer>/.test(html)) problems.push(rel + ': has a simulation but does not load assets/sim.js');
-    for (const m of html.matchAll(/<script src="([^"]*assets\/sims\/[^"]+)" defer>/g)) if (!existsSync(normalize(join(dirname(f), m[1])))) problems.push(rel + ': missing simulation file ' + m[1]);
+    if (!/<script src="[^"]*assets\/sim\.js(\?v=[0-9a-f]+)?" defer>/.test(html)) problems.push(rel + ': has a simulation but does not load assets/sim.js');
+    for (const m of html.matchAll(/<script src="([^"]*assets\/sims\/[^"?]+)(?:\?v=[0-9a-f]+)?" defer>/g)) if (!existsSync(normalize(join(dirname(f), m[1])))) problems.push(rel + ': missing simulation file ' + m[1]);
   }
   if (/^lessons[\\/]/.test(rel)) { const nd = (html.match(/<figure class="diagram /g) || []).length; if (nd < 3) problems.push(`${rel}: needs at least 3 diagrams, has ${nd}`); }
   // Maths at the point of need: every lesson that asks for any maths has at least one worked maths moment,
@@ -102,7 +103,7 @@ for (const f of files) {
     }
     if (/^(mailto:|data:)/.test(url)) continue;
     links++;
-    const [path, hash] = url.split('#');
+    const [address, hash] = url.split('#'), path = address.split('?')[0];
     let target = path ? normalize(join(dirname(f), path)) : f;
     if (CLEAN_URLS && path) {   // clean addresses: no link goes through a redirect, and each one still names a real file
       if (path.endsWith('.html')) problems.push(`${rel}: link keeps .html in a clean-address build: ${url}`);
@@ -218,6 +219,31 @@ if (SITE_URL) {
   if (!llms.includes(`one for each of the 7 parts and ${sheetCount - 7} by topic`)) problems.push('llms.txt: the cheat sheet count does not match the cheat sheet pages');
 }
 if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_headers'), 'utf8')) !== SITE_URL.startsWith('https://')) problems.push('_headers: Strict-Transport-Security must be sent by an https site build and by no other');
+// ---- Caching, site icon and hosting statement ----
+{
+  const hosted = SITE_URL.startsWith('https://'), cloudflare = !!process.env.WORKERS_CI || !!process.env.CF_PAGES;
+  const fingerprint = (file) => createHash('sha256').update(readFileSync(join(DIST, file))).digest('hex').slice(0, 10);
+  const headers = readFileSync(join(DIST, '_headers'), 'utf8');
+  const cached = [...headers.matchAll(/^(\/assets\/\S+)\n  Cache-Control: public, max-age=31536000, immutable$/gm)].map((m) => m[1]);
+  if (!hosted && /Cache-Control/.test(headers)) problems.push('_headers: long caching belongs to a hosted build only');
+  if (cached.some((rule) => !/(\.js|\.css|\/sims\/\*)$/.test(rule))) problems.push('_headers: only style sheets and scripts may be cached for a year (their addresses carry a fingerprint)');
+  let references = 0;
+  for (const f of files) {
+    const html = readFileSync(f, 'utf8'), rel = f.slice(DIST.length + 1).replace(/\\/g, '/');
+    for (const m of html.matchAll(/<(?:script|link)\b[^<>]*?\s(?:src|href)="(?:\.\.\/)*(assets\/[^"?]+\.(?:js|css))(\?v=([0-9a-f]+))?"/g)) {
+      references++;
+      const [, file, query, version] = m;
+      if (!hosted && query) problems.push(`${rel}: ${file} has a fingerprint in a local build`);
+      if (hosted && version !== fingerprint(file)) problems.push(`${rel}: ${file} needs the fingerprint of its content`);
+      if (hosted && !cached.some((rule) => rule === `/${file}` || (rule.endsWith('/*') && `/${file}`.startsWith(rule.slice(0, -1))))) problems.push(`_headers: no caching rule for ${file}`);
+    }
+    if (hosted && /search-index\.js/.test(html) && !html.includes(`data-text-version="${fingerprint('assets/search-text.js')}"`)) problems.push(`${rel}: the search text fingerprint is missing or old`);
+  }
+  if (!references) problems.push('no style sheet or script reference was found to check');
+  const icon = existsSync(join(DIST, 'favicon.ico')) ? readFileSync(join(DIST, 'favicon.ico')) : null;
+  if (!icon || icon.readUInt16LE(2) !== 1 || icon.readUInt16LE(4) < 1) problems.push('favicon.ico is missing or is not an icon file');
+  if (readFileSync(join(DIST, 'privacy.html'), 'utf8').includes('delivered by Cloudflare') !== cloudflare) problems.push('privacy.html: must name Cloudflare in a Cloudflare build and in no other');
+}
 // ---- Advertising build only: what AdSense requires, and claims that must not become false ----
 if (process.env.ADSENSE_CLIENT) {
   const privacy = readFileSync(join(DIST, 'privacy.html'), 'utf8');

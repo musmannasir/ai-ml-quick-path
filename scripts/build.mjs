@@ -321,7 +321,7 @@ ${adSlot('end')}
 });
 
 // ---------- other pages ----------
-const shared = { CASE_CHECKS, STARTERS, ADS, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
+const shared = { CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
 for (const def of P.allPages(shared)) emit(def.path, def);
 for (const c of CASES) for (const s of c.sources) if (s.ref) usedSources.add(s.ref);
 for (const path of Object.keys(SEARCH)) if (!pages.some((p) => p.path === path)) errors.push(`src/data/seo.mjs: no page ${path}`);
@@ -344,9 +344,14 @@ const CSP = `default-src 'self'; script-src 'self' 'sha256-${scriptHash}'; style
 const CSP_HEADER = ADS.client ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
 // Strict-Transport-Security tells browsers to use HTTPS only. Sent only by a build for a real https address. It starts at one
 // day on purpose: a browser keeps the rule for that long, so raise it only after the site has run well with it.
-const HSTS = SITE.url.startsWith('https://') ? { 'Strict-Transport-Security': 'max-age=86400' } : {};
+const HOSTED = SITE.url.startsWith('https://');
+const HSTS = HOSTED ? { 'Strict-Transport-Security': 'max-age=86400' } : {};
 const HEADERS = { [CSP_HEADER]: CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', ...HSTS };
-writeFileSync(join(DIST, '_headers'), '/*\n' + Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}`).join('\n') + '\n');
+// A hosted build gives every style sheet and script address a fingerprint of its content (see the end of this file), so a
+// browser may keep these files for a year: a changed file gets a new address. Pictures keep the host's normal caching.
+const LONG_CACHED = HOSTED ? ['/assets/app.css', '/assets/app.js', '/assets/sim.js', '/assets/search-index.js', '/assets/search-text.js', '/assets/sims/*'] : [];
+writeFileSync(join(DIST, '_headers'), '/*\n' + Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}`).join('\n') + '\n'
+  + LONG_CACHED.map((path) => `${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join(''));
 writeFileSync(join(DIST, 'staticwebapp.config.json'), JSON.stringify({ globalHeaders: HEADERS, responseOverrides: { 404: { rewrite: '/404.html' } } }, null, 2));
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE.url ? `Sitemap: ${SITE.url}/sitemap.xml\n` : ''}`);
 if (ADS.client) writeFileSync(join(DIST, 'ads.txt'), `google.com, ${ADS.client.replace('ca-pub-', 'pub-')}, DIRECT, f08c47fec0942fa0
@@ -364,5 +369,19 @@ if (SITE.url) {
     '', '## Company cases', ...CASES.map((c) => entry(`${c.company} case study`, `cases/${c.id}.html`, c.problem)),
     '', '## Capstone projects', ...PROJECTS.map((p) => entry(p.title, `projects/${p.id}.html`, p.requirement)),
     '', '## Optional', `- [About this guide](${at('about.html')}): Who it is for and how it was checked`, `- [Privacy](${at('privacy.html')}): What the site does and does not collect`, ''].join('\n'));
+}
+// ---------- fingerprints (hosted builds only; local builds keep plain names so the site also works from a local file) ----------
+if (HOSTED) {
+  const seen = new Map();
+  const fingerprint = (file) => seen.get(file) || seen.set(file, createHash('sha256').update(readFileSync(join(DIST, file))).digest('hex').slice(0, 10)).get(file);
+  for (const { path } of pages) {
+    const out = join(DIST, path);
+    const html = readFileSync(out, 'utf8')
+      .replace(/<(?:script|link)\b[^<>]*?\s(?:src|href)="(?:\.\.\/)*assets\/[^"?]+\.(?:js|css)"/g,
+        (tag) => tag.replace(/(assets\/[^"?]+\.(?:js|css))"$/, (m, file) => `${file}?v=${fingerprint(file)}"`))
+      // The search text is loaded later by app.js, which reads its fingerprint from here.
+      .replace(/(<script src="[^"]*assets\/search-index\.js\?v=[0-9a-f]+")/, (m) => `${m} data-text-version="${fingerprint('assets/search-text.js')}"`);
+    writeFileSync(out, html);
+  }
 }
 console.log(`Built ${pages.length} pages (${LESSON_ORDER.length} lessons, ${PROJECTS.length} capstones, ${CASES.length} case studies) into dist/${ADS.client ? ` [AdSense ${ADS.client}; ad slots ${ADS.slotsOn ? 'ON' : 'OFF'}]` : ''}${SITE.url ? ' with sitemap for ' + SITE.url : ' (set SITE_URL to emit sitemap.xml and canonical URLs)'}`);

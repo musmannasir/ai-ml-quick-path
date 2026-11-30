@@ -694,6 +694,7 @@ ${process.env.CONTACT_EMAIL ? `<section aria-labelledby="contact"><h2 id="contac
 function privacy(S) {
   const ads = !!S.ADS.client;
   const own = `<section aria-labelledby="own-h"><h2 id="own-h">What this site stores</h2><ul><li>No account, sign-in or analytics of our own.</li><li>Your progress and preferences (theme, sidebar, focus mode, completed lessons) are stored only in your browser under the key <code>aimlqp.v1</code>. Nothing is sent to a server. You can export or reset them on the <a href="progress.html">progress page</a>.</li><li>${ads ? 'The site itself loads no external fonts or images. Advertisements are loaded from Google and its partners.' : 'The site loads no external fonts or images.'}</li></ul></section>`;
+  const host = S.CLOUDFLARE ? `\n<section aria-labelledby="host-h"><h2 id="host-h">Hosting</h2><p>This site is delivered by Cloudflare. To send you a page, Cloudflare receives technical request data, such as your IP address, your browser type and the address you ask for. Its responses also ask your browser to report network errors, such as a failed connection, to Cloudflare. Cloudflare handles this data under its own policy: ${S.sourceLink('cloudflare-privacy')}.</p></section>` : '';
   const adText = ads ? `<section aria-labelledby="ads-h"><h2 id="ads-h">Advertising</h2>
 <p>This site shows advertisements served by Google AdSense. Advertisements pay for the free lessons. They are marked "Advertisement" and never appear inside lesson text, quizzes, code or diagrams.</p>
 <ul>
@@ -707,7 +708,7 @@ function privacy(S) {
 </ul>
 <p>The ad providers, not this site, receive the data that advertising cookies collect.</p></section>` : `<section aria-labelledby="ads-h"><h2 id="ads-h">Advertising</h2><p>This edition shows no advertisements and sets no cookies.</p></section>`;
   const contact = process.env.CONTACT_EMAIL ? `<section aria-labelledby="contact-h"><h2 id="contact-h">Contact</h2><p>Questions about privacy or corrections to a lesson: <a href="mailto:${S.esc(process.env.CONTACT_EMAIL)}">${S.esc(process.env.CONTACT_EMAIL)}</a>.</p></section>` : '';
-  const body = `<h1>Privacy and cookies</h1>\n${own}\n${adText}\n${contact}`;
+  const body = `<h1>Privacy and cookies</h1>\n${own}${host}\n${adText}\n${contact}`;
   return { path: 'privacy.html', title: 'Privacy and cookies', body, crumbs: [['Privacy and cookies', 'privacy.html']], section: 'Reference', keywords: 'privacy cookies advertising adsense consent data storage' };
 }
 

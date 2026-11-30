@@ -10,6 +10,7 @@ export const SITE = {
   // Hosts such as Cloudflare serve page.html at /page and redirect page.html to /page. On those hosts the canonical tag and the
   // sitemap should name the address that loads without a redirect. Set automatically on Cloudflare builds, or by CLEAN_URLS=on.
   cleanUrls: process.env.CLEAN_URLS === 'on' || !!process.env.WORKERS_CI || !!process.env.CF_PAGES,
+  cloudflare: !!process.env.WORKERS_CI || !!process.env.CF_PAGES,   // the privacy page names the host only where it is true
   description: 'A free, plain-language guide to AI and machine learning concepts and how industry builds them, with small worked maths, Python and .NET examples, from first steps to advanced systems.',
 };
 

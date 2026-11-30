@@ -5,9 +5,11 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSheet } from './visual-sheet.mjs';
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain', '.xml': 'application/xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml' };
 // Send the same security headers as production hosts (from dist/_headers).
-const HEADERS = existsSync(join(DIST, '_headers')) ? Object.fromEntries(readFileSync(join(DIST, '_headers'), 'utf8').split('\n').slice(1).filter(Boolean).map((l) => l.trim().split(/: (.*)/s).slice(0, 2))) : {};
+// Only the first block (for every address) is used; the caching rules after it are for the real host.
+const headerLines = existsSync(join(DIST, '_headers')) ? readFileSync(join(DIST, '_headers'), 'utf8').split('\n').slice(1) : [];
+const HEADERS = Object.fromEntries(headerLines.slice(0, headerLines.findIndex((l) => !l.startsWith('  '))).map((l) => l.trim().split(/: (.*)/s).slice(0, 2)));
 const port = Number(process.argv[2] || process.env.PORT || 8080);
 createServer((req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');

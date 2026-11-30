@@ -34,6 +34,7 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 # web.config: same security headers as dist\_headers, the site's own 404 page, hidden host-config files.
 $hdr = @()
 foreach ($line in (Get-Content "$dist\_headers" | Select-Object -Skip 1)) {
+  if ($line -notmatch '^\s') { break }   # only the first block applies to every address; later blocks are for the host
   if ($line -match '^\s+([A-Za-z-]+):\s+(.+)$') { $hdr += '        <add name="' + $Matches[1] + '" value="' + [Security.SecurityElement]::Escape($Matches[2].Trim()) + '" />' }
 }
 $config = @"
