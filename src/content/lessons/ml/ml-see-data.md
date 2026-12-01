@@ -35,6 +35,15 @@ note: A quick numeric check beats trusting your eyes.
 - Count how many are in both lists | The share is the neighbour-preservation score | output
 ```
 
+```anim Watch a 2-D picture get checked
+scene: neighbour-check
+scenario: One point | neighbours kept or lost | ok
+step: True neighbours | In the original data.
+step: Picture neighbours | In the 2-D picture.
+step: Count the overlap | 2 of 3 are in both: one neighbour was lost. | warn
+note: Made-up neighbours.
+```
+
 ```diagram compare How not to read a t-SNE picture
 note: The picture is a map of neighbourhoods, not of distances.
 ## Safe to read | output

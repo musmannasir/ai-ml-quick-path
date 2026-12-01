@@ -146,10 +146,17 @@ if (SITE_URL) {
     const boxes = html.split('<div class="vz" data-vz>').slice(1);
     for (const b of boxes) {
       vz.push(rel);
-      if (!/role="tablist"/.test(b) || (b.match(/role="tab"/g) || []).length !== 2 || (b.match(/role="tabpanel"/g) || []).length !== 2) problems.push(`${rel}: a diagram tab group needs a tab list, two tabs and two panels`);
+      const nt = (b.match(/role="tab"/g) || []).length, np = (b.match(/role="tabpanel"/g) || []).length;
+      if (!/role="tablist"/.test(b) || nt < 2 || nt > 3 || np !== nt) problems.push(`${rel}: a diagram tab group needs a tab list and two or three tabs, each with its panel`);
       if (!/<figure class="diagram /.test(b)) problems.push(`${rel}: the Boxes tab has no diagram`);
-      if (!/<svg[^>]*role="img"[^>]*aria-labelledby="[^"]+"[^>]*>\s*<title id="[^"]+">[^<]{20,}<\/title>/.test(b)) problems.push(`${rel}: a visual needs an accessible title of at least 20 characters`);
-      if (/\sstyle=/.test(b)) problems.push(`${rel}: a visual has an inline style attribute`);
+      if (/data-vz-panel="visual"/.test(b) && !/<svg[^>]*role="img"[^>]*aria-labelledby="[^"]+"[^>]*>\s*<title id="[^"]+">[^<]{20,}<\/title>/.test(b)) problems.push(`${rel}: a visual needs an accessible title of at least 20 characters`);
+      if (/data-vz-panel="anim"/.test(b)) {
+        if (!/<div class="an" data-anim /.test(b)) problems.push(`${rel}: an Animated tab has no animation`);
+        if (!/<ol class="an-steps"><li /.test(b)) problems.push(`${rel}: an animation has no numbered step list (its text alternative)`);
+        if (!/<svg class="an-svg[^"]*"[^>]*role="img"[^>]*><title id="[^"]+">[^<]{20,}<\/title>/.test(b)) problems.push(`${rel}: an animated picture needs an accessible title of at least 20 characters`);
+        if (!/<script src="[^"]*assets\/anim\.js(\?v=[0-9a-f]+)?" defer>/.test(html)) problems.push(`${rel}: has an animation but does not load assets/anim.js`);
+      }
+      if (/\sstyle=/.test(b)) problems.push(`${rel}: a diagram tab group has an inline style attribute`);
     }
   }
   if (!vz.length) problems.push('no diagram tab group found (the pilot visual in dl-transformers is missing)');

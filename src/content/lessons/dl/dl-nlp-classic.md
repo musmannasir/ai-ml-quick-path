@@ -23,6 +23,16 @@ note: Each step makes the text simpler for the next one. Skip steps your model d
 - Stem or lemmatise | Reduce words to a base form | output
 ```
 
+```anim Watch a sentence go through the pipeline
+scene: text-pipe
+scenario: Four steps | from raw text to base forms | ok
+step: Split into tokens | Words and punctuation.
+step: Lower-case and strip punctuation | One form for each word.
+step: Remove stop words | Very common words are dropped.
+step: Stem | Words are reduced to a base form.
+note: A made-up sentence.
+```
+
 ```diagram compare Stemming and lemmatisation
 note: Stemming is fast and rough. Lemmatisation is slower and more careful.
 ## Stemming | warn

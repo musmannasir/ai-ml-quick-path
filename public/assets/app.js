@@ -46,6 +46,8 @@
     }
   };
   store.load();
+  // Read and write a preference from the animation script (assets/anim.js), without exposing the rest of the stored data.
+  window.AIQPPrefs = { get: function (k) { return store.pref(k); }, set: function (k, v) { store.pref(k, v); } };
   var probe = function () { try { localStorage.setItem('aimlqp.probe', '1'); localStorage.removeItem('aimlqp.probe'); } catch (e) { store.ok = false; } };
   probe();
 
@@ -328,27 +330,47 @@
     apply();
   });
 
-  // ---------- Diagram tabs: "Boxes" (the diagram) and "Visual" (a drawn picture) ----------
-  // Without this script both panels are shown one under the other. The chosen tab is a preference shared by every diagram on the page.
+  // ---------- Diagram tabs: "Boxes" (the diagram), "Visual" (a drawn picture) and "Animated" (assets/anim.js) ----------
+  // Without this script every panel is shown one under the other. The chosen tab is a preference shared by every diagram on the page;
+  // a diagram that does not have the chosen tab shows "Boxes".
   var vzs = $$('[data-vz]');
   if (vzs.length) {
+    var tabsOf = function (box) { return $$('[data-vz-tab]', box).map(function (t) { return t.getAttribute('data-vz-tab'); }); };
     var showVz = function (which, focusTab) {
       vzs.forEach(function (box) {
+        var w = tabsOf(box).indexOf(which) >= 0 ? which : 'boxes';
         box.classList.add('vz-on'); $('.vz-bar', box).hidden = false;
-        $$('[data-vz-tab]', box).forEach(function (t) { var on = t.getAttribute('data-vz-tab') === which; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focusTab === box) t.focus(); });
-        $$('[data-vz-panel]', box).forEach(function (p) { p.hidden = p.getAttribute('data-vz-panel') !== which; });
+        $$('[data-vz-tab]', box).forEach(function (t) { var on = t.getAttribute('data-vz-tab') === w; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focusTab === box) t.focus(); });
+        $$('[data-vz-panel]', box).forEach(function (p) { p.hidden = p.getAttribute('data-vz-panel') !== w; });
       });
     };
-    showVz(store.pref('visualTab') === 'visual' ? 'visual' : 'boxes');
+    var savedTab = store.pref('visualTab');
+    showVz(savedTab === 'visual' || savedTab === 'anim' ? savedTab : 'boxes');
     vzs.forEach(function (box) {
       $$('[data-vz-tab]', box).forEach(function (t) {
         t.addEventListener('click', function () { var w = t.getAttribute('data-vz-tab'); store.pref('visualTab', w); showVz(w, box); });
         t.addEventListener('keydown', function (e) {
           if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
-          e.preventDefault(); var w = (e.key === 'ArrowLeft' || e.key === 'Home') ? 'boxes' : 'visual'; store.pref('visualTab', w); showVz(w, box);
+          e.preventDefault();
+          var list = tabsOf(box), i = list.indexOf(t.getAttribute('data-vz-tab'));
+          i = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+          store.pref('visualTab', list[i]); showVz(list[i], box);
         });
       });
     });
+    // A link to an animation (from the side panel or the Animation gallery) opens that diagram's "Animated" tab only, without changing the preference.
+    var openVzTarget = function (id) {
+      var t = id && doc.getElementById(id); if (!t) return;
+      var p = t.closest('[data-vz-panel]');
+      if (p && p.hidden) {
+        var box = p.closest('[data-vz]'), w = p.getAttribute('data-vz-panel');
+        $$('[data-vz-tab]', box).forEach(function (b) { var on = b.getAttribute('data-vz-tab') === w; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+        $$('[data-vz-panel]', box).forEach(function (x) { x.hidden = x.getAttribute('data-vz-panel') !== w; });
+      }
+      return t;
+    };
+    if (location.hash.length > 1) { var hashTarget = openVzTarget(decodeURIComponent(location.hash.slice(1))); if (hashTarget && hashTarget.closest('[data-vz-panel]')) hashTarget.scrollIntoView(); }
+    $$('[data-open-anim]').forEach(function (a) { a.addEventListener('click', function () { openVzTarget(a.getAttribute('href').slice(1)); }); });
   }
 
   // ---------- Roadmaps: tabs, steps, deep links ----------

@@ -140,6 +140,19 @@ note: Why each project gets its own environment.
 - Git repository | Contains no passwords or keys | output
 ```
 
+```anim Watch where an API key should live
+scene: api-keys
+scenario: Outside the repository | the safe way | ok
+step: Store the key outside the code | In an environment variable or a .NET user secret.
+step: The repository stays clean | No passwords or keys are committed.
+step: Read it at run time | The program fetches the key when it starts.
+scenario: Pasted into the code | the mistake | bad
+step: The key is pasted into code | It sits in a source file. | warn
+step: It is committed | The key is now in the Git history. | bad
+step: Revoke it | Anyone with access can see it, so make a new key. | bad
+note: A made-up key.
+```
+
 ## Quick check
 Q: Why use a virtual environment in Python?
 A: Each project gets its own library versions, so projects do not break each other and the setup can be recreated from `requirements.txt`.

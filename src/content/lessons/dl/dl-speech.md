@@ -61,6 +61,21 @@ A contact centre transcribes calls to search them and summarise them for agents.
 - Measure WER | On realistic recordings; check key words | output
 ```
 
+```anim Watch speech become text
+scene: speech
+scenario: A clear recording | no errors | ok
+step: Load the audio | Mono, at the model's sample rate.
+step: Spectrogram | Short frames turned into a log-mel spectrogram.
+step: Encoder and decoder | The spectrogram goes in, text comes out.
+step: Measure | 0 wrong words out of 4.
+scenario: A noisy recording | one key word wrong | warn
+step: Load the audio | Recorded on a busy street.
+step: Spectrogram | The noise shows up too.
+step: Encoder and decoder | "turn on the flights".
+step: Measure | 1 wrong word out of 4, and it is the key word. | bad
+note: Made-up recordings and a drawn spectrogram.
+```
+
 ```diagram compare Extra word against missing digit
 note: From the executed example in this lesson.
 ## Extra word "the" | warn

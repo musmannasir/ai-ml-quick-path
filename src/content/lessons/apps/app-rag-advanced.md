@@ -98,6 +98,18 @@ note: Counts are the example values from the steps above.
 - LLM | Answers from 5 passages | output
 ```
 
+```anim Watch two searches merge
+scene: rag-hybrid
+scenario: Hybrid search | keyword and vector together | ok
+step: Keyword search | It finds the exact code "E42".
+step: Vector search | It finds passages with the same meaning.
+step: Points by position | First place in a list gets the most points.
+step: Merge by rank | Points are added per passage; one high in both lists rises to the top.
+step: Re-rank | A slower, more accurate model keeps the best three.
+step: The LLM answers | From three good passages, with their ids.
+note: Made-up passages and simple points for the picture; the question is "How do I clear error E42?".
+```
+
 ```maths Recall@k: did retrieval find the right chunks?
 situation: For one test question, 3 chunks in your documents contain the answer. Retrieval returns its top 5 chunks, and 2 of those 3 are among them.
 find: What share of the useful chunks did retrieval find?

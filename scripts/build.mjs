@@ -200,6 +200,7 @@ const roadmapNodesForLesson = {};
 for (const r of ROADMAPS) for (const n of r.nodes) for (const l of n.lessons) (roadmapNodesForLesson[l] ||= []).push({ r, n });
 
 const mathsIndex = [];          // every maths moment, for the Maths map
+const animIndex = [];          // every animation, for the Animation gallery
 const usedSources = new Set();  // every outside source a page links to
 const searchText = [];          // full-text search entries, one per lesson section
 const leadsTo = {};             // lesson id -> lessons that list it as a prerequisite
@@ -215,6 +216,7 @@ LESSON_ORDER.forEach((id, idx) => {
   const ctx = makeCtx(path);
   ctx.file = l.file;
   ctx.moments = [];
+  ctx.animList = [];
   resetMathSeq();
   const mod = MODULES.find((m) => m.id === moduleOfLesson[id]);
   const modLessons = mod.groups.flatMap((g) => g.lessons);
@@ -255,6 +257,10 @@ LESSON_ORDER.forEach((id, idx) => {
     searchText.push({ t: l.title, h: s.title, u: `${path}#${slug(s.title)}`, s: mod.short, x: plainText(s.body) });
     return `<section class="lesson-section"${lang ? ` data-lang-section="${lang}"` : ''} aria-labelledby="${slug(s.title)}"><h2 id="${slug(s.title)}">${esc(s.title)}</h2>\n${status}${inner}</section>${s.title.startsWith('.NET') ? '\n' + refsHtml : ''}`;
   }).join('\n');
+  for (const a of ctx.animList) animIndex.push({ ...a, lesson: id });
+  const madeAnims = ctx.animList.filter((a) => a.kind !== 'auto'), autoCount = ctx.animList.length - madeAnims.length;
+  const animRail = ctx.animList.length ? `<nav class="rail-card" aria-labelledby="anims-h"><details class="rail-details" open><summary><h2 id="anims-h" class="rail-title">Animations in this lesson</h2></summary>
+    <ul class="rail-list">${madeAnims.map((a) => `<li><a href="#${a.id}" data-open-anim>${esc(a.title)}</a></li>`).join('')}</ul>${autoCount ? `<p class="small muted">Plus ${autoCount} animated diagram${autoCount > 1 ? 's' : ''}: choose "Animated" above any diagram.</p>` : ''}</details></nav>` : '';
   const nodes = roadmapNodesForLesson[id] || [];
   const prereqLinks = l.prereqs.map((p) => { if (!lessons[p]) errors.push(`${l.file}: unknown prerequisite ${p}`); return lessons[p] ? lessonLink(p, ctx) : p; });
   const prereqHtml = l.prereqs.length ? `<ul class="rail-list">${prereqLinks.map((p) => `<li>${p}</li>`).join('')}</ul>` : '<p>None beyond general computer use.</p>';
@@ -290,6 +296,7 @@ LESSON_ORDER.forEach((id, idx) => {
     <h3 class="rail-sub">Prerequisites</h3>${prereqHtml}
     ${nodes.length ? `<h3 class="rail-sub">Roadmap steps</h3><ul class="rail-list">${nodes.map(({ r, n }) => `<li><a href="${ctx.root}roadmaps.html#node-${r.id}-${n.n}">${esc(r.title)}: step ${n.n}</a></li>`).join('')}</ul>` : ''}
   </details></section>
+  ${animRail}
   ${adSlot('rail')}
 </aside>
 <div class="lesson-body">
@@ -315,13 +322,13 @@ ${adSlot('end')}
     title: l.title, description: l.goal, body, crumbs: [[mod.short, mod.page], [l.title, path]],
     section: mod.short, bodyClass: 'is-lesson', lessonId: id,
     modified: l.updated || l.reviewed, lessonMeta: { level: l.level, teaches: l.goal.replace(/[`*]/g, ''), minutes: l.minutes, modified: l.updated || l.reviewed, part: [mod.title, mod.page] },
-    scripts: ctx.sims && ctx.sims.size ? simScripts(ctx.sims) : [],
+    scripts: [...(ctx.sims && ctx.sims.size ? simScripts(ctx.sims) : []), ...(ctx.anims ? ['assets/anim.js'] : [])],
     keywords: `${l.goal} ${plain.slice(0, 600)}`,
   });
 });
 
 // ---------- other pages ----------
-const shared = { CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
+const shared = { animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
 for (const def of P.allPages(shared)) emit(def.path, def);
 for (const c of CASES) for (const s of c.sources) if (s.ref) usedSources.add(s.ref);
 for (const path of Object.keys(SEARCH)) if (!pages.some((p) => p.path === path)) errors.push(`src/data/seo.mjs: no page ${path}`);
@@ -349,7 +356,7 @@ const HSTS = HOSTED ? { 'Strict-Transport-Security': 'max-age=86400' } : {};
 const HEADERS = { [CSP_HEADER]: CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', ...HSTS };
 // A hosted build gives every style sheet and script address a fingerprint of its content (see the end of this file), so a
 // browser may keep these files for a year: a changed file gets a new address. Pictures keep the host's normal caching.
-const LONG_CACHED = HOSTED ? ['/assets/app.css', '/assets/app.js', '/assets/sim.js', '/assets/search-index.js', '/assets/search-text.js', '/assets/sims/*'] : [];
+const LONG_CACHED = HOSTED ? ['/assets/app.css', '/assets/app.js', '/assets/sim.js', '/assets/anim.js', '/assets/search-index.js', '/assets/search-text.js', '/assets/sims/*'] : [];
 writeFileSync(join(DIST, '_headers'), '/*\n' + Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}`).join('\n') + '\n'
   + LONG_CACHED.map((path) => `${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join(''));
 writeFileSync(join(DIST, 'staticwebapp.config.json'), JSON.stringify({ globalHeaders: HEADERS, responseOverrides: { 404: { rewrite: '/404.html' } } }, null, 2));
@@ -362,7 +369,7 @@ if (SITE.url) {
     pages.filter((p) => p.path !== '404.html').map((p) => `  <url><loc>${SITE.url}/${publicPath(p.path)}</loc><lastmod>${p.modified || newestLesson}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain list of the main pages for AI tools (an optional, still unproven convention; it costs nothing).
   const at = (p) => `${SITE.url}/${publicPath(p)}`;
-  const main = [['Start here', 'start.html', 'Choose where to start, with a suggested first lesson'], ['Simulation lab', 'simulations.html', 'Live, interactive simulations that explain the main ideas'], ['All lessons', 'lessons.html', 'The lesson catalogue with filters'], ['Visual roadmaps', 'roadmaps.html', 'Three paths through the lessons'], ['Cheat sheets', 'cheatsheets.html', `One-page revision summaries: one for each of the ${MODULES.length} parts and ${CHEATSHEETS.length - MODULES.length} by topic`], ['Glossary', 'glossary.html', 'Plain-words definitions of the terms'], ['Real-world cases', 'cases.html', 'How companies use AI, with sources'], ['Capstone projects', 'projects.html', `${PROJECTS.length} projects to build`]];
+  const main = [['Start here', 'start.html', 'Choose where to start, with a suggested first lesson'], ['Simulation lab', 'simulations.html', 'Live, interactive simulations that explain the main ideas'], ['Animation gallery', 'animations.html', 'Step-by-step animations of every main concept'], ['All lessons', 'lessons.html', 'The lesson catalogue with filters'], ['Visual roadmaps', 'roadmaps.html', 'Three paths through the lessons'], ['Cheat sheets', 'cheatsheets.html', `One-page revision summaries: one for each of the ${MODULES.length} parts and ${CHEATSHEETS.length - MODULES.length} by topic`], ['Glossary', 'glossary.html', 'Plain-words definitions of the terms'], ['Real-world cases', 'cases.html', 'How companies use AI, with sources'], ['Capstone projects', 'projects.html', `${PROJECTS.length} projects to build`]];
   const entry = (title, path, own) => `- [${title}](${at(path)}): ${SEARCH[path]?.description || own}`;
   writeFileSync(join(DIST, 'llms.txt'), [`# ${SITE.name}`, '', `> ${SITE.description}`, '', 'Every lesson explains a concept in plain words, shows how industry uses it, and has Python and .NET (C#) examples. Where a calculation matters, it is worked out by hand with small numbers. Many lessons have a live simulation.', '', '## Start here', ...main.map(([t, p, d]) => `- [${t}](${at(p)}): ${d}`),
     ...MODULES.flatMap((m) => ['', `## ${m.title}`, ...m.groups.flatMap((g) => g.lessons).map((id) => `- [${lessons[id].title}](${at(`lessons/${id}.html`)}): ${lessons[id].goal}`)]),

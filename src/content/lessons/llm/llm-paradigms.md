@@ -39,6 +39,19 @@ note: Replaying a small sample of old data while learning the new task is the si
 - Mix a sample of A into the training on B | Replay keeps both skills | output
 ```
 
+```anim Watch replay prevent forgetting
+scene: forgetting
+scenario: With replay | both skills kept | ok
+step: Train on task A | Good at A.
+step: Train on B, replay some A | A sample of A is mixed in.
+step: Both kept | Skill on A barely changes.
+scenario: Without replay | A is forgotten | bad
+step: Train on task A | Good at A.
+step: Train only on B | The weights move to suit B. | warn
+step: A falls | The old skill was overwritten. | bad
+note: Made-up skill scores.
+```
+
 ```diagram compare Squeezing weights into fewer bits
 note: Training with the rounding in the loop lets the model adapt before the weights are really rounded.
 ## Post-training quantisation | process

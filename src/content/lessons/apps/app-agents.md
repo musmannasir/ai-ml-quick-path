@@ -71,6 +71,39 @@ note: Steps 1 to 4 can stop the request. Step 5 waits for a person and must surv
 - Audit | Record every step and decision | store
 ```
 
+```anim The refund workflow, with every way it can end
+actor: Customer | asks for a refund
+actor: Agent workflow | runs the steps
+actor: Reviewer | a person
+actor: Payment service | moves the money
+scenario: Approved and refunded | the happy path | ok
+step: Customer -> Agent workflow | "Please refund order 1042" | The model extracts the intent (refund) and the order id.
+step: Agent workflow -> Agent workflow | Verify the owner | The order is loaded with the session identity: it belongs to this customer.
+step: Agent workflow -> Agent workflow | Check the policy | The order is inside the 30-day window.
+step: Agent workflow -> Reviewer | Draft: refund 59.90 | The workflow pauses; the pause survives a restart.
+step: Reviewer -> Agent workflow | Approve | A person approves the draft.
+step: Agent workflow -> Payment service | Pay with an idempotency key | Repeating this request can never refund twice.
+step: Payment service -> Agent workflow | Refund done | The payment service confirms.
+step: Agent workflow -> Customer | Refunded, and every step audited | The audit log records each step and decision.
+scenario: Declined by the reviewer | a person says no | warn
+step: Customer -> Agent workflow | "Please refund order 1042" | The model extracts the intent and the order id.
+step: Agent workflow -> Agent workflow | Verify the owner and the policy | Both checks pass.
+step: Agent workflow -> Reviewer | Draft: refund 59.90 | The workflow pauses for a person.
+step: Reviewer -> Agent workflow | Decline | The reviewer declines the refund. | warn
+step: Agent workflow -> Customer | Pending: you will be contacted | No money moves; the decision is audited. | warn
+scenario: Rejected by a check | not the owner, or too late | bad
+step: Customer -> Agent workflow | "Please refund order 2077" | The model extracts the intent and the order id.
+step: Agent workflow -> Agent workflow | Verify the owner and the policy | Order 2077 belongs to another customer, or is outside the 30-day window. | bad
+step: Agent workflow -> Customer | Rejected, with the reason | The request stops here; no person or payment is involved. | bad
+scenario: Payment service down | retries run out | bad
+step: Customer -> Agent workflow | "Please refund order 1042" | The checks pass and a person approves the draft.
+step: Agent workflow -> Payment service | Pay with an idempotency key | The payment call fails with a temporary error. | warn
+step: Agent workflow -> Payment service | Retry with the same key | It fails again; the same key means no double refund. | warn
+step: Agent workflow -> Agent workflow | Queue for manual follow-up | The retries are used up, so a person will finish it. | bad
+step: Agent workflow -> Customer | Failed for now, follow-up queued | Every attempt is in the audit log. | bad
+note: Order numbers and the amount are made up. The four endings match the results of the lesson's executed Python workflow.
+```
+
 ```diagram fan Possible results of the refund workflow
 note: Results from the executed run of the Python workflow.
 - Refund request | One order | input
@@ -140,6 +173,29 @@ loop: Repeat until done or a limit is hit
 file: agent-loop
 alt: Three boxes in a loop: the model decides whether to answer or use a tool; your code checks the request and runs the tool; the result comes back and the model reads it. A return arrow shows the loop repeats. A panel below lists limits set by your code: a step limit and budget, only allowed tools, and a person approving actions that change things.
 caption: The model decides, your code acts and checks, the result comes back, and the loop repeats until a final answer or a limit. The limits are set by your code, not by the model.
+```
+
+```anim Watch the agent loop run, and stop
+scene: agent-loop
+scenario: Goal reached | two tool calls, then done | ok
+step: Observe the goal | Find the delivery date of order A-1001.
+step: Decide: look up the order | The model picks the next step.
+step: The tool runs | Your code checks the request, then runs the order lookup.
+step: Read the result | Shipped on Monday; the result joins the history.
+step: Decide: get the tracking | One more step is needed.
+step: The tool runs | The tracking lookup runs.
+step: Read the result | Arrives tomorrow.
+step: Decide: done | The model gives the final answer, with no more tool requests.
+scenario: Step limit reached | the tool keeps failing | warn
+step: Observe the goal | Find the delivery date of order A-1001.
+step: Decide: search the orders | The model picks a tool.
+step: The tool fails | The search service is busy. | warn
+step: Read the result | The error joins the history. | warn
+step: Decide: search again | The model tries the same step.
+step: The tool fails again | Still busy. | warn
+step: Read the result | Another error. | warn
+step: Your code stops the run | The limit of 3 steps is reached; the user is told why. | bad
+note: A made-up order. Your code, not the model, owns the loop and its limits.
 ```
 
 ```diagram flow How the loop stops

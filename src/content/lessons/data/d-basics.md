@@ -46,6 +46,21 @@ alt: Three cards joined by arrows: the training set is the practice questions th
 caption: Practice questions, a mock exam, then one final exam. The split is made before any training, and the test set is never used for tuning.
 ```
 
+```anim Watch the data split into three sets
+scene: three-sets
+scenario: Used correctly | the test set is a final exam | ok
+step: Split | 12 rows to train, 4 to validate, 4 to test.
+step: Train | The model learns from the training rows.
+step: Compare ideas | Three ideas are compared on the validation rows.
+step: Final exam | The test set is opened once.
+scenario: Test set used to choose | the score is too good | bad
+step: Split | 12 rows to train, 4 to validate, 4 to test.
+step: Train | The model learns from the training rows.
+step: Peek | Ten settings are each checked on the test set. | warn
+step: Too good | The test score no longer tells the truth. | bad
+note: Made-up rows and scores.
+```
+
 ## Real-world example
 An estate agency wants to suggest listing prices. Each past sale is one row; size, rooms, city and listing date are features; the final sale price is the label. They train on older sales and test on the most recent months, because that is how the model will be used: predicting the future from the past.
 

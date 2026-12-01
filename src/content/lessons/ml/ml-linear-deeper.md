@@ -23,6 +23,16 @@ note: One calculation gives the best line. No repeated guessing is needed.
 - Use w to predict | Prediction is X times w | output
 ```
 
+```anim Watch the normal equation solve a line
+scene: normal-eq
+scenario: Three points | an exact line | ok
+step: Table X | The x values plus a column of ones.
+step: XtX and Xty | Two small tables of sums.
+step: Solve | Slope 2 and intercept 1; both checks give back Xty.
+step: Predict | For x = 4: 2 × 4 + 1 = 9.
+note: Three made-up points that lie on a line; every number is computed.
+```
+
 ```diagram compare Normal equation and gradient descent
 note: Both reach the same line. They differ in how they get there and when they stop working well.
 ## Normal equation | process

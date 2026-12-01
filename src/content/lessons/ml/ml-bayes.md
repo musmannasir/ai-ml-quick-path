@@ -57,6 +57,16 @@ note: The gain decides how much to trust the measurement against the current est
 - Shrink the uncertainty | The new estimate is more certain | output
 ```
 
+```anim Watch a Kalman filter update its estimate
+scene: kalman
+scenario: One update | estimate meets measurement | ok
+step: The estimate | 10 m, give or take 4 m.
+step: The measurement | 12 m, give or take 2 m.
+step: The gain | 16 ÷ (16 + 4) = 0.8: the vague estimate trusts the measurement more.
+step: The new estimate | 10 + 0.8 × 2 = 11.6 m, give or take about 1.8 m.
+note: Made-up numbers; the update is worked out step by step.
+```
+
 ## Real-world example
 A hospital screens for a rare disease. The test finds the disease in 90% of people who have it, and wrongly flags 5% of people who do not. Only 1 in 100 people has the disease. A patient tests positive. Most people guess the chance of disease is about 90%. Bayes' rule says it is closer to 15%, because the many healthy people produce more false alarms than the few sick people produce true positives. The hospital therefore follows every positive with a second, more accurate test. A navigation unit in a car uses a Kalman filter in the same spirit: it combines a prediction of where the car is with each noisy GPS reading.
 

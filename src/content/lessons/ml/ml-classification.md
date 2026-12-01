@@ -41,6 +41,21 @@ alt: A graph with an S-shaped curve rising from 0 to 1 and a dashed horizontal l
 caption: The model turns a score into a probability along an S-shaped curve, and a threshold turns that probability into a decision.
 ```
 
+```anim Watch the threshold change the decisions
+scene: threshold
+scenario: Raise the threshold | fewer false alarms | ok
+step: Probabilities | Each email gets a probability of spam.
+step: Threshold 0.5 | At or above it means spam.
+step: Count | Spam caught and good emails flagged at 0.5.
+step: Threshold 0.8 | Fewer false alarms, more spam gets through. | warn
+scenario: Lower the threshold | more spam caught | warn
+step: Probabilities | Each email gets a probability of spam.
+step: Threshold 0.5 | At or above it means spam.
+step: Count | Spam caught and good emails flagged at 0.5.
+step: Threshold 0.4 | All spam caught, but false alarms stay. | warn
+note: Ten made-up emails; the counts are computed from them.
+```
+
 ```diagram matrix Confusion matrix: four possible outcomes
 note: Precision asks: of what we flagged, how much was right? Recall asks: of everything real, how much did we catch?
 x: Flagged as positive | Not flagged

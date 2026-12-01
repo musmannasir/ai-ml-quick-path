@@ -75,6 +75,21 @@ An email assistant can summarise mail and create calendar events. An attacker se
 - Attempt is logged | output
 ```
 
+```anim Watch a prompt injection hit the defences
+scene: injection
+scenario: Layered defences | the attack fails | ok
+step: The assistant reads the email | An instruction hides in the content.
+step: Layer 1 | Email content is treated as data, not as instructions.
+step: Layer 2 | There is no forwarding tool to call.
+step: Layer 3 | Any outside action needs a person; the attempt is logged.
+scenario: No defences | the attack works | bad
+step: The assistant reads the email | An instruction hides in the content.
+step: The model obeys | Nothing separates instructions from data. | bad
+step: Nothing checks the action | A send tool exists and needs no approval. | bad
+step: Invoices leak | One missing layer was enough. | bad
+note: The example email from this lesson; the second scenario shows why every layer matters.
+```
+
 ## How it works
 1. Map the data flow: inputs, retrieved content, tools, where outputs go.
 2. Least privilege: read-only tools by default; separate credentials per tool; no secrets in prompts.

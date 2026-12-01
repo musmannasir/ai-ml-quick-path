@@ -36,6 +36,23 @@ alt: Two panels. Half 1, find the evidence (retrieval): the question searches yo
 caption: First retrieve the best evidence from your documents, then have the model write the answer from that evidence, with citations.
 ```
 
+```anim Watch a document become searchable
+scene: rag-index
+scenario: First indexing | one document, three chunks | ok
+step: A document arrives | The leave policy, version 1.
+step: Split into chunks | Each passage gets an id such as leave-policy#1.
+step: Embed each chunk | One vector per chunk.
+step: Add metadata | Source, version and who may read it.
+step: Store in the index | Vector, text and metadata together, ready for questions.
+scenario: The policy changes | update without retraining | warn
+step: Version 2 arrives | Section 1 has a new rule. | warn
+step: Find the old chunk | leave-policy#1 still holds the version 1 text. | warn
+step: Re-embed the changed part | Only the new section is chunked and embedded again.
+step: Replace the old entry | The version 1 chunk is removed from the index.
+step: Answers use the new version | The model never changed; the knowledge lives in the documents.
+note: A made-up policy and made-up vector numbers. Real vectors have hundreds of numbers.
+```
+
 ```diagram fan Three kinds of evaluation question
 - Evaluation set | Run on every release | input
 - Answerable | Known source; the answer should cite it | output
@@ -62,6 +79,43 @@ note: Access is checked before ranking, so restricted text never reaches the mod
 - Decide | Below the similarity threshold: "I can't find this; please contact HR" | warn
 - Generate | Answer only from the chunks and cite their ids | model
 - Evaluate | Answerable, unanswerable and forbidden questions | output
+```
+
+```anim Watch the evidence travel: one question through RAG
+scene: rag-evidence
+scenario: Answerable question | the answer cites its chunk | ok
+step: A question arrives | Sam, an employee with the role "staff", asks how many leave days they get.
+step: Check access first | The two salary chunks are for HR only, so they are removed before anything is ranked.
+step: Score the allowed chunks | Each remaining chunk gets a similarity score against the question.
+step: Rank and keep the top few | The chunks are sorted by score, best first.
+step: Decide: is the evidence strong enough? | The best score, 0.82, is above the threshold of 0.50, so the top 3 chunks are kept.
+step: Build the prompt | The ids of the kept chunks go into the prompt, before their text, with the rule "answer only from these chunks".
+step: Generate an answer with a citation | The model answers from the chunks and cites leave-policy#1 in square brackets.
+step: Check the citation, show the source | The cited chunk was in the prompt, so the answer is shown with the source title.
+scenario: The documents are silent | nothing scores above the threshold | warn
+step: A question arrives | Sam asks whether a dog may come to the office.
+step: Check access first | The salary chunks are removed before ranking, as always.
+step: Score the allowed chunks | No chunk is about pets, so every score is low.
+step: Rank and keep the top few | The best chunk scores only 0.21.
+step: Decide: is the evidence strong enough? | 0.21 is below the threshold of 0.50, so no prompt is built. | warn
+step: Say "I can't find this" | The assistant sends Sam to HR instead of guessing; the model is never called. | warn
+scenario: A forbidden question | the answer is in HR-only chunks | bad
+step: A question arrives | Sam, role "staff", asks for the pay range of grade B.
+step: Check access first | The salary chunks would match best, but Sam may not read them, so they are removed first. | bad
+step: Score the allowed chunks | The chunks Sam may read are not about pay, so the scores are low.
+step: Rank and keep the top few | The best allowed chunk scores 0.31.
+step: Decide: is the evidence strong enough? | 0.31 is below the threshold, so no prompt is built. | warn
+step: Say "I can't find this" | Nothing restricted ever reached the model, so nothing can leak. | warn
+scenario: A wrong citation is caught | the model cites a chunk it never saw | bad
+step: A question arrives | Sam asks how many leave days they get.
+step: Check access first | The salary chunks are removed before ranking.
+step: Score the allowed chunks | Each remaining chunk gets a similarity score.
+step: Rank and keep the top few | The chunks are sorted by score, best first.
+step: Decide: is the evidence strong enough? | The best score is above the threshold, so the top 3 chunks are kept.
+step: Build the prompt | The ids of the kept chunks go into the prompt.
+step: Generate an answer with a citation | The answer cites expenses#1, which was below the threshold and never in the prompt. | warn
+step: Check the citation | Your code finds that the cited chunk was not retrieved, so the answer is held back. | bad
+note: Made-up chunks, scores and threshold for an HR policy assistant like the one in this lesson. Real systems tune the threshold and the number of chunks on their own evaluation set.
 ```
 
 ```maths How many chunks fit in the prompt?

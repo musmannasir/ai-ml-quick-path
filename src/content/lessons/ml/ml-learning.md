@@ -31,6 +31,23 @@ note: The knobs (parameters) are what training changes. The loss is the single s
 loop: Repeat until the loss stops improving
 ```
 
+```anim Watch a line learn to fit the points
+scene: train-loop
+scenario: A good learning rate | the loss falls | ok
+step: Start | A first guess for the slope.
+step: Turn the knob | Measure the loss and step downhill.
+step: Again | The line gets closer.
+step: Again | The loss keeps falling.
+step: Fitted | The line now fits the points.
+scenario: Too big a learning rate | the loss grows | bad
+step: Start | A first guess for the slope.
+step: Overshoot | The step jumps past the best slope. | warn
+step: Overshoot again | The other way, and further. | bad
+step: Worse | Each step overshoots more. | bad
+step: Lower the rate | This learning rate is too big. | bad
+note: Made-up points; the slopes and losses are computed by real gradient descent on them.
+```
+
 ```diagram compare Learning rate: the size of each turn
 ## Too big | bad
 - The loss jumps around or grows

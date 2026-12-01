@@ -40,6 +40,23 @@ note: The gap between the two errors, and the level of both, tell you what to do
 - Choose the fix | High both: more flexible model. Big gap: simpler model or more data | output
 ```
 
+```anim Watch the two errors diagnose a model
+scene: two-errors
+scenario: A good fit | both low and close | ok
+step: Training error | Low.
+step: Test error | Also low, and close to training.
+step: Verdict | Keep the model.
+scenario: Underfitting | both high | warn
+step: Training error | Already high. | warn
+step: Test error | Also high. | warn
+step: Verdict | Try a more flexible model or better features.
+scenario: Overfitting | a big gap | bad
+step: Training error | Very low.
+step: Test error | Much higher. | bad
+step: Verdict | Use a simpler model or more data.
+note: Made-up error rates.
+```
+
 ```diagram compare The three sources of error
 note: You can reduce the first two. You cannot reduce the third.
 ## Bias | warn

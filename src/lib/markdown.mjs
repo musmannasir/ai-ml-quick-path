@@ -6,7 +6,8 @@
 import { renderDiagram } from './diagram.mjs';
 import { renderMathMoment } from './maths.mjs';
 import { renderSim, SIM_SECTION } from './sim.mjs';
-import { renderVisualTab } from './visual.mjs';
+import { renderDiagramGroup } from './visual.mjs';
+import { renderStory, renderAuto, autoOn, ANIM_TYPES } from './anim.mjs';
 
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -46,8 +47,15 @@ export function md(src, ctx) {
       i++;
       while (i < lines.length && !lines[i].startsWith('```')) body.push(lines[i++]);
       i++;
-      if (lang === 'diagram') { out.push(renderDiagram(title, body, inline, ctx, ctx.file || 'lesson')); continue; }
-      if (lang === 'visual') { out.push(renderVisualTab(title, body, out.pop(), (t) => inline(t, ctx), ctx, ctx.file || 'lesson')); continue; }
+      // A diagram is kept as an object until the next block is known: a visual or anim block straight after it joins it as a tab.
+      if (lang === 'diagram') { const boxes = renderDiagram(title, body, inline, ctx, ctx.file || 'lesson'); out.push({ boxes, d: ctx.lastDiagram }); continue; }
+      if (lang === 'visual' || lang === 'anim') {
+        const g = out[out.length - 1];
+        if (!g || typeof g !== 'object') throw new Error(`${ctx.file || 'lesson'}: a ${lang} block ("${title}") must come straight after a diagram block`);
+        if (g[lang] || (lang === 'visual' && g.anim)) throw new Error(`${ctx.file || 'lesson'}: a diagram can have one visual block and then one anim block ("${title}")`);
+        g[lang] = { title, body };
+        continue;
+      }
       if (lang === 'sim') { out.push(renderSim(title, body, inline, ctx, ctx.file || 'lesson')); continue; }
       if (lang === 'maths') {
         const mm = renderMathMoment(title, body, inline, ctx, ctx.file || 'lesson');
@@ -109,7 +117,9 @@ export function md(src, ctx) {
     i++;
   }
   flush();
-  return out.join('\n');
+  const inl = (t) => inline(t, ctx), where = ctx.file || 'lesson';
+  const anim = (g, id) => (g.anim ? renderStory(g.anim.title, g.anim.body, inl, id, where) : autoOn(ctx) && ANIM_TYPES.has(g.d.type) ? renderAuto(g.d, inl, id) : '');
+  return out.map((o) => (typeof o === 'string' ? o : renderDiagramGroup(o, inl, ctx, where, anim))).join('\n');
 }
 
 

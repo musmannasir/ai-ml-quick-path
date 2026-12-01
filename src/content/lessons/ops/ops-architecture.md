@@ -137,6 +137,26 @@ loop: Stop after the agreed limit of tries
 - Fallback | another model, a simple rule or a safe message | output
 ```
 
+```anim Retries with growing waits, then a fallback
+actor: App back end | calls the model
+actor: Model service | sometimes slow
+actor: Fallback | rule, cache or person
+scenario: Second try works | a temporary error passes | ok
+step: App back end -> Model service | Call with a timeout | The call carries a request id.
+step: Model service -> App back end | Timeout | The model is too slow; a slow call counts as a failure. | warn
+step: App back end -> App back end | Wait, then retry | Wait a short time; the same request id is reused.
+step: App back end -> Model service | Second call | Same request, same id.
+step: Model service -> App back end | Answer arrives | The temporary problem has passed.
+scenario: Limit reached, fall back | the model stays down | bad
+step: App back end -> Model service | Call with a timeout | The call carries a request id.
+step: Model service -> App back end | Try-again-later reply | A temporary error. | warn
+step: App back end -> Model service | Wait longer, retry | Each wait is longer than the last. | warn
+step: Model service -> App back end | Timeout again | Still failing. | warn
+step: App back end -> App back end | Limit reached | Stop retrying after the agreed number of tries. | bad
+step: App back end -> Fallback | Use the fallback | Another model, a simple rule or a safe message keeps the business running.
+note: Waits and limits are design choices; set them from your own latency budget.
+```
+
 #### Secrets management
 A **secret** is a value that grants access, such as an API key or a password. Keep secrets in environment variables, .NET user secrets (development) or a secret store, never in code or in Git. **Rotate** them, meaning replace them on a schedule and at once if one leaks. Use separate secrets for each environment (development, test, production), so a leak in one does not open the others.
 

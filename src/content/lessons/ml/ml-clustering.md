@@ -39,6 +39,17 @@ note: A core point is one with enough neighbours inside the radius.
 - Leave unreached points as noise | They are not in any group | warn
 ```
 
+```anim Watch DBSCAN grow a cluster
+scene: dbscan
+scenario: One cluster and some noise | radius 60, 3 neighbours | ok
+step: Count neighbours | Enough within the radius makes a core point.
+step: Start a cluster | The core point's neighbours join.
+step: Spread | Through other core points.
+step: Edge of the crowd | Border points join but do not spread.
+step: Noise | Points never reached stay outside every group. | warn
+note: Made-up points; the neighbour counts are computed.
+```
+
 ```diagram flow Reading a silhouette score
 note: The score runs from minus one to one. Higher is better separated.
 - Average distance to the points in my own group | Call it a | input

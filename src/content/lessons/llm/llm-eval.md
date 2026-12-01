@@ -45,6 +45,16 @@ code: Perplexity values computed 2026-11-02 from the executed tiny-model run
 - Inflated score | Looks better than it really is | warn
 ```
 
+```anim Watch a benchmark score get inflated
+scene: contamination
+scenario: Contamination | the model saw the test | bad
+step: A public benchmark | Questions and answers are online.
+step: Leak | They end up in the training crawl. | bad
+step: High score | The model has seen the answers. | warn
+step: Fresh questions | The real level is lower. | bad
+note: Made-up scores.
+```
+
 ## Real-world example
 Two open models scored about the same on public benchmarks. On the company's own 300-question evaluation, one followed the required citation format far more reliably. The internal test decided.
 

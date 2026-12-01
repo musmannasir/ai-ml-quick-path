@@ -38,6 +38,16 @@ alt: A box at the top labelled hidden factor, for example hot weather, with arro
 caption: A hidden factor can drive two things at once so they look connected. The ice cream example is made up.
 ```
 
+```anim Watch a hidden factor reverse a result
+scene: confounder
+scenario: Severity as a confounder | Simpson's paradox | ok
+step: The hidden factor | How severe a case is.
+step: Unequal groups | Severe cases get the treatment more often.
+step: The naive comparison | Treated patients recover less often overall. | bad
+step: Compare like with like | Within each severity group, the treatment helps.
+note: Made-up patient counts; every percentage is computed from them.
+```
+
 ```diagram compare Two ways to get a fair comparison
 note: Randomising is the strongest. Adjusting only handles the factors you measured.
 ## Randomise | output

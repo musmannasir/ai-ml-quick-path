@@ -38,6 +38,17 @@ note: Matches the executed bpe run in this lesson, where the first merge joins l
 - Vocabulary | Frequent pieces are single tokens | store
 ```
 
+```anim Watch byte-pair encoding merge tokens
+scene: bpe
+scenario: Five merges | low, lower, newest, widest | ok
+step: Merge l + o | The most frequent neighbouring pair becomes one token.
+step: Merge lo + w | Merged tokens can merge again.
+step: Merge e + s | The next most frequent pair.
+step: Merge es + t | "est" is now one token.
+step: Merge est + _ | "newest" now needs four tokens instead of seven.
+note: The four words and the merges from this lesson's example run.
+```
+
 ```diagram fan Why tokens matter
 note: One count drives several practical limits.
 - Token count | Counted with the model's own tokeniser | process
@@ -85,6 +96,21 @@ note: The loop that writes every answer.
 - Top-p or top-k | Remove unlikely tokens | process
 - Sample one token | Pick from what is left | output
 loop: Append the token and repeat until a stop token or the length limit
+```
+
+```anim Watch temperature change the choice
+scene: sampling
+scenario: Temperature 0.5 | predictable | ok
+step: Scores | One score per token.
+step: Temperature | 0.5 sharpens the choice: 0.86 for "blue".
+step: Top-p 0.9 | Two tokens already add up to more than 0.9.
+step: Sample | Almost always "blue".
+scenario: Temperature 1.5 | varied | warn
+step: Scores | One score per token.
+step: Temperature | 1.5 flattens the choice: 0.51 for "blue".
+step: Top-p 0.9 | Three tokens are needed to reach 0.9.
+step: Sample | A less likely token, "clear", can win.
+note: Made-up scores; the probabilities are worked out from them with the softmax and rounded.
 ```
 
 ```maths Top-k sampling: keep the best few tokens, then rescale

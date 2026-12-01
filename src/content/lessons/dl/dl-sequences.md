@@ -42,6 +42,17 @@ alt: Three copies of the same RNN cell in a row, reading the words the, cat and 
 caption: A recurrent network is one cell used again and again, carrying its memory forward. Early words fade, which is one reason transformers replaced it.
 ```
 
+```anim Watch a recurrent network read
+scene: rnn
+scenario: Reading a review | one token at a time | ok
+step: Read "the" | The state barely changes.
+step: Read "movie" | The state now notes the topic.
+step: Read "was" | The state is passed on and updated.
+step: Read "great" | The tone jumps up.
+step: Predict | The final state says: a positive review.
+note: The three memory bars are a made-up picture of the hidden state; real states have many numbers without names.
+```
+
 ```diagram compare RNN and transformer
 ## RNN | warn
 - One step at a time | Each step waits for the previous one

@@ -32,6 +32,15 @@ note: Where bumps pile up, the estimate is high. Where data is thin, it is low.
 - Read the height at any point | High is crowded, low is rare | output
 ```
 
+```anim Watch a density estimate find a rare value
+scene: kde
+scenario: Bumps, sum, read | one rare amount | ok
+step: A bump on every value | The bandwidth sets each bump's width.
+step: Add the bumps | Crowded places pile up.
+step: Read the height | A new amount of 70 is in a rare place. | warn
+note: Made-up amounts; the heights are computed.
+```
+
 ```diagram flow The three numbers of an association rule
 note: A rule is worth a look when confidence is high and lift is clearly above one.
 - Support | How often the items appear together in all baskets | input

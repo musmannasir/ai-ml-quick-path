@@ -63,6 +63,18 @@ note: Each step feeds the next. Experiments may send you back to change a settin
 - Run experiments | One change at a time; record results | output
 ```
 
+```anim Watch a model design come together
+scene: design-flow
+scenario: Six decisions | in order | ok
+step: Fix constraints | Data, compute, memory and speed targets.
+step: Tokeniser | Count the tokens in your data.
+step: Pick settings | Width, depth, heads and context decide the size.
+step: Estimate memory | For training and for use.
+step: Plan training tokens | About 20 per parameter to start.
+step: Run experiments | One change at a time.
+note: Made-up constraints and token count.
+```
+
 ```diagram compare One change at a time
 ## Several changes at once | bad
 - Results improve or worsen

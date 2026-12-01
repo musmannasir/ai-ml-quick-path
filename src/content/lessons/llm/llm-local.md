@@ -130,6 +130,15 @@ note: The output is the same as the large model's, but generation is faster.
 - Accepted tokens | Same output as the large model alone | output
 ```
 
+```anim Watch a draft model speed up decoding
+scene: spec-decode
+scenario: Four guesses | three accepted | ok
+step: The draft guesses | A small model guesses four tokens ahead.
+step: The large model checks | All four in one pass; the fourth is wrong. | warn
+step: Accept | Three accepted plus the large model's own token: the same text, faster.
+note: A made-up sentence.
+```
+
 ```diagram compare Continuous batching
 ## Without it | warn
 - Batch waits for all requests to finish

@@ -40,6 +40,17 @@ alt: A table of three states by four actions, with made-up values. One cell is h
 caption: The agent nudges one table entry a small step towards what it just saw, so the table slowly fills in. The values are made up.
 ```
 
+```anim Watch one Q-value update
+scene: q-step
+scenario: One update | with the numbers | ok
+step: Pick an action | In state 1, "right" has the best value, 0.50.
+step: Act | Reward 0, and the next state is state 2, whose best value is 0.80.
+step: Estimate | 0 + 0.9 × 0.80 = 0.72, with discount 0.9.
+step: Error | 0.72 − 0.50 = 0.22.
+step: Nudge | With learning rate 0.5: 0.50 + 0.5 × 0.22 = 0.61.
+note: A made-up two-state table; every step of the arithmetic is shown.
+```
+
 ```diagram compare Q-learning and SARSA
 note: Same update rule. A different choice of what comes next.
 ## Q-learning | output

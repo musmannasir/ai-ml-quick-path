@@ -961,16 +961,16 @@ for (const w of [320, 390, 768]) {
   await page.evaluate(() => { localStorage.removeItem('aimlqp.v1'); }); await page.reload(); await page.waitForTimeout(300);
   const st = () => page.evaluate(() => { const b = document.querySelector('[data-vz]'); return { tabs: [...b.querySelectorAll('[role=tab]')].map((t) => t.textContent + ':' + t.getAttribute('aria-selected')).join(','), boxes: !b.querySelector('[data-vz-panel=boxes]').hidden, visual: !b.querySelector('[data-vz-panel=visual]').hidden, bar: !b.querySelector('.vz-bar').hidden, title: (b.querySelector('svg title') || {}).textContent || '' }; });
   const a = await st();
-  expect('Diagram tabs: the page opens on "Boxes" with the diagram shown and the visual hidden', a.tabs === 'Boxes:true,Visual:false' && a.boxes && !a.visual && a.bar, JSON.stringify(a));
+  expect('Diagram tabs: the page opens on "Boxes" with the diagram shown and the visual hidden', a.tabs === 'Boxes:true,Visual:false,Animated:false' && a.boxes && !a.visual && a.bar, JSON.stringify(a));
   await page.click('[data-vz-tab=visual]');
   const c = await st();
-  expect('Diagram tabs: clicking "Visual" shows the picture, hides the boxes, and the picture has a text alternative', c.tabs === 'Boxes:false,Visual:true' && !c.boxes && c.visual && c.title.length > 40, JSON.stringify(c));
+  expect('Diagram tabs: clicking "Visual" shows the picture, hides the boxes, and the picture has a text alternative', c.tabs === 'Boxes:false,Visual:true,Animated:false' && !c.boxes && c.visual && c.title.length > 40, JSON.stringify(c));
   await page.reload(); await page.waitForTimeout(300);
   const d = await st();
   expect('Diagram tabs: the chosen tab is remembered after a reload; the arrow keys switch back', d.visual && !d.boxes, JSON.stringify(d));
   await page.focus('[data-vz-tab=visual]'); await page.keyboard.press('ArrowLeft');
   const e = await st();
-  expect('Diagram tabs: the left arrow key returns to "Boxes"', e.boxes && !e.visual && e.tabs === 'Boxes:true,Visual:false', JSON.stringify(e));
+  expect('Diagram tabs: the left arrow key returns to "Boxes"', e.boxes && !e.visual && e.tabs === 'Boxes:true,Visual:false,Animated:false', JSON.stringify(e));
   await page.setViewportSize({ width: 320, height: 800 }); await page.click('[data-vz-tab=visual]');
   const f = await page.evaluate(() => ({ page: document.documentElement.scrollWidth <= document.documentElement.clientWidth }));
   expect('Diagram tabs: at 320 px the page does not scroll sideways', f.page, JSON.stringify(f));
@@ -997,6 +997,143 @@ for (const w of [320, 390, 768]) {
     await page.context().close();
   }
   expect(`Visuals: all ${n} drawings keep their text inside the picture, with no overlapping text, and do not make the page scroll sideways at 320, 768 and 1280 px`, n > 0 && !bad.length, bad.slice(0, 12).join(' | '));
+}
+
+// 12n. Concept animations: the "Animated" diagram tab (docs/ANIMATIONS_PLAN.md, Phase 0 on lessons/app-llm-api)
+{
+  const page = await newPage({ width: 1280 });
+  await page.goto(url('lessons/app-llm-api.html')); await page.evaluate(() => localStorage.removeItem('aimlqp.v1')); await page.reload(); await page.waitForTimeout(250);
+  const a = await page.evaluate(() => {
+    const b = document.querySelector('[data-vz] [data-anim][data-kind=story]').closest('[data-vz]');
+    return { tabs: [...b.querySelectorAll('[role=tab]')].map((t) => t.textContent + ':' + t.getAttribute('aria-selected')).join(','), anim: !b.querySelector('[data-vz-panel=anim]').hidden,
+      count: document.querySelectorAll('[data-anim]').length, script: !!document.querySelector('script[src*="assets/anim.js"]') };
+  });
+  expect('Animations: the lesson opens on "Boxes"; the diagram has Boxes, Visual and Animated tabs; 9 animations and assets/anim.js are on the page', a.tabs === 'Boxes:true,Visual:false,Animated:false' && !a.anim && a.count === 9 && a.script, JSON.stringify(a));
+  const story = page.locator('[data-anim][data-kind=story]').first();
+  await page.locator('[data-vz-tab=anim]').first().click();
+  const st = () => story.evaluate((r) => { const c = r.querySelector('.an-case:not([hidden])'); return { ctl: !r.querySelector('.an-ctl').hidden, shown: r.querySelectorAll('.an-case:not([hidden])').length, cur: [...c.querySelectorAll('.an-step')].findIndex((li) => li.classList.contains('cur')), aria: (c.querySelector('[aria-current=step]') || {}).textContent || '', count: r.querySelector('.an-count').textContent, say: r.querySelector('.an-say').textContent, play: r.querySelector('.an-play').getAttribute('aria-label'), pressed: [...r.querySelectorAll('[data-an-scn]')].map((x) => x.getAttribute('aria-pressed')).join(','), arrows: c.querySelectorAll('.an-arrow.done, .an-arrow.cur').length }; });
+  const s0 = await st();
+  expect('Animations: with the script, the controls show, one scenario is visible and nothing has started', s0.ctl && s0.shown === 1 && s0.cur === -1 && s0.count === '0 / 9' && s0.play === 'Play' && s0.pressed === 'true,false,false,false', JSON.stringify(s0));
+  await story.locator('.an-next').click(); await story.locator('.an-next').click();
+  const s1 = await st();
+  expect('Animations: "Next" moves one step; the step list marks the current step, the counter and the spoken line follow', s1.cur === 1 && /Send the request/.test(s1.aria) && s1.count === '2 / 9' && /^Step 2 of 9: Your application → LLM API\. Send the request/.test(s1.say) && s1.arrows === 2, JSON.stringify(s1));
+  await story.locator('.an-prev').click(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+  const s2 = await st();
+  expect('Animations: "Previous" goes back and the arrow keys step forward when focus is inside the animation', s2.cur === 2, JSON.stringify(s2));
+  await story.locator('[data-an-scn="3"]').click();
+  const s3 = await st();
+  expect('Animations: choosing a failure scenario shows its own picture and steps from the start', s3.pressed === 'false,false,false,true' && s3.cur === -1 && s3.count === '0 / 7', JSON.stringify(s3));
+  await story.locator('.an-play').click(); await page.waitForTimeout(250);
+  const moving = await story.evaluate((r) => r.querySelector('.an-case:not([hidden]) .an-dot').getAnimations().length);
+  const s4 = await st();
+  expect('Animations: "Play" starts the steps, the button becomes "Pause" and the dot travels along the arrow (allowed by the site\'s security policy)', s4.play === 'Pause' && s4.cur === 0 && moving === 1, JSON.stringify({ ...s4, moving }));
+  const auto = page.locator('[data-anim][data-kind=auto]').first();
+  await auto.scrollIntoViewIfNeeded(); await auto.locator('.an-play').click(); await page.waitForTimeout(150);
+  const one = await page.evaluate(() => [...document.querySelectorAll('.an-play')].filter((b) => b.getAttribute('aria-label') === 'Pause').length);
+  expect('Animations: starting a second animation pauses the first, so only one plays at a time', one === 1, String(one));
+  await auto.locator('.an-play').click();
+  await page.reload(); await page.waitForTimeout(250);
+  const rem = await page.evaluate(() => [...document.querySelectorAll('[data-vz]')].filter((b) => b.querySelector('[data-vz-panel=anim]')).every((b) => !b.querySelector('[data-vz-panel=anim]').hidden));
+  expect('Animations: the "Animated" tab is remembered after a reload for every diagram that has one', rem, String(rem));
+  const geo = await page.evaluate(() => [...document.querySelectorAll('.an-svg')].map((svg) => {
+    const vb = svg.viewBox.baseVal, probs = [], texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => ({ t: t.textContent.trim().slice(0, 28), b: t.getBBox() }));
+    for (const x of texts) if (x.b.x < -0.5 || x.b.y < -0.5 || x.b.x + x.b.width > vb.width + 0.5 || x.b.y + x.b.height > vb.height + 0.5) probs.push('outside: ' + x.t);
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const p = texts[i].b, q = texts[j].b, w = Math.min(p.x + p.width, q.x + q.width) - Math.max(p.x, q.x), h = Math.min(p.y + p.height, q.y + q.height) - Math.max(p.y, q.y); if (w > 3 && h > 5) probs.push('overlap: ' + texts[i].t + ' / ' + texts[j].t); }
+    return probs;
+  }).flat());
+  expect('Animations: every animated picture keeps its text inside the picture, with no overlapping text', !geo.length, geo.slice(0, 8).join(' | '));
+  const bad = [];
+  for (const w of [320, 390, 768]) { await page.setViewportSize({ width: w, height: 800 }); if (!(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))) bad.push(w); }
+  expect('Animations: the page does not scroll sideways at 320, 390 and 768 px (a wide picture scrolls inside its own box)', !bad.length, bad.join(','));
+  expect('Animations: no script errors', !page.errors.length, page.errors.join('|'));
+  await page.context().close();
+  const rm = await newPage({ width: 1280, reducedMotion: 'reduce' });
+  await rm.goto(url('lessons/app-llm-api.html')); await rm.waitForTimeout(200);
+  await rm.locator('[data-vz-tab=anim]').first().click();
+  const s = rm.locator('[data-anim][data-kind=story]').first();
+  await s.locator('[data-an-scn="3"]').click(); await s.locator('.an-next').click();
+  const r = await s.evaluate((x) => { const d = x.querySelector('.an-case:not([hidden]) .an-dot'); return { anims: d.getAnimations().length, cx: d.getAttribute('cx'), end: x.querySelector('.an-case:not([hidden]) .an-step').getAttribute('data-p').split(' ')[2] }; });
+  expect('Animations: with reduced motion the dot jumps to the end of the arrow instead of moving', r.anims === 0 && r.cx === r.end, JSON.stringify(r));
+  const np = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  const p3 = await np.newPage(); await p3.goto(url('lessons/app-llm-api.html'));
+  const nj = await p3.evaluate(() => { const r = document.querySelector('[data-anim][data-kind=story]'); return { cases: r.querySelectorAll('.an-case').length, visible: [...r.querySelectorAll('.an-case')].every((c) => c.offsetHeight > 0), steps: r.querySelectorAll('.an-step').length, ctl: r.querySelector('.an-ctl').offsetHeight }; });
+  expect('Animations: without the script every scenario, its picture and its numbered steps are readable, and no dead controls show', nj.cases === 4 && nj.visible && nj.steps === 35 && nj.ctl === 0, JSON.stringify(nj));
+  await np.close(); await rm.context().close();
+  // Scene animation (lessons/app-rag): the objects themselves move between states
+  const sp = await newPage({ width: 1280 });
+  await sp.goto(url('lessons/app-rag.html')); await sp.waitForTimeout(250);
+  const sc = sp.locator('[data-anim][data-kind=scene]').filter({ hasText: 'Watch the evidence travel' });
+  await sc.evaluate((r) => r.closest('[data-vz]').querySelector('[data-vz-tab=anim]').click());
+  const pos = () => sc.evaluate((r) => { const c = r.querySelector('.an-case:not([hidden])'); return { cap: c.querySelector('.sc-cap').textContent, cards: [...c.querySelectorAll('.sc-card')].map((g) => g.getAttribute('transform') + '|' + g.getAttribute('opacity') + '|' + g.getAttribute('class').replace('sc-el sc-card', '').trim()), chips: [...c.querySelectorAll('.sc-chip')].filter((g) => g.getAttribute('opacity') === '1').length, ans: c.querySelector('.sc-anst').textContent }; });
+  const p0 = await pos();
+  expect('Scene animation: before Play, every chunk sits in the document column, no chip is in the prompt and there is no answer', p0.cards.every((x) => x.startsWith('translate(22 ')) && p0.chips === 0 && p0.ans === '' && /Press Play/.test(p0.cap), JSON.stringify(p0));
+  for (let i = 0; i < 2; i++) await sc.locator('.an-next').click();
+  const p2 = await pos();
+  expect('Scene animation: "Check access first" locks and fades the two HR-only chunks', p2.cards.filter((x) => /\|0\.28\|locked$/.test(x)).length === 2 && /Step 2 of 8: Check access first/.test(p2.cap), JSON.stringify(p2));
+  for (let i = 0; i < 6; i++) await sc.locator('.an-next').click();
+  await sp.waitForTimeout(400);
+  const p8 = await pos();
+  expect('Scene animation: by the last step the kept chunks are ranked, three id chips are in the prompt and the answer cites leave-policy#1', p8.cards.filter((x) => x.startsWith('translate(334 ')).length === 4 && p8.chips === 3 && /\[leave-policy#1\]/.test(p8.ans), JSON.stringify(p8));
+  const ov = await sc.evaluate((r) => {
+    const svg = r.querySelector('.an-case:not([hidden]) svg'), vb = svg.viewBox.baseVal, probs = [];
+    const texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim() && !t.closest('[opacity="0"]')).map((t) => { const b = t.getBBox(), m = t.getCTM(), s = svg.getCTM().inverse().multiply(m); return { t: t.textContent.trim().slice(0, 24), x: b.x + s.e, y: b.y + s.f, w: b.width, h: b.height }; });
+    for (const x of texts) if (x.x < -0.5 || x.y < -0.5 || x.x + x.w > vb.width + 0.5 || x.y + x.h > vb.height + 0.5) probs.push('outside: ' + x.t);
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const p = texts[i], q = texts[j], w = Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x), h = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y); if (w > 3 && h > 5) probs.push('overlap: ' + p.t + ' / ' + q.t); }
+    return probs;
+  });
+  expect('Scene animation: at the last step all visible text is inside the picture and nothing overlaps', !ov.length, ov.slice(0, 6).join(' | '));
+  await sc.locator('[data-an-scn="2"]').click(); for (let i = 0; i < 6; i++) await sc.locator('.an-next').click(); await sp.waitForTimeout(300);
+  const pf = await pos();
+  expect('Scene animation: in the forbidden scenario no prompt is built and the answer is "I can\'t find this"', pf.chips === 0 && /I can't find this/.test(pf.ans), JSON.stringify(pf));
+  expect('Scene animation: no script errors', !sp.errors.length, sp.errors.join('|'));
+  await sp.context().close();
+
+  // Animation gallery and links that open an animation's tab
+  const gp = await newPage({ width: 1280 });
+  await gp.goto(url('animations.html')); await gp.waitForTimeout(200);
+  const gal = await gp.evaluate(() => ({ h1: document.querySelector('h1').textContent, links: document.querySelectorAll('.sim-lab a[href*="#an-"]').length, parts: document.querySelectorAll('main section h2').length, side: !!document.querySelector('.sidebar a[href$="animations.html"]') }));
+  expect('Animation gallery: lists every hand-made animation (at least 81) by part, and the sidebar links to it', gal.h1 === 'Animation gallery' && gal.links >= 81 && gal.parts === 7 && gal.side, JSON.stringify(gal));
+  const href = await gp.locator('.sim-lab a[href*="lessons/app-rag.html#an-"]').last().getAttribute('href');
+  await gp.goto(url(href)); await gp.waitForTimeout(300);
+  const dl = await gp.evaluate((id) => { const t = document.getElementById(id); const p = t.closest('[data-vz-panel]'); const r = t.getBoundingClientRect(); return { open: !p.hidden, inView: r.top < innerHeight && r.bottom > 0 }; }, href.split('#')[1]);
+  expect('Animation gallery: a link to an animation opens that diagram\'s "Animated" tab and scrolls to it', dl.open && dl.inView, JSON.stringify(dl));
+  await gp.evaluate(() => localStorage.removeItem('aimlqp.v1')); await gp.goto(url('lessons/ml-unsupervised.html')); await gp.waitForTimeout(250);
+  await gp.locator('[data-open-anim]').first().click(); await gp.waitForTimeout(200);
+  const rl = await gp.evaluate(() => { const id = document.querySelector('[data-open-anim]').getAttribute('href').slice(1); return !document.getElementById(id).closest('[data-vz-panel]').hidden; });
+  expect('Animations: the side panel lists the lesson\'s animations, and a click opens the right one', rl, String(rl));
+  expect('Animation gallery and links: no script errors', !gp.errors.length, gp.errors.join('|'));
+  await gp.context().close();
+
+  // Every hand-made animation: at the end of every scenario, all visible text is inside its picture and nothing overlaps
+  const ap = await newPage({ width: 1280, reducedMotion: 'reduce' });
+  const animBad = []; let n = 0;
+  for (const rel of ALL.filter((p) => /^lessons\/[^/]+\.html$/.test(p))) {
+    await ap.goto(url(rel));
+    const res = await ap.evaluate(async () => {
+      const out = [];
+      for (const root of document.querySelectorAll('[data-anim]:not([data-kind=auto])')) {
+        root.closest('[data-vz]').querySelector('[data-vz-tab=anim]').click();
+        const btns = root.querySelectorAll('[data-an-scn]'), cases = btns.length || 1;
+        for (let c = 0; c < cases; c++) {
+          if (btns.length) btns[c].click();
+          const steps = root.querySelectorAll('.an-case:not([hidden]) .an-step').length;
+          for (let k = 0; k < steps; k++) root.querySelector('.an-next').click();
+          await new Promise((r) => setTimeout(r, 30));
+          const svg = root.querySelector('.an-case:not([hidden]) svg'), vb = svg.viewBox.baseVal, inv = svg.getCTM().inverse();
+          const vis = (t) => { for (let e = t; e && e !== svg; e = e.parentNode) { const o = e.getAttribute && e.getAttribute('opacity'); if (o !== null && +o < 0.05) return false; } return true; };
+          const texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim() && vis(t)).map((t) => { const b = t.getBBox(), m = inv.multiply(t.getCTM()); return { t: t.textContent.trim().slice(0, 24), x: b.x + m.e, y: b.y + m.f, w: b.width, h: b.height }; });
+          for (const x of texts) if (x.x < -0.5 || x.y < -0.5 || x.x + x.w > vb.width + 0.5 || x.y + x.h > vb.height + 0.5) out.push(root.id + ' outside: ' + x.t);
+          for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const p = texts[i], q = texts[j], w = Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x), h = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y); if (w > 3 && h > 5) out.push(root.id + ' overlap: ' + p.t + ' / ' + q.t); }
+          out.push('#ok');
+        }
+      }
+      return out;
+    });
+    n += res.filter((x) => x === '#ok').length; res.filter((x) => x !== '#ok').forEach((m) => animBad.push(rel + ' ' + m));
+  }
+  expect(`Animations: all ${n} scenario end states of the hand-made animations keep their text inside the picture, with no overlaps`, n >= 125 && !animBad.length, animBad.slice(0, 10).join(' | '));
+  expect('Animations: stepping through every hand-made animation causes no script errors', !ap.errors.length, ap.errors.join('|'));
+  await ap.context().close();
 }
 
 // 12m. Landing page (index.html): the first page a visitor sees. The old welcome page is start.html.

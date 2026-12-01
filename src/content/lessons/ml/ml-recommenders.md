@@ -90,6 +90,16 @@ A streaming service shows each person a short row of titles. Collaborative filte
 - Ranked top items | What the person sees | output
 ```
 
+```anim Watch taste numbers fill an empty table
+scene: recommend
+scenario: Fill and rank | three people, four films | ok
+step: Known interactions | Most cells are empty.
+step: Taste numbers | Two per person and per item.
+step: Predict | Multiply the pairs and add.
+step: Rank | Each person's unseen items, best first.
+note: Made-up ratings and taste numbers; the predictions are computed.
+```
+
 ```maths Matching a user's taste to a film (dot product)
 situation: A user's taste is written as two numbers: how much they like action (1) and comedy (2). Film A is described the same way as (3, 4): some action, a lot of comedy. Film B is (4, 1): mostly action.
 find: Which film is the better match for this user?

@@ -10,7 +10,7 @@ const TRACK_LABEL = { applied: 'AI application', ml: 'Machine learning', lm: 'La
 // Search titles and descriptions that differ from a page's own live in src/data/seo.mjs.
 export function allPages(S) {
   return [
-    landing(S), home(S), plan(S), roles(S), roadmaps(S), catalogue(S), solve(S), maths(S), simulations(S),
+    landing(S), home(S), plan(S), roles(S), roadmaps(S), catalogue(S), solve(S), maths(S), simulations(S), animations(S),
     ...S.MODULES.map((m) => modulePage(S, m)),
     projectsIndex(S), ...S.PROJECTS.map((p) => projectPage(S, p)),
     casesIndex(S), ...S.CASES.map((c) => casePage(S, c)),
@@ -318,6 +318,27 @@ ${table(S, 'Problem to approach table', ['If the problem is…', 'Start with', '
 <div class="track-grid">${worked.map((w) => `<article class="track-card"><h3 class="track-name">${S.esc(w.t)}</h3><p>${S.esc(w.a)}</p><p class="small">Lessons: ${w.lessons.map(L).join(', ')}</p></article>`).join('')}</div>
 <p>For real, documented examples from companies, see the <a href="cases.html">case studies</a>. Practise by applying the nine steps to each one before reading its suggested workflow.</p></section>`;
   return { path: 'solve.html', title: 'Solve any case: decision guide', body, crumbs: [['Solve any case', 'solve.html']], wide: true, section: 'Practice', keywords: 'decision guide which approach rag fine-tuning classification regression agent choose problem case' };
+}
+
+// ---------- Animation gallery (built from every animation the lessons render) ----------
+function animations(S) {
+  const KIND = { scene: 'Scene', story: 'Request path' };
+  const groups = [];
+  let made = 0, auto = 0;
+  for (const m of S.MODULES) {
+    const ids = m.groups.flatMap((g) => g.lessons);
+    const items = S.animIndex.filter((a) => ids.includes(a.lesson) && a.kind !== 'auto').sort((a, b) => ids.indexOf(a.lesson) - ids.indexOf(b.lesson));
+    const autoN = S.animIndex.filter((a) => ids.includes(a.lesson) && a.kind === 'auto').length;
+    made += items.length; auto += autoN;
+    if (items.length || autoN) groups.push({ m, items, autoN });
+  }
+  const body = `
+<h1>Animation gallery</h1>
+<p class="lead">${made} hand-made animations and ${auto} animated diagrams. Each one plays a concept step by step: press Play, or step through it at your own pace. Most show the objects of the idea moving (chunks being ranked, points finding their group, a loss curve falling); a few follow a request between systems. Many include a second scenario that shows what goes wrong.</p>
+<p class="small muted">Every animation also has a numbered list of its steps, so it can be read without the motion, without JavaScript and in print. Numbers in the animations are made up unless the lesson says otherwise.</p>
+${groups.map((g) => `<section aria-labelledby="anlab-${S.esc(g.m.id)}"><h2 id="anlab-${S.esc(g.m.id)}">${S.esc(g.m.title)} <span class="small muted">(${g.items.length} hand-made, ${g.autoN} animated diagrams)</span></h2>
+<ul class="sim-lab">${g.items.map((a) => `<li><a class="sim-lab-t" href="lessons/${a.lesson}.html#${a.id}">${S.esc(a.title)}</a><p class="small"><span class="an-kind">${KIND[a.kind] || 'Animation'}</span>${a.scenarios > 1 ? ` · ${a.scenarios} scenarios` : ''}</p><p class="small muted">In the lesson: ${S.esc(S.lessons[a.lesson].title)}</p></li>`).join('')}</ul></section>`).join('\n')}`;
+  return { path: 'animations.html', title: 'Animation gallery', body, crumbs: [['Animation gallery', 'animations.html']], wide: true, section: 'Reference', keywords: 'animation animations animated step by step watch concept gallery' };
 }
 
 // ---------- Simulation lab (built from every lesson's "Live simulation" section) ----------

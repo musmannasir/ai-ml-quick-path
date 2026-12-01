@@ -73,6 +73,21 @@ A software company predicts which trial users will buy. Raw data has a sign-up d
 - Production data | Apply the same fitted pipeline | output
 ```
 
+```anim Watch one pipeline fitted once
+scene: fit-once
+scenario: Fit once | apply the same settings | ok
+step: Fit on training data | The scaler learns an average of 50 and a spread of 10.
+step: Train the model | On the scaled training data.
+step: Apply unchanged | A new value of 70 becomes (70 − 50) ÷ 10 = 2.
+step: Production too | The same fitted pipeline everywhere.
+scenario: Refitted on test data | a leak | bad
+step: Fit on training data | The scaler learns an average of 50 and a spread of 10.
+step: Train the model | On the scaled training data.
+step: Refit on test data | Its own average and spread are used. | bad
+step: Different numbers | The same value now means something else to the model. | bad
+note: Made-up incomes and settings.
+```
+
 ```maths Putting numbers on the same scale (z-score)
 situation: Three customers placed 2, 4 and 6 orders. Another column in the same table holds yearly spend in the thousands. A model can be misled when one column has much bigger numbers than another, so we rescale.
 find: How far is the customer with 6 orders from the average, measured in "typical distances"?

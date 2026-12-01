@@ -23,6 +23,19 @@ note: The key saving is undoing a choice as soon as it breaks a rule, instead of
 - If every variable has a value, stop | A solution has been found | output
 ```
 
+```anim Watch backtracking colour a map
+scene: backtrack
+scenario: Four regions | neighbours must differ | ok
+step: A = red | The first region gets the first colour.
+step: B = red | It clashes with A: undo. | warn
+step: B = green | No clash.
+step: C = red | It clashes with A: undo. | warn
+step: C = green | It clashes with B: undo. | warn
+step: C = blue | No clash.
+step: D = red | Every region has a colour: solved.
+note: A made-up map of four regions.
+```
+
 ```diagram compare Propositional and first-order logic
 note: First-order logic can say more, and is harder to reason with.
 ## Propositional logic | process

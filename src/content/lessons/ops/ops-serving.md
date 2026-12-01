@@ -23,6 +23,24 @@ note: The model is already in memory when the request arrives.
 - Answer | prediction plus the model version | output
 ```
 
+```anim One prediction request, and a bad one
+actor: Client app | website or service
+actor: API service | checks the input
+actor: Model in memory | loaded at start-up
+scenario: Good request | a prediction comes back | ok
+step: API service -> Model in memory | Load the model once at start-up | Before any request arrives, the service loads the model into memory.
+step: Client app -> API service | Send the customer's data | For example tenure and monthly charges, as JSON.
+step: API service -> API service | Check the input | Every field is present and has the right type.
+step: API service -> Model in memory | Ask for a prediction | No loading here: the model is already in memory, so this is fast.
+step: Model in memory -> API service | Prediction | For example a churn probability of 0.72.
+step: API service -> Client app | Answer plus the model version | The version lets you trace which model made the decision.
+scenario: Bad input | rejected with a clear error | bad
+step: Client app -> API service | Send the customer's data | A field is missing or has text where a number should be.
+step: API service -> API service | Check the input | The check fails. | bad
+step: API service -> Client app | Error 400 with the reason | The model is never asked, and the client learns what to fix. | warn
+note: Made-up field names and numbers.
+```
+
 ```diagram fan What a good prediction API does
 note: Five jobs, one service.
 - Prediction API | the web address other programs call | process

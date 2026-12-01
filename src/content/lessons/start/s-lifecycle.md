@@ -32,6 +32,26 @@ alt: Six boxes in a row joined by arrows: goal, data, baseline, model, check and
 caption: An AI project is a loop, not a straight line: bad results usually send you back to the data or the goal.
 ```
 
+```anim Watch one project go round the lifecycle
+scene: lifecycle
+scenario: One full turn | a churn project | ok
+step: Define the problem | In business terms, with a success measure.
+step: Get data | Collect it and check it.
+step: Build a baseline | The simplest possible answer.
+step: Train and evaluate | On data the model has not seen.
+step: Deploy | People or systems can use it.
+step: Monitor | Quality is watched over time.
+scenario: Quality drops | back round the loop | warn
+step: Define the problem | In business terms, with a success measure.
+step: Get data | Collect it and check it.
+step: Build a baseline | The simplest possible answer.
+step: Train and evaluate | On data the model has not seen.
+step: Deploy | People or systems can use it.
+step: Monitor | Quality falls after a price change. | bad
+step: Back to the data | Collect recent data and retrain. | warn
+note: A made-up churn project.
+```
+
 ```diagram compare Baseline and model on the same goal
 note: Both ideas are explained in the text above and in the example below.
 ## Baseline | process

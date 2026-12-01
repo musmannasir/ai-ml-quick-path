@@ -29,6 +29,16 @@ alt: Two panels of dots labelled Q1, A1, Q2 and A2. Before training, each questi
 caption: Training pulls matching question and answer pairs together and pushes the rest apart. The map is two-dimensional and made up.
 ```
 
+```anim Watch the diagonal rise
+scene: embed-train
+scenario: Contrastive training | own answers closer | ok
+step: Pairs | Each question with its own answer.
+step: Compare every pair | A table of cosine similarities.
+step: The goal | Own answers should score higher. | warn
+step: After training | The diagonal is high, the rest low.
+note: Made-up questions and similarities.
+```
+
 ```diagram compare Easy and hard negatives
 note: Hard negatives teach the model fine differences. Too hard, and they may be real matches.
 ## Easy negatives | process

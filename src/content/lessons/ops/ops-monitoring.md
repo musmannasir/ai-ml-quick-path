@@ -73,6 +73,17 @@ A delivery company's arrival-time model was trained before a new suburb opened. 
 - Retrain | recent trips added | model
 ```
 
+```anim Watch drift get caught
+scene: drift
+scenario: Drift, alert, retrain | the arrival-time model | ok
+step: Steady weeks | Errors stay below the threshold.
+step: A new suburb opens | Drivers there take longer routes. | warn
+step: Errors cross the threshold | The drift alert reaches a person within a week. | bad
+step: Retrain | Recent trips are added to the training data.
+step: Back to normal | Errors fall below the threshold again.
+note: Made-up weekly errors and threshold.
+```
+
 ## How it works
 1. Log every request: inputs (or a summary of them), output, model version, latency, and for LLMs the token counts. Redact personal data first.
 2. Compare recent input distributions with the training data using a drift score such as **PSI** (population stability index). A common rule of thumb: below 0.1 little change, 0.1 to 0.25 moderate, above 0.25 investigate.

@@ -166,6 +166,16 @@ caution: Counts are not quality. A method that trains fewer numbers can fit your
 - Full-precision original | Compressed once at load time, then not changed | input
 ```
 
+```anim Watch QLoRA train only an adapter
+scene: lora
+scenario: QLoRA | frozen 4-bit model, small adapter | ok
+step: Freeze and compress | The base model is stored in 4-bit and not changed.
+step: Add an adapter | Small matrices beside the model.
+step: Train on examples | Data flows through the whole model.
+step: Only the adapter learns | Its small matrices are the only weights that change.
+note: A simplified picture; the example data is made up.
+```
+
 #### DPO (learning from better-versus-worse answers)
 **DPO** (direct preference optimisation) tunes a model with pairs of answers to the same prompt: one that people **chose** and one they **rejected**. It nudges the model to make the chosen answer more likely and the rejected one less likely, compared with a frozen copy of the starting model (the **reference model**). It needs no separate reward model. Everyday example: a coach shows a player two ways to play the same move and says "this one, not that one". After many pairs the player prefers the good way, but the coach also stops the player from changing style too much.
 
@@ -181,6 +191,16 @@ note: No separate reward model is needed.
 file: dpo-pair
 alt: A prompt, then two answers. The chosen answer, clear and polite with the 14-day window, has an arrow up: make this more likely. The rejected answer, vague and curt, has an arrow down: make this less likely. A note says a frozen reference model anchors the training.
 caption: DPO raises the chosen answer and lowers the rejected one, anchored to a frozen copy of the starting model. The pair is made up.
+```
+
+```anim Watch DPO shift a preference
+scene: dpo
+scenario: One preference pair | chosen beats rejected | ok
+step: Two answers | One chosen by people, one rejected.
+step: Reference model | The frozen starting copy is the anchor.
+step: Update | Raise the chosen answer, lower the rejected one.
+step: Tuned model | It prefers the answers people choose.
+note: A made-up prompt and answers.
 ```
 
 #### RLHF (reward model, then tuning)

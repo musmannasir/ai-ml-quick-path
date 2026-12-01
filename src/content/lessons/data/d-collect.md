@@ -44,6 +44,17 @@ A support team wants to auto-sort tickets into "bug", "billing" and "other". Two
 loop: Re-label and measure agreement again
 ```
 
+```anim Watch labelling agreement improve
+scene: label-agree
+scenario: Measure, fix, re-label | the support team | ok
+step: Two agents label | The same 200 tickets.
+step: Compare | They agree 82.5% of the time.
+step: Find the disagreements | Mostly billing questions about bugs. | warn
+step: Improve the guide | Three examples of those cases are added.
+step: Re-label | Agreement rises.
+note: The 82.5% comes from this lesson's example; the ten tickets shown are made up.
+```
+
 ## How it works
 1. Write the question and list the data you need.
 2. Find the source; record owner, permission and date range.

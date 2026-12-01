@@ -23,6 +23,19 @@ note: Every place at distance one is explored before any at distance two, and so
 - Stop when the goal comes out of the queue | The route found is the shortest | output
 ```
 
+```anim Watch breadth-first search spread
+scene: bfs
+scenario: Find the shortest route | through a small maze | ok
+step: Start | The starting place goes into the queue.
+step: One ring out | Places 1 and 2 steps away join the queue.
+step: Further | Places 3 and 4 steps away.
+step: Further | Places 5 and 6 steps away.
+step: Further | Places 7 and 8 steps away.
+step: The goal comes out | Stop when the goal leaves the queue.
+step: The route | It is the shortest one.
+note: A made-up maze; the numbers are the distances worked out by the search.
+```
+
 ```diagram compare Uninformed and informed search
 note: The only difference is whether the program has a guess about how far the goal is.
 ## Uninformed (breadth-first) | process
