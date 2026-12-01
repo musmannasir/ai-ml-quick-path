@@ -61,6 +61,23 @@ A medical-imaging start-up has only 3,000 labelled scans. Augmentation (small ro
 loop: Repeat for the next epoch until early stopping triggers
 ```
 
+```anim Watch early stopping and gradient clipping
+scene: early-stop
+scenario: Early stopping | stop before overfitting | ok
+step: Epochs 1 to 3 | Training and validation loss both fall.
+step: Epochs 4 and 5 | Validation is best at epoch 5: save a checkpoint.
+step: Epochs 6 and 7 | Training loss still falls but validation rises. | warn
+step: Epoch 8 | Three epochs without improvement: stop. | warn
+step: Restore the best | Load the epoch 5 checkpoint.
+scenario: Gradient clipping | one bad batch | warn
+step: A normal batch | The gradient has length 3.
+step: Under the limit | Update the weights as usual.
+step: A bad batch | The gradient has length 10. | bad
+step: Clip it | Shrink it to the limit of 5; the direction stays the same. | warn
+step: Safe update | One bad batch cannot break training.
+note: Made-up losses, lengths and limit.
+```
+
 ```diagram lanes Training data and validation data
 ## Training data
 - Batches | input

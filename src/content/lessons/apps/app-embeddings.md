@@ -86,6 +86,18 @@ note: For the help-desk example above.
 - Measure | Is the right passage in the top 3? | output
 ```
 
+```anim Watch a question find its passages
+scene: embed-search
+scenario: Search with a filter | top 3 the user may see | ok
+step: Passages become points | Each passage is embedded once; similar meanings land close together.
+step: Embed the question | The question goes through the same model, so it lands on the same map.
+step: Find the nearest passages | The closest points are the most similar meanings.
+step: Filter by permission | Holiday pay is HR only, so it is removed for this user. | warn
+step: Keep the top 3 | The three most similar passages the user may see, with their scores.
+step: Measure | Is the right passage in the top 3? Here it is first.
+note: A two-number map for the picture; real embeddings have hundreds of numbers. Passages and scores are made up.
+```
+
 ```maths Comparing two embeddings with a dot product
 situation: An embedding is a list of numbers that stands for a piece of text. Take two very short toy embeddings: a = [1, 2] and b = [3, 4]. Real embeddings have hundreds of numbers.
 find: What is the dot product of a and b?

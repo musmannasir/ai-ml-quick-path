@@ -90,6 +90,16 @@ note: Numbers are the ones in this lesson's text.
 - Need speed? | Data parallelism; measure tokens per second and cost | output
 ```
 
+```anim Watch the right scaling tool get picked
+scene: scale-tools
+scenario: Fit one GPU | find the biggest part | ok
+step: Estimate memory | Weights, gradients, optimiser state, activations.
+step: Biggest part | Here the activations. | warn
+step: Gradient checkpointing | Recompute activations instead of storing them.
+step: Next tool only if needed | FSDP or ZeRO, or LoRA and QLoRA.
+note: Made-up sizes for the picture.
+```
+
 ```diagram compare Gradient accumulation
 ## Without it | process
 - One update per batch

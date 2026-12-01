@@ -28,6 +28,22 @@ alt: A grid of 5 by 5 pixels with a 3 by 3 window outlined at the top left and a
 caption: A small filter slides over the image one pixel at a time. Each output number says how well that patch matches the filter.
 ```
 
+```anim Watch a filter find the edges
+scene: cnn
+scenario: From pixels to an answer | a square | ok
+step: Pixels | The image is a grid of numbers: bright or dark.
+step: An early filter | It looks at a small window and lights up where there is an edge.
+step: It slides across | The same filter moves over the image.
+step: The edge map | Every edge has been found.
+step: Later filters | They combine edges into shapes.
+step: The answer | The last layer names the shape.
+scenario: Cleaning up boxes | duplicates removed | warn
+step: Three predicted boxes | The weak 0.30 box is dropped.
+step: Non-maximum suppression | Keep the best box, remove boxes that overlap it.
+step: IoU check | The kept box overlaps the true box almost completely.
+note: A tiny made-up image and made-up box scores.
+```
+
 ```diagram compare Three vision tasks
 ## Classification | model
 - What is in the picture? | One label, such as scratched part

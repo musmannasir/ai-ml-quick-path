@@ -35,6 +35,18 @@ note: The compiler checks the types first. Type errors stop the build, not the r
 - Read the printed output | Same result as the Python version | output
 ```
 
+```anim Watch C# build, then run
+scene: cs-run
+scenario: It builds and runs | prints 12 | ok
+step: Build | The compiler checks every type.
+step: Types match | The build succeeds.
+step: Run | It prints 12, the same as the Python version.
+scenario: A type error | the build stops | bad
+step: Build | The compiler checks every type.
+step: Error CS0029 | A text cannot go into a number: nothing runs. | bad
+note: A made-up three-line program; CS0029 is the real compiler error for this mistake.
+```
+
 ```diagram layers What the four tasks cover
 note: Each task is small, and each is a pattern that appears again in the lessons.
 - Records and grouping | Data holder plus GroupBy | process

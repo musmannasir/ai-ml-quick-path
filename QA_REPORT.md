@@ -225,3 +225,21 @@ the search showed results, the simulation controls appeared, `favicon.ico` answe
 
 Not done: the year-long caching itself is applied by Cloudflare, so it can only be checked after publishing; L6 left open on purpose; L3 needs
 the Cloudflare dashboard.
+
+## Concept animations, Phase 0, 2026-12-01
+
+New browser checks (section 12n of tests/e2e.mjs) on `lessons/app-llm-api`: the tabs (Boxes, Visual, Animated) and the remembered choice;
+Next, Previous and the arrow keys; the counter, the current step in the list and the spoken line; scenario switching; Play and Pause; the dot moving
+under the site's real CSP (served by scripts/serve.mjs); one animation playing at a time; no text outside or on top of other text in any animated
+picture; no sideways page scroll at 320, 390 and 768 px; reduced motion (the dot jumps); and the page with scripts turned off (every scenario and its
+steps readable, no dead controls). Static checks accept two or three tabs and require a step list, a picture title and `assets/anim.js` wherever an
+Animated tab exists. Screenshots were reviewed by eye at 1440 px light, 1280 px dark and 390 px. Not done: a screen-reader session and Firefox or Safari.
+
+## Concept animations, all phases, 2026-12-01
+
+`npm run check:anims` parses every animation block and checks it against its scene (scenarios and step counts, positions inside the picture).
+New browser checks: the Animation gallery (every hand-made animation listed by part, sidebar link), a gallery link opening the right tab and scrolling
+to it, the side-panel list opening the right animation, and a pass that steps to the end of all 129 scenarios of the 81 hand-made animations and fails
+on any text outside its picture or overlapping other text. During development every step of every scene (about 620 states) was also checked for overlap,
+and about 30 scenes were reviewed by eye from screenshots. The old two-tab test now expects a third "Animated" tab, because diagrams gained one on purpose.
+Not done: a screen-reader session, Firefox and Safari runs, an independent subject review of the scene content.

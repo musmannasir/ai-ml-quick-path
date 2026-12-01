@@ -49,6 +49,17 @@ alt: A vertical stack of steps. Words come in as number lists, go through attent
 caption: Attention, then a small network, each followed by adding the input back and normalising. The shortcuts keep very deep stacks trainable.
 ```
 
+```anim Watch a token pass through one block
+scene: tf-block
+scenario: One block | attention, then a small network | ok
+step: Attention | The token gathers information from the other tokens.
+step: Add and normalise | A shortcut adds the input back.
+step: Small neural network | It processes this position alone.
+step: Add and normalise | Another shortcut keeps deep stacks trainable.
+step: On to the next block | Real models stack many identical blocks.
+note: A simplified picture of one block.
+```
+
 ```diagram compare Three transformer families
 ## Encoder-only | model
 - BERT-style | Understand text
@@ -85,6 +96,18 @@ A legal-tech company uses an encoder-only model to classify contract clauses qui
 file: attention-heatmap
 alt: A seven by seven grid for the sentence The cat sat because it was tired. Each row is a word, each column is a word it can look at. Cells hold made-up attention weights, darker for larger, and each row adds up to 1. Cells above the diagonal are greyed out because the causal mask hides later words. In the row for it, 0.75 goes to cat and 0.25 to sat.
 caption: Each row shows how one word spreads its attention over the words before it. Later words are hidden by the causal mask.
+```
+
+```anim Watch "it" decide what to look at
+scene: attention
+scenario: Attention for "it" | in a decoder | ok
+step: Embeddings plus position | Each word becomes numbers, with its position added.
+step: Query, key, value | Each word computes all three.
+step: Score every pair | "it" compares its query with every key.
+step: Causal mask | Later words are hidden. | warn
+step: Weights | The scores become weights that add up to 1: 0.75 for "cat", 0.25 for "sat".
+step: Mix the values | "it" now carries mostly the meaning of "cat".
+note: The weights are the made-up ones from this lesson's picture; real models use many heads and blocks.
 ```
 
 ```diagram lanes Visible words for "it" with the causal mask

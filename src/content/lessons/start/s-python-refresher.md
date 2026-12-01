@@ -34,6 +34,19 @@ note: There is no separate build step. The interpreter reads the file and runs i
 - Read the printed output | Errors show the line that failed | output
 ```
 
+```anim Watch Python run a file
+scene: py-run
+scenario: It runs | prints 12 | ok
+step: Run the file | The interpreter starts at line 1.
+step: Line by line | Line 2 adds up the prices.
+step: Output | It prints 12.
+scenario: A typo | an error names the line | bad
+step: Run the file | The interpreter starts at line 1.
+step: Line by line | Lines 1 and 2 work.
+step: Error | Line 3 uses a name that does not exist; the error names the line. | bad
+note: A made-up three-line program.
+```
+
 ```diagram layers What the five tasks cover
 note: Each task is small, and each is a pattern that appears again in the lessons.
 - Filtering and mapping | Comprehension | process

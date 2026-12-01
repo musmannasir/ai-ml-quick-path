@@ -96,6 +96,19 @@ note: Trust the forecast only after it holds up at several cut-off dates.
 loop: Move the cut-off date later and repeat
 ```
 
+```anim Watch walk-forward validation
+scene: walk-forward
+scenario: Walk forward | the cut-off moves later | ok
+step: First cut-off | Train to September, forecast October.
+step: Move later | Train to October, forecast November.
+step: Again | Train to November, forecast December.
+step: Average the errors | Next to the baselines.
+scenario: A random split | the future leaks | bad
+step: Random months held out | Past and future are mixed. | warn
+step: Too good | Training already saw later months. | bad
+note: Made-up months and errors.
+```
+
 ```maths The naive forecast and its error
 situation: A shop sold 10, 12 and 11 items on three days. The simplest forecast says "tomorrow will be the same as today".
 find: How wrong is that simple forecast on average?

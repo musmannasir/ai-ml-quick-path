@@ -85,6 +85,8 @@ main { flex: 1; padding: 1rem clamp(.75rem, 2vw, 1.75rem) 2.5rem; }
 @media (min-width: 1360px) { main.has-toc .content-grid { grid-template-columns: minmax(0, 46rem) 15rem; } }
 :root[data-focus="on"] .toc { display: none; }
 :root[data-focus="on"] main { margin: 0 auto; width: 100%; max-width: 64rem; }
+/* Lessons in focus mode use the whole screen: prose keeps its reading width; diagrams, animations, code and tables take the rest. */
+:root[data-focus="on"] .is-lesson main { max-width: none; }
 :root[data-focus="on"] main.wide { max-width: none; }
 :root[data-focus="on"] .lesson-rail { display: none; }
 :root[data-focus="on"] .lesson-layout { grid-template-columns: minmax(0, 1fr); }
@@ -760,8 +762,9 @@ details.rail-details[open] > summary { border-bottom: 1px solid var(--line); pad
 .lesson-body p, .lesson-body li, .lesson-body dd { max-width: var(--measure); }
 .lesson-body .card p, .lesson-body .callout p, .lesson-body td p, .lesson-body .dg-box p, .lesson-body figure li, .lesson-body .diagram li, .lesson-body .diagram p { max-width: none; }
 @media (min-width: 1200px) {
-  .lesson-layout { grid-template-columns: minmax(0, 60rem) var(--rail); justify-content: center; gap: 0 var(--s-6); }
-  :root[data-rail="hidden"] .lesson-layout, :root[data-focus="on"] .lesson-layout { grid-template-columns: minmax(0, 60rem); }
+  /* The lesson column takes all the space next to the side panel (owner request 2026-12-01: use the full screen); prose stays at --measure. */
+  .lesson-layout { grid-template-columns: minmax(0, 1fr) var(--rail); gap: 0 var(--s-6); }
+  :root[data-rail="hidden"] .lesson-layout, :root[data-focus="on"] .lesson-layout { grid-template-columns: minmax(0, 1fr); }
 }
 .lesson-head { margin-bottom: var(--s-5); }
 /* Below the wide layout the facts panel moves under the lesson, so reading starts straight after the header. */
@@ -1185,3 +1188,189 @@ body.lp { margin: 0; background: var(--bg); color: var(--ink); font-family: var(
 @media (max-width: 860px) { .lp-hero { grid-template-columns: minmax(0, 1fr); } .lp-nav a:nth-child(n+4) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lp-btn { transition: none; } }
 @media print { .lp-top, .lp-band, .lp-cta { display: none; } }
+
+/* ---------- Concept animations: the "Animated" diagram tab (src/lib/anim.mjs, assets/anim.js) ---------- */
+.an { container-type: inline-size; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s-4); }
+.content .an p, .content .an li, .lesson-body .an p, .lesson-body .an li { max-width: none; }
+.an-head { margin: 0 0 .25rem; font-weight: 700; max-width: none; }
+.an-help { margin: 0 0 .8rem; font-size: .9rem; color: var(--ink-2); max-width: none; }
+.an:not(.an-on) .an-help { display: none; }
+.an-scn { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
+.an-scn[hidden] { display: none; }
+.an-scn-b { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-height: 44px; padding: .4rem .75rem; font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; max-width: 16rem; }
+.an-scn-n { font-weight: 700; font-size: .9rem; }
+.an-scn-d { font-size: .8rem; color: var(--ink-2); }
+.an-scn-b[aria-pressed="true"] { background: var(--anim-cur); border: 2px solid var(--anim-ok); }
+.an-scn-b.t-warn[aria-pressed="true"] { border-color: var(--anim-warn); }
+.an-scn-b.t-bad[aria-pressed="true"] { border-color: var(--anim-bad); }
+.an-case[hidden] { display: none; }
+.an-case + .an-case { margin-top: 1.2rem; }
+.an-case-title { margin: 0 0 .5rem; max-width: none; }
+.an-on .an-case-title { display: none; }
+.an-body { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@container (min-width: 1000px) { .an-body { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+.an-stage { overflow-x: auto; background: var(--sim-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem; }
+.an-svg { display: block; width: 100%; height: auto; min-width: 600px; max-height: 74vh; font-family: var(--sans); }
+.an-life { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.an-actor, .an-node { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.an-node.k-warn { stroke: var(--anim-warn); }
+.an-node.k-bad { stroke: var(--anim-bad); }
+.an-actor.cur, .an-node.cur { fill: var(--anim-cur); stroke: var(--anim-ok); stroke-width: 3; }
+.an-lane { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.an-at { fill: var(--ink); font-size: 15px; font-weight: 700; }
+.an-as { fill: var(--ink-3); font-size: 12px; }
+.an-nt { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.an-lane-t { fill: var(--ink-2); font-size: 13px; font-weight: 700; }
+.an-loop-t { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.an-lab { fill: var(--ink); font-size: 14px; font-weight: 650; paint-order: stroke; stroke: var(--sim-bg); stroke-width: 5px; stroke-linejoin: round; }
+.an-arrow { fill: none; stroke: var(--anim-ok); stroke-width: 2.2; transition: opacity .3s, stroke-width .2s; }
+.an-arrow.t-warn, .an-chip.t-warn { stroke: var(--anim-warn); }
+.an-arrow.t-bad, .an-chip.t-bad { stroke: var(--anim-bad); }
+.an-head.t-ok { fill: var(--anim-ok); }
+.an-head.t-warn { fill: var(--anim-warn); }
+.an-head.t-bad { fill: var(--anim-bad); }
+.an-chip { fill: var(--surface); stroke: var(--anim-ok); stroke-width: 2; transition: opacity .3s; }
+.an-chip-t { fill: var(--ink); font-size: 11.5px; font-weight: 700; pointer-events: none; }
+.an-dot { fill: var(--anim-dot); stroke: var(--surface); stroke-width: 2; opacity: 0; pointer-events: none; }
+.an-dot.on { opacity: 1; }
+/* With the script: steps not reached yet are faint, the current one is bold. Without it, everything is shown at full strength. */
+.an-on .an-arrow:not(.done):not(.cur), .an-on .an-chip:not(.done):not(.cur), .an-on .an-lab:not(.cur) { opacity: .25; }
+.an-on .an-lab.done { opacity: .6; }
+.an-on .an-arrow.cur { stroke-width: 3.6; }
+.an-on .an-chip.cur { stroke-width: 3.2; }
+.an-steps { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.an-on .an-steps { max-height: min(74vh, 40rem); overflow-y: auto; position: relative; overscroll-behavior: contain; }
+.an-step { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: .5rem; padding: .55rem .7rem; border-left: 4px solid transparent; font-size: .9rem; max-width: none; }
+.an-step + .an-step { border-top: 1px solid var(--line); }
+.an-on .an-step { cursor: pointer; }
+.an-ix { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--line-strong); font-size: .8rem; font-weight: 700; color: var(--ink); }
+.an-st { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.an-route { font-size: .78rem; font-weight: 650; color: var(--ink-3); }
+.an-sl { font-weight: 700; }
+.an-sd { color: var(--ink-2); }
+.an-step.done .an-ix { border-color: var(--anim-ok); }
+.an-step.cur { background: var(--anim-cur); border-left-color: var(--anim-ok); }
+.an-step.cur.t-warn { border-left-color: var(--anim-warn); }
+.an-step.cur.t-bad { border-left-color: var(--anim-bad); }
+.an-step.cur .an-ix { border-color: var(--anim-ok); background: var(--surface); }
+.an-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.an-ctl[hidden] { display: none; }
+.an-play { min-width: 6.5rem; justify-content: center; }
+.an-prog { flex: 1 1 8rem; min-width: 6rem; height: .5rem; accent-color: var(--anim-ok); }
+.an-count { font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 3.2rem; }
+.an-spd { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--ink-2); }
+.an-speed { font: inherit; min-height: 36px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: .2rem .4rem; }
+.an-say { margin: .6rem 0 0; min-height: 1.4em; font-size: .9rem; color: var(--ink); max-width: none; }
+.an-say:empty { display: none; }
+.an-note { margin: .6rem 0 0; font-size: .85rem; color: var(--ink-3); max-width: none; }
+@media (prefers-reduced-motion: reduce) { .an-actor, .an-node, .an-arrow, .an-chip { transition: none; } }
+@media print { .an-ctl, .an-scn, .an-say, .an-help { display: none !important; } .an-case[hidden] { display: block !important; } .an-on .an-case-title { display: block; } .an-on .an-steps { max-height: none; overflow: visible; } .an-on [data-s] { opacity: 1 !important; } }
+/* Scene animations: the objects themselves move (src/lib/scenes/*.mjs) */
+.an-route:empty { display: none; }
+.an-scene text { fill: var(--ink); }
+.an-scene .sc-cap { font-size: 18px; font-weight: 700; }
+.an-scene .sc-col { font-size: 13px; font-weight: 700; fill: var(--ink-3); }
+.sc-bubble { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.an-scene .sc-qt { font-size: 15px; font-weight: 650; }
+.an-scene .sc-who, .an-scene .sc-ct, .an-scene .sc-small, .an-scene .sc-srct { font-size: 12px; fill: var(--ink-2); }
+.sc-cardbg, .sc-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.an-scene .sc-id { font-size: 12.5px; font-weight: 700; }
+.an-scene .sc-hr { font-size: 11px; font-weight: 700; fill: var(--bad-ink); }
+.an-scene .sc-score { font-size: 12px; font-weight: 700; }
+.sc-track { fill: var(--line); }
+.sc-bar { fill: var(--anim-ok); }
+.sc-card.locked .sc-cardbg { stroke-dasharray: 5 4; }
+.sc-card.kept .sc-cardbg { fill: var(--anim-cur); stroke: var(--anim-ok); stroke-width: 2.5; }
+.sc-card.cited .sc-cardbg { stroke: var(--ok-ink); stroke-width: 3.5; }
+.sc-card.wrong .sc-cardbg { fill: var(--bad-bg); stroke: var(--anim-bad); stroke-width: 3.5; }
+.sc-thr-l { stroke: var(--anim-warn); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.an-scene .sc-thr-t { font-size: 11.5px; font-weight: 700; fill: var(--warn-ink); }
+.sc-chipbg { fill: var(--anim-cur); stroke: var(--anim-ok); stroke-width: 1.5; }
+.an-scene .sc-chipt { font-size: 12px; font-weight: 700; }
+.an-scene .sc-boxh { font-size: 13px; font-weight: 700; fill: var(--ink-3); }
+.an-scene .sc-anst { font-size: 14px; font-weight: 600; }
+.an-scene .sc-badget { font-size: 12.5px; font-weight: 700; }
+.an-scene .sc-badge.ok .sc-badget { fill: var(--ok-ink); }
+.an-scene .sc-badge.warn .sc-badget { fill: var(--warn-ink); }
+.an-scene .sc-badge.bad .sc-badget { fill: var(--bad-ink); }
+/* Scene toolkit shapes (src/lib/scenes/kit.mjs) */
+.sc-pt { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.5; }
+.sc-el.c0 .sc-pt { fill: var(--sim-c0); stroke: var(--surface); }
+.sc-el.c1 .sc-pt { fill: var(--sim-c1); stroke: var(--surface); }
+.sc-el.c2 .sc-pt { fill: var(--sim-c2); stroke: var(--surface); }
+.sc-el.c3 .sc-pt { fill: var(--sim-c3); stroke: var(--surface); }
+.sc-el.bad .sc-pt { fill: var(--anim-bad); stroke: var(--surface); }
+.sc-el.hot .sc-pt { stroke: var(--ink); stroke-width: 3; }
+.an-scene .sc-ptl { font-size: 11px; font-weight: 700; fill: var(--surface); }
+.sc-cross { stroke: var(--ink); stroke-width: 3; }
+.sc-ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.sc-el.c0 .sc-cross, .sc-el.c0 .sc-ring { stroke: var(--sim-c0); }
+.sc-el.c1 .sc-cross, .sc-el.c1 .sc-ring { stroke: var(--sim-c1); }
+.sc-el.c2 .sc-cross, .sc-el.c2 .sc-ring { stroke: var(--sim-c2); }
+.sc-link { stroke: var(--line-strong); stroke-width: 2; }
+.sc-el.on .sc-link, .sc-link.on { stroke: var(--anim-ok); stroke-width: 3; }
+.sc-el.warn .sc-link { stroke: var(--anim-warn); }
+.sc-el.bad .sc-link { stroke: var(--anim-bad); }
+.sc-curve { fill: none; stroke: var(--anim-ok); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sc-el.warn .sc-curve { stroke: var(--anim-warn); }
+.sc-el.bad .sc-curve { stroke: var(--anim-bad); }
+.sc-el.dim .sc-curve, .sc-curve.dim { stroke: var(--line-strong); stroke-dasharray: 5 4; }
+.sc-axis { stroke: var(--ink-3); stroke-width: 1.5; }
+.sc-el.on .sc-cardbg, .sc-el.on .sc-chipbg { fill: var(--anim-cur); stroke: var(--anim-ok); stroke-width: 2.5; }
+.sc-el.warn .sc-cardbg { fill: var(--warn-bg); stroke: var(--anim-warn); stroke-width: 2.5; }
+.sc-el.bad .sc-cardbg { fill: var(--bad-bg); stroke: var(--anim-bad); stroke-width: 2.5; }
+.sc-el.good .sc-cardbg { stroke: var(--ok-ink); stroke-width: 3; }
+.sc-el.warn .sc-bar { fill: var(--anim-warn); }
+.sc-el.bad .sc-bar { fill: var(--anim-bad); }
+.an-scene .sc-el.ok .sc-anst, .an-scene .sc-el.ok .sc-badget { fill: var(--ok-ink); }
+.an-scene .sc-el.warn .sc-anst { fill: var(--warn-ink); }
+.an-scene .sc-el.bad .sc-anst { fill: var(--bad-ink); }
+.an-scene .sc-big { font-size: 22px; font-weight: 700; }
+.an-scene .sc-mono { font-family: var(--mono); font-size: 13px; }
+.sc-track-ring { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 6 6; }
+.sc-carbody { fill: var(--surface-3); stroke: var(--ink-3); stroke-width: 1.5; }
+.sc-wheel { fill: var(--ink-2); }
+.sc-dent { fill: none; stroke: var(--anim-bad); stroke-width: 3; }
+.sc-pix { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.sc-pix.on, .sc-el.on .sc-pix { fill: var(--ink-2); }
+.sc-pix.edge { fill: var(--sim-c2); stroke: none; }
+.sc-window { fill: none; stroke: var(--anim-ok); stroke-width: 3.5; }
+.sc-detbox { fill: none; stroke: var(--anim-ok); stroke-width: 3; }
+.sc-el.good .sc-detbox { stroke: var(--ok-ink); stroke-width: 4; }
+.sc-el.bad .sc-detbox { stroke: var(--anim-bad); }
+.sc-truebox { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
+.sc-gcell { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.sc-gcell.goal { fill: var(--ok-bg); stroke: var(--ok-ink); }
+.sc-gcell.pit { fill: var(--bad-bg); stroke: var(--anim-bad); }
+.sc-gcell.wall { fill: var(--surface-3); }
+.sc-arc { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+.sc-el.on .sc-arc { stroke: var(--anim-ok); stroke-width: 3; }
+.sc-el.strong .sc-arc { stroke-width: 7; }
+.sc-bypass { fill: none; stroke: var(--line-strong); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.sc-el.on .sc-bypass { stroke: var(--anim-ok); stroke-dasharray: none; }
+.sc-segw { fill: var(--ml-soft); stroke: var(--sim-c0); stroke-width: 2; }
+.sc-segc { fill: var(--warn-bg); stroke: var(--anim-warn); stroke-width: 2; }
+.sc-segk { fill: var(--lm-soft); stroke: var(--sim-c3); stroke-width: 2; }
+.sc-el.good .sc-segw, .sc-el.good .sc-segc { stroke: var(--ok-ink); stroke-width: 3; }
+.sc-el.dimbox .sc-box { fill: var(--surface-3); stroke-dasharray: 6 4; }
+.an-scene .sc-el.on .sc-mono { fill: var(--anim-ok); font-weight: 700; }
+.sc-regbox { fill: var(--surface); stroke: var(--line-strong); stroke-width: 2; }
+.sc-el.fill-red .sc-regbox { fill: var(--bad-bg); stroke: var(--anim-bad); }
+.sc-el.fill-green .sc-regbox { fill: var(--ok-bg); stroke: var(--ok-ink); }
+.sc-el.fill-blue .sc-regbox { fill: var(--ml-soft); stroke: var(--sim-c0); }
+.sc-el.bad.fill-red .sc-regbox, .sc-el.bad.fill-green .sc-regbox { stroke-dasharray: 6 4; stroke-width: 3; }
+.sc-el.held .sc-segw { fill: var(--warn-bg); stroke: var(--anim-warn); }
+.an-scene .sc-el.head .sc-small { font-weight: 700; fill: var(--ink); }
+.sc-el.on .sc-gcell { fill: var(--anim-cur); stroke: var(--anim-ok); }
+.sc-el.good .sc-gcell { fill: var(--ok-bg); stroke: var(--ok-ink); stroke-width: 3; }
+.sc-el.good .sc-chipbg { fill: var(--ok-bg); stroke: var(--ok-ink); stroke-width: 2.5; }
+.sc-el.bad .sc-chipbg { fill: var(--bad-bg); stroke: var(--anim-bad); stroke-width: 2.5; }
+.sc-el.warn .sc-chipbg { fill: var(--warn-bg); stroke: var(--anim-warn); stroke-width: 2.5; }
+.sc-el.good .sc-box { stroke: var(--ok-ink); stroke-width: 3; }
+.sc-el.warn .sc-box { stroke: var(--anim-warn); stroke-width: 2.5; }
+.sc-el.on .sc-box { stroke: var(--anim-ok); stroke-width: 2.5; }
+.sc-el.good .sc-segk { stroke: var(--ok-ink); stroke-width: 3; }
+.an-kind { display: inline-block; padding: .05rem .5rem; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-weight: 650; font-size: .8rem; }
+.sc-el.c1 .sc-curve { stroke: var(--sim-c1); }
+.sc-el.c3 .sc-curve { stroke: var(--sim-c3); }
+.sc-el.thick .sc-curve { stroke: var(--ok-ink); stroke-width: 5; }

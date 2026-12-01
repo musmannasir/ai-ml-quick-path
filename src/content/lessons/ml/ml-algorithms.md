@@ -170,6 +170,16 @@ alt: Three small decision trees, each trained on a different random re-sample. T
 caption: A random forest trains many different trees and lets them vote. The three trees here are a made-up example.
 ```
 
+```anim Watch bagging vote
+scene: bagging
+scenario: Three models vote | one is wrong | ok
+step: Re-sample | Pick rows at random with replacement, three times.
+step: Train | One model per sample.
+step: Answer | Two say yes, one says no.
+step: Vote | Yes wins; the wrong model is outvoted.
+note: Made-up rows and answers.
+```
+
 #### Entropy and information gain (a second way to measure a mixed group)
 A decision tree asks yes/no questions so that each answer leaves groups that are less mixed. The Applied Maths section shows one way to measure "mixed", Gini impurity. The other common way is **entropy**: a number that is 0 for a group with only one class and highest (1 for two classes) for an even mix. The **information gain** of a question is the entropy before the question minus the average entropy of the groups after it, weighted by group size. The tree picks the question with the largest gain. Both measures usually pick similar questions, so this is a detail you can try in the simulation below.
 

@@ -33,6 +33,21 @@ note: Actions that did better than usual become more likely.
 loop: Repeat with the improved policy
 ```
 
+```anim Watch a baseline sharpen the signal
+scene: policy-grad
+scenario: With a baseline | clear signal | ok
+step: Run an episode | Three actions with returns 8, 6 and 1.
+step: Subtract the baseline | The average is 5: advantages +3, +1 and −4.
+step: Update the policy | Raise the chance of A and B, lower C.
+step: Repeat | A clearer signal means faster learning.
+scenario: Without a baseline | noisy signal | warn
+step: Run an episode | Three actions with returns 8, 6 and 1.
+step: Raw returns | All positive: every action looks good. | warn
+step: Update the policy | All chances move only a little. | warn
+step: Repeat | Learning is slow. | warn
+note: Made-up returns and probabilities.
+```
+
 ```diagram flow Why a baseline helps
 note: A baseline does not change the direction of learning, only how noisy it is.
 - Raw returns are all positive | Every action looks good | warn

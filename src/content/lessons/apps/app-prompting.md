@@ -129,6 +129,23 @@ note: The match must start at the beginning of the prompt.
 - Prefix edited | A change near the top breaks the match | warn
 ```
 
+```anim Watch a repeated prefix get reused
+scene: prompt-cache
+scenario: Same prefix | the second request reuses the work | ok
+step: Request 1 arrives | System rules, examples, then question A.
+step: The whole prompt is processed | The first time, every part must be read.
+step: The prefix is kept | The provider may store the processed rules and examples for a while.
+step: Request 2 arrives | It starts with exactly the same rules and examples, then question B.
+step: Only the new part is processed | The match starts at the beginning, so the stored work is reused.
+scenario: Prefix edited | a change near the top | warn
+step: Request 1 arrives | System rules, examples, then question A.
+step: The whole prompt is processed | The first time, every part must be read.
+step: The prefix is kept | The provider stores the processed prefix.
+step: Request 2 has an edited rule | One word changed in the system rules, at the very top. | warn
+step: Everything is processed again | The match must start at the beginning, so nothing can be reused. | warn
+note: A picture of the idea; providers differ in how long they keep a prefix and how much it must match.
+```
+
 ## Python example
 ```text Prompt (version 3)
 You extract fields from customer emails.

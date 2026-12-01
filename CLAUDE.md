@@ -67,12 +67,15 @@ scripts/verify-code.mjs  Compiles every C# lesson sample (dotnet) and runs/synta
 scripts/check-links.mjs  Opens every address in src/data/sources.mjs; writes src/data/source-status.json
 scripts/check-maths.mjs  Parses every lesson and checks every "calculation = result" in the maths text
 scripts/check-sims.mjs   Runs each simulation's calculation in Node and compares it with its Python program (examples/sim-*)
+scripts/check-anims.mjs  Checks every ```anim block (actors, scenarios, step counts against its scene) and counts the animations (npm run check:anims)
 scripts/shot.mjs         Page or element screenshots for design review
 scripts/list-visuals.mjs  Lists every Visual tab: lesson, section, diagram and drawing file (npm run list:visuals)
 scripts/visual-sheet.mjs  Builds the review page with every visual (served at /visuals-sheet.html by npm run serve)
 src/lib/visual.mjs       Joins a ```visual block to its diagram as Boxes and Visual tabs; inlines the SVG from src/visuals/
 src/visuals/             The drawings (SVG, my own); src/data/cheatsheets.mjs holds the 12 cheat sheets
 src/lib/sim.mjs          Parses and renders ```sim blocks (simulations); public/assets/sim.js is the engine, public/assets/sims/<module>.js the modules
+src/lib/anim.mjs         Renders the "Animated" diagram tab (auto, sequence and scene animations); public/assets/anim.js is the engine
+src/lib/scenes/          Scene animations: kit.mjs (shared builders), apps.mjs, dlm.mjs, found.mjs, rag-evidence.mjs; registered in index.mjs
 src/lib/maths.mjs        Safe arithmetic evaluator, maths-moment renderer, prose arithmetic scanner, calculator definitions
 src/design/tokens.mjs    The only place theme tokens are defined; the build writes them into dist/assets/app.css
 src/data/seo.mjs         Search-result titles and descriptions (docs/SEO_AND_GEO.md); clean-address builds also link to clean addresses
@@ -88,14 +91,14 @@ src/data/projects.mjs    PROJECTS (8 capstones, each with python and dotnet rout
 src/data/reference.mjs   HARDWARE, WORKLOADS, GLOSSARY (166), CHECKPOINTS (7 quizzes)
 src/content/lessons/<part>/<id>.md   73 lessons; part folders: start, data, ml, dl, llm, apps, ops
 public/assets/app.css    The only stylesheet
-public/assets/app.js     The only client script
+public/assets/app.js     The main client script (sim.js and anim.js load only on pages that need them)
 examples/                Runnable code; examples/quickpath/quickpath.py is the main demo file
 tests/static-checks.mjs  HTML checks on dist/ (including zero external links)
 tests/e2e.mjs            Playwright checks (the count is printed at the end of the run; includes a layout check of every drawing); writes qa/e2e-results.json and qa/screenshots/
 ```
 
-**Pages (129):** index (the landing page: title, a "Get started: free learning" button to start.html, an overview with live counts, no sidebar), start (the welcome page with the starting-point chooser and resume card), plan (12 weeks), roles, roadmaps, lessons (catalogue with filters), solve (decision guide),
-maths (maths names map, generated from every lesson's maths section), simulations (the Simulation lab catalogue), 7 part pages (`part-1-start.html` …
+**Pages (132):** index (the landing page: title, a "Get started: free learning" button to start.html, an overview with live counts, no sidebar), start (the welcome page with the starting-point chooser and resume card), plan (12 weeks), roles, roadmaps, lessons (catalogue with filters), solve (decision guide),
+maths (maths names map, generated from every lesson's maths section), simulations (the Simulation lab catalogue), animations (the Animation gallery, generated from every lesson's animations), 7 part pages (`part-1-start.html` …
 `part-7-production.html`), 73 lessons, projects + 8 capstones, cases + 11, hardware, glossary, cheat sheets (an index and 13 sheets), assessment,
 progress, about, 404. Output uses **relative links** and works from `file://`.
 
@@ -113,13 +116,14 @@ npm run test:examples  # needs Python 3.10+ with numpy, pandas, scikit-learn
 npm run extract:code   # after editing any code block in a lesson
 npm run verify:code    # after extract:code: really compiles C# and runs Python; updates qa/code-status.json (needs .NET SDK, internet for NuGet)
 npm run check:sims     # every simulation's JavaScript calculation equals its Python program's numbers (also part of npm test)
+npm run check:anims    # every animation block parses and matches its scene (also part of npm test)
 npm run check:maths    # every maths moment and Applied Maths calculation adds up (also part of npm test)
 npm run check:links    # after adding or changing a source in src/data/sources.mjs (needs internet)
 npm run package        # release ZIPs into release/
 npm run list:visuals    # which lesson and diagram each Visual tab belongs to
 ```
 
-**Definition of done for every change:** `npm run build`, `npm run check:maths`, `npm run test:static` and `npm run test:e2e:edge` pass
+**Definition of done for every change:** `npm run build`, `npm run check:maths`, `npm run check:anims`, `npm run test:static` and `npm run test:e2e:edge` pass
 (the Playwright Chromium download is blocked on the owner's Windows machine, so browser tests use the installed
 Microsoft Edge via `--channel=msedge` or `PW_CHANNEL=msedge`).
 **Deployment (standing rule from the owner):** after every requested change, once the checks above pass, run
@@ -265,6 +269,19 @@ Look at all of them: `npm run list:visuals` (which lesson, section and diagram),
 Cheat sheets live in `src/data/cheatsheets.mjs` (13 sheets: one per part and six by topic) and are built into `cheat-<id>.html` plus `cheatsheets.html`; every panel links to its lessons
 and may show one of the drawings.
 
+### 4.11 Concept animations, the "Animated" tab (owner request 2026-12-01; plan and status in docs/ANIMATIONS_PLAN.md)
+A third diagram tab, after "Boxes" and "Visual". Two kinds, both rendered by `src/lib/anim.mjs` and driven by `public/assets/anim.js` (loaded only on pages that have one):
+- **Auto:** a `flow`, `loop`, `layers`, `fan`, `merge` or `lanes` diagram is animated from its own items, so it always agrees with the boxes. Every lesson has them (225 auto animations).
+- **Story:** a ```` ```anim <title> ```` block placed straight after a diagram (or after its `visual` block) with `actor: Name | subtitle` (2-6), `scenario: Name | description | ok|warn|bad`
+  (1-5, the first `ok`), `step: Actor -> Actor | label | detail | warn|bad` (2-12 per scenario, tone optional) and `note:` (say the example is made up). The build fails on unknown actors and on limits.
+- **Scene:** an `anim` block with `scene: <name>` and steps written `step: label | detail | tone` (no actors). The picture comes from `src/lib/scenes/<name>.mjs`
+  (registered in `SCENES` in anim.mjs), which gives every element one state per step (`x`, `y`, `o`, `s` bar length, `c` class, `t` text, `type`); the build checks that the scene and
+  the block have the same scenarios and step counts. First scene: `rag-evidence` in lessons/app-rag. Scene classes are `sc-*` in app.css.
+The build writes the picture (SVG with `an-*` classes, colours from the `--anim-*` tokens) and an ordered step list into the page, so everything is readable without the script and in print.
+The script adds the controls (Previous, Play/Pause, Next, Restart, progress, speed saved as `prefs.animSpeed`), highlights the current step, moves the dot with the Web Animations API (allowed by the CSP;
+with reduced motion it jumps), never starts on its own, plays one animation at a time and pauses out of view. The chosen tab is `prefs.visualTab` (`boxes`, `visual` or `anim`).
+Stories must agree with the lesson text and hold no formulas or invented facts.
+
 ## 5. Design system and UI rules
 - Theme tokens live ONLY in `src/design/tokens.mjs` (each colour once, as [light, dark]); the build writes them at the top of
   `dist/assets/app.css`. Never hard-code colours in `app.css`; text contrast ≥ 4.5:1 in both themes (e2e measures it).
@@ -275,6 +292,7 @@ and may show one of the drawings.
 - No document-level horizontal scroll; wide content goes in `.table-wrap` or `.stack-on-mobile`.
 - Real `<button>`s for actions, `<a>` for navigation, accessible names, visible focus, `aria-expanded` in sync.
 - CSP: no inline `style=""` and no new inline `<script>`; JSON data blocks are fine.
+- Full screen (owner 2026-12-01): at 1200 px and wider the lesson column fills the space beside the side panel (no fixed cap), and in focus mode a lesson uses the whole screen.
 - Type and layout: lesson text is ONE column, at most 72ch wide (owner priority 2026-11-13, replaces the two-column prose of 2026-11-04); diagrams, code and tables may use the full lesson width and stay BELOW the text (never side by side with text: the owner rejected that). Below 1200px the lesson side panel moves under the lesson. about/assessment/case/capstone pages use two columns (.content.cols, 1500px), plan/roadmap/glossary use 2+ column grids. Card-like list items must override the prose max-width with a `.content`-prefixed rule.
 - Report style (2026-11-04, modelled on the owner's AssistBot architecture report): every lesson section is a bordered panel with a numbered blue badge heading (CSS counters), callouts have a coloured left bar, tables have a tinted header and cell borders above 720px, and the lesson facts show Python/C# status as pills (`pill-ok`, `pill-warn`; built by codeStatus() in build.mjs from the `code:` front matter). About, quiz, case and capstone sections use the same panel (`.content.cols`). Not copied from the report: its filter bar, its zoom button and its CDN diagram library (external scripts are not allowed).
 - Sidebar group ids must be unique (the "Start here" pages group is `begin`, Part 1 is `start`).

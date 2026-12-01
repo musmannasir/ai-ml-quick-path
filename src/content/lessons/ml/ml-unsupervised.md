@@ -44,6 +44,19 @@ alt: Three panels with the same ten points and two diamond-shaped centres. Panel
 caption: k-means assigns each point to its nearest centre, moves the centres to the middle of their points, and repeats. The points are made up.
 ```
 
+```anim Watch k-means find three groups
+scene: kmeans
+scenario: Three rounds | the centres settle | ok
+step: Pick 3 centres | At random.
+step: Assign | Each customer joins its nearest centre.
+step: Move | Each centre goes to the middle of its customers.
+step: Assign again | With the new centres.
+step: Move again | The centres move less.
+step: Assign | Few or no changes.
+step: Stop | The centres no longer move.
+note: Made-up customers; every assignment and move is computed.
+```
+
 ```diagram flow PCA: many columns into a few
 note: Useful for charts, speed and noise removal.
 - Many related columns | Many measurements per item | input

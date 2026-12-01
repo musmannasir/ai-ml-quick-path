@@ -75,6 +75,17 @@ note: Steps 1 and 2, then the repeating loop below, then checks.
 loop: Repeat for thousands of steps, logging train and validation loss
 ```
 
+```anim Watch a small language model learn
+scene: char-train
+scenario: Thousands of steps | the loss falls | ok
+step: A training pair | Three characters in, the next one out.
+step: Predict | The model scores every character.
+step: Measure the loss | The real character got a low score. | warn
+step: Update | Backpropagate and update the weights.
+step: Many steps later | The loss has fallen.
+note: Made-up text, scores and loss curve.
+```
+
 ```diagram bar Data split
 note: Illustrative figure from the lesson text: 90% train, 10% validation.
 - Training pairs | 90 | process

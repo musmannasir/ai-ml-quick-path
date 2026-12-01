@@ -30,6 +30,53 @@ alt: A sequence picture with your application on the left and the LLM API on the
 caption: Your application sends messages and receives the reply in small pieces. You pay for tokens in both directions.
 ```
 
+```anim One request to an LLM API, and what can go wrong
+actor: Your application | builds messages, keeps the key
+actor: LLM API | the provider's service
+actor: Model | writes the reply
+actor: Validator | your own checking code
+scenario: Normal request | a valid JSON reply | ok
+step: Your application -> Your application | Build the messages | A system message with the rules ("Reply with JSON only") and a user message with the support email. The API key comes from configuration.
+step: Your application -> LLM API | Send the request | The messages go out with a timeout and a low temperature.
+step: LLM API -> LLM API | Count the tokens in | You pay for every input token, so a long email costs more.
+step: LLM API -> Model | Pass the prompt to the model | The model reads the system message and the email.
+step: Model -> Model | Write the reply token by token | The reply should be JSON with summary, priority and next_action.
+step: Model -> Your application | Reply text arrives | The output tokens are counted too.
+step: Your application -> Validator | Parse and validate | Your code checks the fields and the allowed values; the model is never trusted.
+step: Validator -> Your application | Valid: priority is "high" | All fields are present, so the summary goes to the agent's queue.
+step: Your application -> Your application | Log tokens and latency | Log the numbers and failures, not the full email text.
+scenario: Invalid reply, fixed by retry | first reply breaks a rule | warn
+step: Your application -> LLM API | Send the request | Same messages, timeout and low temperature as a normal call.
+step: LLM API -> Model | Pass the prompt to the model | The model writes a reply.
+step: Model -> Your application | Reply text arrives | This time the priority field says "urgent".
+step: Your application -> Validator | Parse and validate | Only low, medium or high are allowed.
+step: Validator -> Your application | Unknown priority "urgent" | The reply is rejected, like any bad input. | warn
+step: Your application -> LLM API | Retry once, with the error | The new request says what was wrong: priority must be low, medium or high. | warn
+step: LLM API -> Model | Pass the prompt to the model | The model writes a second reply.
+step: Model -> Your application | Second reply arrives | The priority is now "medium".
+step: Your application -> Validator | Parse and validate | Every field passes the checks.
+step: Validator -> Your application | Valid on the second try | The summary goes to the queue, and the retry is logged.
+scenario: Invalid twice, a person decides | the retry also fails | bad
+step: Your application -> LLM API | Send the request | Same messages as a normal call.
+step: Model -> Your application | Reply text arrives | The JSON has prose written around it.
+step: Your application -> Validator | Parse and validate | Extra text before or after the JSON is not allowed.
+step: Validator -> Your application | Rejected: prose around the JSON | First failure. | warn
+step: Your application -> LLM API | Retry once, with the error | The request says: reply with JSON only. | warn
+step: Model -> Your application | Second reply arrives | The JSON cannot be parsed at all.
+step: Your application -> Validator | Parse and validate | The second check also fails.
+step: Validator -> Your application | Rejected again: broken JSON | Never loop forever: one retry is the limit. | bad
+step: Your application -> Your application | Send the email to a person | A person sorts this email by hand, and the failure is logged. | bad
+scenario: Stream breaks half way | streaming reply stops early | warn
+step: Your application -> LLM API | Send the request with streaming | Same messages as a normal call, asking for the reply in pieces.
+step: LLM API -> Model | Pass the prompt to the model | The model reads the prompt; this is most of the wait.
+step: Model -> Your application | First token arrives | The wait so far is the time to first token.
+step: Model -> Your application | Pieces keep arriving | Show them to the user as they come.
+step: LLM API -> Your application | Stream breaks | The connection drops before the reply is finished. | bad
+step: Your application -> Your application | Keep the partial text | Mark it incomplete, and do not parse half-finished JSON. | warn
+step: Your application -> LLM API | Retry, or show a clear message | Try again, or tell the user the answer is incomplete. | warn
+note: A made-up example built from the support-email summarizer in this lesson. Real APIs differ in names, limits and error codes.
+```
+
 ```diagram layers What goes into the messages
 note: The system message sets the rules. User messages carry the content to work on.
 - System message | Rules, for example "Reply with JSON only" | input
@@ -132,6 +179,27 @@ Tool calling lets the model ask your code to do something it cannot do alone, su
 - Checks the request is allowed | Validate the inputs | process
 - Runs the function | For example an order lookup | process
 - Returns the result to the model | As a new message | store
+```
+
+```anim A tool call, step by step
+actor: Model | decides and writes
+actor: Your code | checks and runs
+actor: Order system | the real function
+scenario: Allowed tool call | the order lookup runs | ok
+step: Model -> Model | Read the question and the tool list | "Where is my order A-1001?" The model decides the order-lookup tool is needed.
+step: Model -> Your code | Write a tool request | The reply is not text but a request: call the order lookup with order A-1001.
+step: Your code -> Your code | Check the request is allowed | The inputs are valid and this user owns order A-1001.
+step: Your code -> Order system | Run the function | Your code calls the real order lookup.
+step: Order system -> Your code | Order data comes back | Status: shipped, arriving tomorrow.
+step: Your code -> Model | Return the result as a new message | The model never ran any code itself.
+step: Model -> Model | Write the final answer | It uses the tool result: "Your order has shipped and arrives tomorrow."
+scenario: Request not allowed | the order belongs to someone else | bad
+step: Model -> Model | Read the question and the tool list | The user asks about order A-2002.
+step: Model -> Your code | Write a tool request | Call the order lookup with order A-2002.
+step: Your code -> Your code | Check the request is allowed | Order A-2002 belongs to another customer. | bad
+step: Your code -> Model | Return a refusal as the result | The function is never run, so no data leaks. | warn
+step: Model -> Model | Write the final answer | "I can only look up orders on your own account." | warn
+note: A made-up order example. Real tool calls use the function names and inputs you describe to the model.
 ```
 
 #### Streaming

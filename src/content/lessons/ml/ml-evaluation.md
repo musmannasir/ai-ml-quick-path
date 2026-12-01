@@ -67,6 +67,18 @@ alt: Five rows of five blocks. In each row a different block is marked test and 
 caption: In cross-validation every part of the data takes a turn as the test part, and the scores are averaged, so one lucky split cannot fool you.
 ```
 
+```anim Watch five-fold cross-validation
+scene: cross-val
+scenario: Five rounds | every row tested once | ok
+step: Round 1 | Hold out part 1, train on the rest, test.
+step: Round 2 | Hold out part 2.
+step: Round 3 | Hold out part 3.
+step: Round 4 | Hold out part 4.
+step: Round 5 | Hold out part 5.
+step: Average and spread | Report both, not one lucky split.
+note: Made-up scores; the average is computed from them.
+```
+
 ```maths Why accuracy fails when one class is rare
 situation: A bank checks 100 card payments. Only 2 of them are fraud. A lazy model answers "not fraud" for every payment.
 find: How accurate is the lazy model, and how much fraud does it catch?

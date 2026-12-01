@@ -62,6 +62,30 @@ note: The framework handles the plumbing around the model.
 - Model answer | written from the tool result | output
 ```
 
+```anim A framework runs a tool call over MCP
+actor: User | asks a question
+actor: Model | chooses a tool
+actor: Framework | does the plumbing
+actor: MCP server | owns the tool
+scenario: Tool call succeeds | the server returns the data | ok
+step: User -> Framework | Ask "Where is order A-1001?" | The framework sends the question to the model with the list of tools the MCP server offers.
+step: Framework -> Model | Question plus the tool list | The tool list comes from the MCP server, so every app sees the same tools.
+step: Model -> Framework | Request the order-lookup tool | The model names the tool and its input, A-1001.
+step: Framework -> MCP server | Run the tool | The framework passes the request on; your code does not hand-write this call.
+step: MCP server -> MCP server | Check permissions | The server checks that this user may see order A-1001.
+step: MCP server -> Framework | Return the order data | Shipped, arriving tomorrow.
+step: Framework -> Model | Hand back the tool result | The result goes back as a new message.
+step: Model -> User | Answer from the tool result | "Your order has shipped and arrives tomorrow."
+scenario: Permission refused | the user may not see that order | bad
+step: User -> Framework | Ask about order A-2002 | The framework sends the question and the tool list to the model.
+step: Model -> Framework | Request the order-lookup tool | The model asks for order A-2002.
+step: Framework -> MCP server | Run the tool | The request reaches the server that owns the tool.
+step: MCP server -> MCP server | Check permissions | This user does not own order A-2002. | bad
+step: MCP server -> Framework | Return "not allowed" | No order data leaves the server. | warn
+step: Model -> User | Explain politely | "I can only look up orders on your account." | warn
+note: A made-up order example. The permission check lives in the tool server, so every app that uses it gets the same rule.
+```
+
 ## Real-world example
 A company with a .NET platform and a Python data-science team standardised on `IChatClient` in its ASP.NET Core services and LangGraph for research prototypes. Shared tools (order lookup, policy search) were exposed once as MCP servers, so both stacks used the same, permission-checked tools.
 

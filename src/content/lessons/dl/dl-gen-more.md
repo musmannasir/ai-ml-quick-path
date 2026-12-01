@@ -55,6 +55,19 @@ note: Three common problems, and the usual remedies.
 - Fixes | Wasserstein loss, gradient penalty, careful learning rates | output
 ```
 
+```anim Watch unstable training, then the fixes
+scene: gan-fail
+scenario: With the fixes | the losses settle | ok
+step: Wasserstein loss and a gradient penalty | A smoother training signal.
+step: Careful learning rates | Neither network races ahead.
+step: Balance | The losses settle.
+scenario: Unstable training | the losses swing | bad
+step: The losses swing | The generator and discriminator losses move against each other. | warn
+step: No balance | One network wins, then the other. | warn
+step: Training fails | The losses never settle. | bad
+note: Made-up loss curves.
+```
+
 ## Real-world example
 A design studio wants new product images. A GAN gave sharp pictures, but the team found it produced a narrow range of shapes (mode collapse) and was hard to train reliably. A diffusion model, trained on the studio's own licensed images, takes longer per picture but gives varied results reliably. For quality checks, they sample a thousand images and compare their statistics with real ones, since no single picture shows whether the model is good. They also add a visible watermark and record how each image was made.
 

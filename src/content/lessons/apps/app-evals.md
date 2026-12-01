@@ -150,6 +150,21 @@ A **regression** is a quality drop caused by a change. A **regression test** re-
 - Release or fail | fail the release if quality dropped | output
 ```
 
+```anim Watch the release gate decide
+scene: eval-gate
+scenario: Quality holds | released | ok
+step: A change arrives | A new prompt version.
+step: Re-run the evaluation set | The same 10 cases and the same checks.
+step: Compare with the bar | 9 of 10 pass; the bar is 9.
+step: Release | The change goes out.
+scenario: Quality drops | the release fails | bad
+step: A change arrives | A new prompt version.
+step: Re-run the evaluation set | The same 10 cases and the same checks.
+step: Compare with the bar | Only 7 of 10 pass. | bad
+step: Fail the release | The change is blocked until it is fixed. | bad
+note: A made-up evaluation set of 10 cases and a made-up bar.
+```
+
 #### Prompt A/B tests
 A **prompt A/B test** sends a share of real traffic to a new prompt version (B) while the rest keeps the current one (A). Compare measures agreed in advance, such as task success, user feedback and cost. Split users fairly at random, and collect enough of them before you decide; a small sample can mislead. Guard against harm: start with a small share, and stop B quickly if it does worse on safety or errors.
 

@@ -23,6 +23,21 @@ note: The same rules run twice. Bad data should be stopped at both doors.
 - Pass only clean rows on | To training or to the live model | output
 ```
 
+```anim Watch rows get checked at the door
+scene: validate
+scenario: Row by row | clean rows pass, bad rows are dropped | ok
+step: Row 17 is checked | It is tested against every rule.
+step: Row 17 passes | It goes on.
+step: Row 18 fails | Age 230 is out of range, so the row is dropped. | warn
+step: Row 19 fails | "XX" is not a known country code. | warn
+step: Row 20 passes | Only clean rows reach training or the live model.
+scenario: A broken batch | stop and alert | bad
+step: A batch arrives | The income column is empty in every row.
+step: Every row fails | "No missing income" fails each time. | bad
+step: Stop and alert | Too many failures: the batch is stopped and a person is told. | bad
+note: Made-up rows and rules.
+```
+
 ```diagram compare Rules that catch different problems
 note: Use a mix. Each kind of rule catches things the others miss.
 ## Row rules | process

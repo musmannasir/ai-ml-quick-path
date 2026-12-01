@@ -41,6 +41,16 @@ note: The loss is zero once the positive is closer than the negative by at least
 - Update the network where the order is wrong | Pull positives in, push negatives out | output
 ```
 
+```anim Watch similar images pulled together
+scene: metric
+scenario: One training example | anchor, positive, negative | ok
+step: Pick three images | An anchor, the same cat in another photo, and a dog.
+step: Embed them | The positive is too far away and the negative too close. | warn
+step: Compare the distances | The positive should be closer by a margin.
+step: Update the network | Pull the positive in, push the negative out.
+note: Made-up positions and distances on a two-number map.
+```
+
 ## Real-world example
 A building uses a camera to let staff in by their faces. The system does not classify each of 500 employees. It turns every face into a short list of numbers using a network trained with a triplet loss, and stores one list per employee. At the door it turns the new face into a list and checks whether it is close enough to any stored list. New employees can be added without retraining, because the network only needs to measure closeness. The company also tests the threshold with photos taken in poor light, because systems like this can be less reliable for some groups of people unless they are tested and the training data is balanced.
 

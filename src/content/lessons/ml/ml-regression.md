@@ -96,6 +96,17 @@ note: The supplier predicts each building's daily use and picks models by RMSE.
 - Pick | The simplest model that is clearly best | output
 ```
 
+```anim Watch a line beat the baseline
+scene: regression
+scenario: Baseline, line, compare | daily electricity use | ok
+step: Split | Some points are kept back for testing.
+step: Baseline | Always predict the training average.
+step: Train a line | A straight line through the training points.
+step: Compare on test data | Mean absolute error for both.
+step: Pick | The simplest model that is clearly best.
+note: Made-up points; the line and the errors are computed from them.
+```
+
 ```diagram compare Complexity: training error against test error
 note: Matches the run below: training error keeps falling, test error is best at degree 3 and worst at degree 15.
 ## Too simple | warn

@@ -77,6 +77,7 @@ function readHint(d, inl) {
 
 export function renderDiagram(info, bodyLines, inline, ctx, where) {
   const d = parseDiagram(info, bodyLines, where);
+  if (ctx) ctx.lastDiagram = d;
   const inl = (s) => inline(s, ctx);
   const id = `dg-${++counter}`;
   const tag = (k) => (TAGS[k] ? `<span class="dg-tag">${TAGS[k]}</span>` : '');

@@ -34,6 +34,17 @@ alt: A small graph with a central node linked to four neighbours, with two more 
 caption: In message passing each node combines what its neighbours know with its own information. The graph is made up.
 ```
 
+```anim Watch information spread through a graph
+scene: msg-pass
+scenario: Two layers | reach grows | ok
+step: Layer 1: messages | Neighbours A and B send their information to X.
+step: X updates | Its own details plus what A and B know.
+step: Layer 2 | B already carries news from C.
+step: B passes it on | The message reaches X.
+step: Two hops | After two layers, X knows about C.
+note: A made-up graph.
+```
+
 ```diagram compare Three kinds of GNN question
 ## Node | model
 - Is this account fraud?

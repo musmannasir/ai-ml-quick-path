@@ -39,6 +39,25 @@ note: Same test set for both models, rules written down in advance.
 - Decision | promote or reject | output
 ```
 
+```anim Watch the promotion gate
+scene: mlops-gate
+scenario: Promoted | the candidate wins clearly | ok
+step: Margin check | The new model beats the champion clearly on the frozen test set.
+step: Fairness check | It passes.
+step: Speed check | It passes.
+step: Promote | The champion moves to the archive, kept for rollback.
+scenario: Rejected | not better by the margin | bad
+step: Margin check | 0.874 does not beat 0.877 by the required margin. | bad
+step: Fairness check | It passes.
+step: Speed check | It passes.
+step: Reject | One failed rule is enough; the champion stays. | bad
+scenario: Rollback | production goes wrong | warn
+step: Trouble in production | Monitoring shows the new model failing. | bad
+step: The old model is ready | The registry kept the previous champion.
+step: Roll back | The previous model serves users again.
+note: The rejected numbers come from this lesson's worked example; the promoted score is made up.
+```
+
 ```diagram compare Three safe ways to release a new model
 ## Shadow mode | process
 - New model runs on live traffic

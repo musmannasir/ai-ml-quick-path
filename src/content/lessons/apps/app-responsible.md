@@ -61,6 +61,17 @@ A lender's credit model approved one group less often even among applicants who 
 - Record | decision documented in the model card for the regulator | output
 ```
 
+```anim Watch a fairness problem get found and fixed
+scene: lender
+scenario: Find, fix, record | the lender story | ok
+step: Finding | Group B is approved less often, even among applicants who later repaid. | warn
+step: Cause | Home location acts as a proxy for a protected characteristic. | warn
+step: Fix | The feature is removed and the model retrained; the small accuracy cost is measured.
+step: The gap almost closes | Approval rates among people who repaid are now close.
+step: Record | The decision goes into the model card for the regulator.
+note: Made-up percentages and accuracy numbers for the lesson's lender story.
+```
+
 ## How it works
 1. Describe the use, the people affected and the decisions made.
 2. List data sources, consent basis and personal data; minimise.

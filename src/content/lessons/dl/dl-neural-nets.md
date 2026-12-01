@@ -57,6 +57,17 @@ caption: Inputs times weights, plus a bias, then ReLU. With these invented numbe
 loop: Repeat for many steps until the loss is small
 ```
 
+```anim Watch one training step
+scene: nn-step
+scenario: One step, then the next | the loss falls | ok
+step: Predict | The inputs flow forward through the layers: the output is 0.30.
+step: Measure the loss | The right answer is 1.0, so the loss is (1.0 − 0.30)² = 0.49. | warn
+step: Backpropagation | Work out how much each weight contributed to the error.
+step: Nudge the weights | The optimiser changes every weight a little.
+step: Predict again | Now the output is 0.45 and the loss about 0.30: better.
+note: A tiny made-up network and made-up numbers; the losses are worked out correctly.
+```
+
 ## Real-world example
 A manufacturer photographs every product on the line. Hand-written rules for scratches failed because scratches vary in shape and lighting. A neural network trained on a few thousand labelled photos learned to spot them, and now flags parts for a human inspector.
 
@@ -90,6 +101,45 @@ means: Each weight says how much one input matters and in which direction. The b
 why: A neural network is thousands or millions of these small sums stacked in layers. Training changes the weights and biases until the last layer gives useful answers.
 try: Change the second weight from −1 to 1. What does the neuron output now?
 answer: 0.5 × 2 = 1 and 1 × 3 = 3, so the sum is 1 + 3 + 1 = 5. ReLU keeps positive numbers, so the output is 5. Changing one weight switched the neuron from silent to active, which is exactly what training does.
+```
+
+### One neuron is a straight line, y = ax + b
+Give a neuron a single input x. It computes weight × x + bias, which is exactly the straight line from [Regression](lesson:ml-regression): y = ax + b, where the **weight is the slope a** and the **bias is the intercept b**. ReLU then bends that line at one point, its **hinge**: on one side the output is flat at 0, on the other side the line carries on. One bent line is still simple. The next layer adds several bent lines together, each with its own slope and hinge, and the sum can follow curves that no single straight line can. Without the activation, adding straight lines only gives another straight line, which is why a network without activation functions is no better than a straight-line model.
+
+```diagram flow From straight lines to a curve
+note: Each hidden neuron gives one bent line. The next layer adds them up.
+- One neuron, one input | Weight times x plus bias: a straight line | input
+- ReLU bends it | Flat at 0 on one side of the hinge, a line on the other | process
+- Several bent lines | Each neuron has its own slope and hinge | model
+- Added together | The next layer sums them into a curve | output
+```
+
+```anim Watch straight lines become a curve
+scene: lines-to-curve
+scenario: Two bent lines fit a V | what one straight line cannot | ok
+step: The data | Seven points in a V shape: high on both sides, low in the middle.
+step: One neuron, no activation | Weight 1, bias 0: the straight line y = 1 × x + 0. It fits only the right half.
+step: The best single straight line | The flat line through the average; it misses every point. | warn
+step: Neuron A with ReLU | ReLU(1 × x + 0): flat at 0 left of the hinge at 0, then rising.
+step: Neuron B with ReLU | ReLU(−1 × x + 0): rising to the left, flat at 0 on the right.
+step: Add them | The output neuron adds A and B with weights 1 and 1: the V fits every point.
+note: Made-up points; the lines, the sum and the errors are computed from them.
+```
+
+```maths One neuron is the line from regression
+situation: A neuron has one input x, weight 2 and bias 1. These are the slope and intercept of the line in the regression lesson. Made-up numbers.
+find: What does the neuron give for x = 3 and for x = −1, before and after ReLU?
+step: For x = 3, multiply by the weight | 2 × 3 = 6
+step: Add the bias | 6 + 1 = 7
+step: For x = −1, multiply by the weight | 2 × (−1) = −2
+step: Add the bias | −2 + 1 = −1
+note: Before ReLU these are exactly the regression line's predictions. ReLU keeps 7 and turns −1 into 0.
+result: The neuron outputs **7** for x = 3 and **0** for x = −1.
+formula: neuron output = ReLU(weight × x + bias), and weight × x + bias is y = ax + b with a = weight and b = bias
+means: The weight sets how steep the line is, the bias moves it up or down, and ReLU cuts it off at 0.
+why: A network is many of these lines, each bent by ReLU, added up layer by layer. That is how it builds curves from straight pieces.
+try: At which x does this neuron start to fire (where weight × x + bias is exactly 0)?
+answer: The sum is 0 when 2 times x equals −1, so x = −1 ÷ 2 = −0.5. Check: 2 × (−0.5) + 1 = −1 + 1 = 0. Below −0.5 the output is 0; above it the line rises by 2 for every 1 step in x. That point is the hinge.
 ```
 
 ## Live simulation

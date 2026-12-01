@@ -68,6 +68,18 @@ A customer-service manager wants average reply times per channel. The raw export
 - Explore | Summaries, group comparisons, charts | output
 ```
 
+```anim Watch a messy table get cleaned
+scene: clean-routine
+scenario: Six steps | one small table | ok
+step: Check the basics | Size, types and missing values.
+step: Remove duplicates | Row 2 appears twice; confirmed, then removed.
+step: Normalise categories | " paris" becomes "Paris".
+step: Check ranges | Age 230 is impossible. | warn
+step: Handle missing values | Flag the age; mark missing incomes "unknown", with a reason.
+step: Explore | Summaries and group comparisons.
+note: A made-up customer table.
+```
+
 ```diagram compare Three ways to handle a missing value
 note: Whichever you choose, write the decision down.
 ## Fill | process

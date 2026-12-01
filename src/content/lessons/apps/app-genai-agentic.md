@@ -79,6 +79,21 @@ note: The first two steps are generative AI. The rest is the agent loop.
 - Done or repeat | Stop at the goal or at a limit | output
 ```
 
+```anim The same email, two ways
+scene: genai-agent
+scenario: An agent | tools in a loop, a person approves | ok
+step: Model: look up the order | It writes the next step in words.
+step: Tool: the order is found | Your program runs the lookup, not the model.
+step: Model: prepare a refund | It reads the result and picks the next step.
+step: Tool: refund prepared | The refund tool needs approval. | warn
+step: A person approves | The risky step stays human.
+scenario: Generative AI only | it writes, people do the rest | warn
+step: The model writes a draft reply | Text only.
+step: No order is looked up | The model has no tools. | warn
+step: A person does the work | They check the order, then send. | warn
+note: A made-up refund request; the amount is invented.
+```
+
 ```diagram loop The agent loop
 note: Always set a step limit so the loop cannot run for ever.
 - Look at the goal and what is known | The model reads the situation | input

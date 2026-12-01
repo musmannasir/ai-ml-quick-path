@@ -187,6 +187,16 @@ alt: Five steps from top to bottom, each costing a little more than the last: st
 caption: Try the cheapest fix first: fewer bits, then a shorter context, then offloading, then more hardware, then a smaller model.
 ```
 
+```anim Watch a model squeeze into GPU memory
+scene: gpu-fit
+scenario: Does it fit? | then fewer bits | ok
+step: Weights | 8 billion weights × 2 bytes = 16 GB.
+step: Cache | It grows with context and users.
+step: Working space | 16 + 8 + 2 = 26 GB: more than the 24 GB card. | bad
+step: Fewer bits | In 4-bit the weights take 4 GB: 14 GB in total, it fits.
+note: The cache and working space sizes are made up; the weight sizes follow from the parameter count.
+```
+
 #### Other hardware, and the same idea under different names
 NVIDIA and CUDA are the most common, but the idea is the same elsewhere. **AMD** GPUs use ROCm; PyTorch's AMD builds deliberately reuse the same `torch.cuda` functions and the device name `"cuda"`, so much code runs unchanged (see the [PyTorch notes for AMD](source:pytorch-hip)). **Apple** computers use the GPU through Metal; in PyTorch the device is called `"mps"` (see the [MPS notes](source:pytorch-mps)). **Intel** and other chips are reached through their own libraries, often via ONNX Runtime, which picks an **execution provider** for the hardware it finds (CUDA, DirectML, OpenVINO and others, see the [list](source:onnxrt-eps)). A **TPU** is Google's chip made for matrix maths, mostly used in Google's cloud. An **NPU** is a small low-power AI unit in many laptops and phones, good for small models running all day. Check the support list of the runner or framework for your exact hardware before you buy.
 

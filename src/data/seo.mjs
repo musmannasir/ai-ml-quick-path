@@ -16,6 +16,7 @@ export const SEARCH = {
   'solve.html': page('A decision guide: start from your problem and find the kind of AI or machine learning approach that fits it.'),
   'maths.html': page('A map of the maths names used in the lessons, from averages to attention, with the lessons that explain each one.'),
   'simulations.html': page('All the live simulations in one place: change a setting, watch the calculation respond and make a prediction first.'),
+  'animations.html': page('Step-by-step animations of every main AI and machine learning concept, with what goes wrong, in plain words.'),
   'projects.html': page('Capstone projects that combine the lessons into working AI and machine learning systems, with acceptance tests.'),
   'cases.html': page('How real companies use AI, with published sources, the documented facts kept apart from the suggested design.'),
   'hardware.html': page('What laptops, desktops and cloud GPUs can do for AI work, and how to estimate the GPU memory a model needs.'),

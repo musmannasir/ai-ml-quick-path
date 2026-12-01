@@ -29,6 +29,23 @@ alt: A row of four boxes, input, step 1, step 2 and loss, with arrows running fo
 caption: The forward pass computes and remembers; the backward pass uses the record to hand out blame as a gradient for every weight.
 ```
 
+```anim Watch values go forward and blame go back
+scene: backprop
+scenario: One weight's gradient | the chain rule, step by step | ok
+step: Forward | Input 2, times weight 0.5, plus bias 0.5: each step computes and remembers its value.
+step: The loss | The squash gives 0.82; against the answer 1 the loss is about 0.033.
+step: Backward starts | Gradient 1 at the loss; the loss's slope at 0.82 is about −0.36.
+step: Multiply by each slope | Through the squash (slope 0.15) and the bias (slope 1): about −0.054.
+step: The weight's gradient | Times the input 2: about −0.11. Now the weight can be updated.
+scenario: Vanishing gradients | many sigmoid layers | bad
+step: The loss sends back 1 | The gradient starts with strength 1.
+step: One sigmoid layer | It scales the gradient by at most a quarter: 0.25. | warn
+step: Two and three layers | 0.0625, then about 0.016. | warn
+step: Four layers | About 0.004. | bad
+step: Five layers | About 0.001: the early layers barely learn. | bad
+note: Made-up input, weight and bias; the numbers are rounded but worked out correctly. A sigmoid's slope is never more than 0.25.
+```
+
 ```diagram compare Three ways to get a gradient
 note: Use the numerical check to test the other two. Never use it to train.
 ## By hand | process

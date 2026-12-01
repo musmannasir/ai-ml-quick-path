@@ -65,6 +65,23 @@ An insurer lets customers upload photos of car damage. A vision model drafts a d
 - Decision | consistent, with similar past claims found by image search | output
 ```
 
+```anim Watch a damage claim go through
+scene: claim-multimodal
+scenario: Draft confirmed | the assessor agrees | ok
+step: Photos arrive | Uploaded by the customer, with consent.
+step: The vision model drafts | Damage description and claim category.
+step: The assessor checks | A person confirms the draft.
+step: Similar past claims | Image search finds claims that look alike.
+step: Decision | Consistent with similar past claims.
+scenario: Draft corrected | the assessor changes the category | warn
+step: Photos arrive | Uploaded by the customer, with consent.
+step: The vision model drafts | Damage description and claim category.
+step: The assessor corrects | The category becomes "moderate". | warn
+step: Similar past claims | Image search finds claims that look alike.
+step: Decision | Follows the corrected category.
+note: A made-up claim and simple drawings.
+```
+
 ## How it works
 1. Collect inputs (photos, PDFs, audio) with consent; remove what you do not need.
 2. Send the file with clear instructions and a JSON output format.

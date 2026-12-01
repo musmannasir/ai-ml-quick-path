@@ -74,3 +74,19 @@ The audit report of that day is kept outside the repository, because it quotes s
 Later the same day: the 22 lessons without an outside source each got one to three further-reading links (43 sources added to `src/data/sources.mjs`), so all 73 lessons now have at least one. The box is headed "Further reading (optional)" because it holds papers and courses as well as documentation.
 
 Also 2026-11-30, small audit items: Cloudflare named on the privacy page of the Cloudflare build (L2), `favicon.ico` (L5), fingerprinted scripts and styles with long caching in hosted builds (L4). L6 (menu position in the page code) is left as it is, to keep keyboard order matching the screen. L3 (two redirects for old addresses) needs a rule in the Cloudflare dashboard.
+
+## 2026-12-01: concept animations, Phase 0
+
+The owner asked for animated, step-by-step pictures of each concept, modelled on the animated request path in a separate report. The plan is in
+`docs/ANIMATIONS_PLAN.md`: an "Animated" tab beside "Boxes" and "Visual" on 306 process diagrams, 79 hand-written story animations with failure
+scenarios, and an Animation gallery page, in six phases. Phase 0 (this change) builds the renderer, the engine, the tab and the styles, with one story
+and eight auto animations on the LLM API lesson. The owner reviews the look before Phase 1.
+
+## 2026-12-01: concept animations, all phases
+
+After the Phase 0 review the owner asked for scenes (the concept's own objects moving) instead of copying the reference report's arrows everywhere,
+full use of wide screens, and every pending phase finished before one consolidated pull request. Done: an "Animated" tab on every process diagram
+(225 auto animations), 75 scene animations and 6 request-path (sequence) animations, so every one of the 73 lessons has at least one hand-made
+animation (129 scenarios); a scene toolkit (`src/lib/scenes/kit.mjs`); the Animation gallery page (`animations.html`); an "Animations in this lesson"
+list in each lesson's side panel; deep links that open an animation's tab; `npm run check:anims`; and a lesson column that fills the screen at 1200 px and wider.
+Nothing is committed yet; the owner reviews first.

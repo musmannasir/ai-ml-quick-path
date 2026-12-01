@@ -137,6 +137,24 @@ answer: Without: 100 × 0.01 = 1. With: 40 × 0.01 = 0.4. The cache saves 0.6, w
 - Large model | hard questions | model
 ```
 
+```anim Watch requests get routed
+scene: routing
+scenario: Three requests | cache, small, large | ok
+step: A repeated question | "Opening hours?" reaches the router.
+step: Answered from the cache | It was asked before, so no model is called.
+step: An easy question | A password reset reaches the router.
+step: The small model | Easy questions go to the cheaper model.
+step: A hard question | Comparing two contracts reaches the router.
+step: The large model | Hard questions go to the stronger model.
+scenario: Tuning the router | a share fails the bar | warn
+step: A contract summary | It reaches the router.
+step: Sent to the small model | The rule treats it as easy.
+step: Quality below the bar | The eval set shows the small model fails on this share. | warn
+step: Adjust the rule | Contract work now counts as hard.
+step: Sent to the large model | Re-run the eval: quality passes.
+note: Made-up requests; your eval set decides which share each model can handle.
+```
+
 - **Autoscaling**: adding or removing service instances automatically as traffic rises and falls.
 
 ```diagram compare Autoscaling

@@ -30,6 +30,16 @@ alt: Three panels, round 1, 2 and 3, each with six circles. In round 1 two circl
 caption: Each new simple rule looks harder at the points the earlier rules got wrong. The weights are illustrative.
 ```
 
+```anim Watch AdaBoost re-weight its mistakes
+scene: adaboost
+scenario: One round | with the weights | ok
+step: Best simple rule | Rule 1 gets one example wrong: weighted error 1/6.
+step: Vote size | ½ × ln(5) ≈ 0.80.
+step: Raise its mistakes | The wrong example now holds half of the weight. | warn
+step: Next round | Rule 2 must get it right; the votes are added.
+note: Six made-up examples; the weights and vote are computed.
+```
+
 ```diagram compare Bagging and boosting
 note: Same idea of many models, opposite ways of building them.
 ## Bagging (random forest) | process

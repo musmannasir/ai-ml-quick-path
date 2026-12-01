@@ -51,6 +51,21 @@ alt: A generator, called the forger, makes a fake picture from random numbers. A
 caption: Two networks trained against each other: the forger learns to make fakes the detective cannot spot, and the detective learns to catch them.
 ```
 
+```anim Watch two networks push each other
+scene: gan
+scenario: Training works | the fakes look real | ok
+step: The generator makes fakes | From random noise.
+step: The discriminator judges | It spots the fakes easily.
+step: Both improve | Each one pushes the other.
+step: Balance | The fakes look real; the discriminator can only guess.
+scenario: Mode collapse | every fake is the same | bad
+step: The generator makes fakes | From random noise.
+step: The discriminator judges | It spots them easily.
+step: One trick works | The generator finds one output that fools it. | warn
+step: Collapse | It makes only that output. | bad
+note: Made-up digits and progress bars.
+```
+
 ```diagram lanes Diffusion: training and generating
 ## Training
 - Add noise to images step by step | input
@@ -65,6 +80,21 @@ caption: Two networks trained against each other: the forger learns to make fake
 file: diffusion-steps
 alt: Two rows of five small pictures of a disc. The top row, training, goes from a clean image through a little noise, more noise and mostly noise to pure noise. The bottom row, generating, goes the other way: from pure noise, step by step, back to a clean image.
 caption: In training, noise is added a little at a time and the model learns to undo each small step. To generate, it starts from pure noise and cleans it up.
+```
+
+```anim Watch noise turn into a picture
+scene: diffusion
+scenario: Generating | from noise to a picture | ok
+step: Pure noise | Generation starts from random noise.
+step: Remove a little | The model removes some noise, guided by the prompt.
+step: A shape appears | Step by step.
+step: Done | The picture matches the prompt.
+scenario: Training | noise is added on purpose | warn
+step: A real image | Training starts from clean pictures.
+step: A little noise | Noise is added step by step.
+step: More noise | The model learns to undo each small step.
+step: Pure noise | The end of the forward process.
+note: A tiny made-up picture; real diffusion uses many more steps.
 ```
 
 ## Real-world example

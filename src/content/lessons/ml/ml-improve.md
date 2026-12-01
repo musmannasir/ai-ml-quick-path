@@ -89,6 +89,19 @@ note: Tune with cross-validation on training data only. Look at the test set onc
 - Evaluate once | The final honest score | output
 ```
 
+```anim Watch tuning without touching the test set
+scene: tune-test
+scenario: Tune with cross-validation | honest final score | ok
+step: Compare settings | With cross-validation on the training data.
+step: Retrain the best | Depth 4, on all the training data.
+step: Evaluate once | The final honest score.
+scenario: Tune on the test set | optimistic score | bad
+step: Check each setting on the test set | The test set is used to choose. | warn
+step: Pick the best test score | Depth 8. | warn
+step: Report it | The score is too optimistic. | bad
+note: Made-up settings and scores.
+```
+
 ```diagram flow Steps to a tuned and explained model
 - Set the test set aside | Tune with cross-validation only | store
 - Search | Most important hyperparameters first | process

@@ -79,6 +79,17 @@ note: Follows the story in the paragraph above.
 - LLM summaries on top | A generative model summarises long emails | output
 ```
 
+```anim Watch rules break and a learned filter take over
+scene: email-filter
+scenario: From rules to learning | the email service | ok
+step: Hand-written rules | A rule catches the spam it was written for.
+step: Spammers change the words | The rule no longer matches, so the spam is delivered. | bad
+step: A learned filter | Trained on millions of labelled emails, it catches the new wording.
+step: Retrained every day | New tricks are learned from fresh labels.
+step: Summaries on top | A generative model now summarises long emails.
+note: Made-up emails and score.
+```
+
 ## How it works
 1. Decide the task: predict a number, pick a category, find patterns, generate content or choose actions.
 2. Rules or learning? If the rules are simple and stable, write them. If they are fuzzy or change often, learn them from data.

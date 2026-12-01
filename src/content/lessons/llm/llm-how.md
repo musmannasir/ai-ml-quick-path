@@ -30,6 +30,23 @@ alt: The text The capital of France is with an empty slot at the end. A model bo
 caption: The model scores every possible next token, one is chosen and added to the text, and the loop repeats. The chances shown are made up.
 ```
 
+```anim Watch a reply being written
+scene: token-loop
+scenario: One token at a time | until a stop token | ok
+step: Text so far | The prompt: "The capital of France is".
+step: The model predicts | A likelihood for every possible next token.
+step: Pick one | "Paris" joins the text.
+step: Predict again | Now "." is most likely.
+step: Pick and add | "." joins the text.
+step: Stop | A stop token ends the reply.
+scenario: The context fills up | old turns are cut | warn
+step: A long chat | Every turn is counted in tokens.
+step: Near the limit | The window is almost full.
+step: Full | The next turn will not fit. | warn
+step: Cut | The oldest turns are dropped; the model cannot see them. | bad
+note: Made-up likelihoods and a window of 8 blocks for the picture.
+```
+
 ```diagram bar What shares the context window
 note: Illustrative proportions only. The real split changes with every request.
 - Your prompt | 20 | input
@@ -142,6 +159,18 @@ note: Prefill runs once per request. Decode repeats once per new token.
 file: prefill-decode
 alt: A timeline. A wide box for prefill reads the whole prompt at once, then eight small boxes for decode, one token at a time. A bracket under prefill is time to first token, and a bracket between two decode boxes is inter-token latency.
 caption: Prefill reads the prompt at once and sets the wait for the first token; decode writes one token at a time and sets the pace. The example times are made up.
+```
+
+```anim Watch prefill and decode
+scene: prefill-decode
+scenario: One request | two phases | ok
+step: The prompt arrives | System message, history and question.
+step: Prefill | All prompt tokens are read at once and the cache is built.
+step: First token | Time to first token ends here.
+step: Decode | One token per pass, reusing the cache.
+step: The cache grows | Each new token adds one entry.
+step: Done | An end-of-text token or the length limit stops it.
+note: A made-up prompt of 12 tokens.
 ```
 
 #### The chat template

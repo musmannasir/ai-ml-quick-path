@@ -29,6 +29,22 @@ alt: Two boxes. The agent on the left sees a state and picks an action. The envi
 caption: The agent acts, the environment answers with a new state and a reward, and the loop repeats to collect the most reward over time.
 ```
 
+```anim Watch an agent learn a grid world
+scene: rl-grid
+scenario: After learning | it reaches the goal | ok
+step: State and action | Bottom left; it moves up.
+step: New state | No reward yet; up again.
+step: Along the top | It moves right.
+step: Right again | Still no reward.
+step: Goal | Reward +1.
+scenario: Early on | random tries | warn
+step: State and action | Bottom left; it moves right at random.
+step: Right again | No reward yet.
+step: Up | Still no reward.
+step: Into the pit | Reward −1. | bad
+note: A made-up grid world.
+```
+
 ```diagram compare Q-learning and policy gradient
 ## Q-learning | model
 - Keeps a score for every action in every state

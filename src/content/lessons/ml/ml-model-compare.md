@@ -39,6 +39,16 @@ note: Use the same cases for both models, then look at the difference per case.
 - Compare the average difference with its spread | Is the gap bigger than chance? | output
 ```
 
+```anim Watch a fair comparison of two models
+scene: paired-compare
+scenario: Paired differences | same cases for both | ok
+step: Same cases | Both models are scored on the same six cases.
+step: Subtract | One difference per case.
+step: Average and spread | The mean difference and its standard deviation.
+step: Bigger than chance? | Compare the average with its spread before choosing.
+note: Made-up scores; the average and spread are computed from them.
+```
+
 ## Real-world example
 A bank has two models that flag payments that might be fraud. Both flag the same payments at the 50% line, so they have the same accuracy on the test set. But the fraud team does not just read yes or no. They sort by the percentage and review the top ones first, and they set a policy: "above 90%, block the card at once". For that policy the percentages must be honest. If the model says 95% and the real rate is 70%, the bank blocks too many good customers. The team compares the models by log loss and by a calibration table, and finds one model is overconfident.
 
