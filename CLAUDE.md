@@ -47,7 +47,7 @@ Capstones: c01-churn, c02-forecast, c03-vision, c04-rag-assistant, c05-agent, c0
    did not. Every number quoted from an example must come from a real run.
 3. Plain international English: short sentences, define every term on first use, concrete inputs and outputs.
    No patronising labels ("for dummies", "super easy"). Durations are study estimates; quizzes are self-checks.
-4. Privacy: no backend, no sign-in, no analytics, no external fonts or images. No external scripts, except the optional Google AdSense build (section 9), which is OFF unless `ADSENSE_CLIENT` is set.
+4. Privacy: no backend, no sign-in, no external fonts or images. No external scripts, except the optional Google AdSense build (section 9), which is OFF unless `ADSENSE_CLIENT` is set, and Cloudflare Web Analytics (owner decision 2026-12-02): on the Cloudflare build only (`WORKERS_CI`), Cloudflare adds its cookieless beacon at the edge, the CSP allows exactly `https://static.cloudflareinsights.com` in `script-src` (reports go to the site's own `/cdn-cgi/rum`, covered by `connect-src 'self'`), and `privacy.html` describes it. No other analytics. The build never writes the beacon into pages; `npm run test:static` enforces both.
 5. Accessibility: WCAG 2.2 AA in light and dark themes, keyboard operable, no horizontal page scroll 320–1920 px.
 6. Layout: use the full screen (sidebar, cards, tables, side rail) while keeping prose lines near 80 characters.
 
@@ -317,7 +317,7 @@ Stories must agree with the lesson text and hold no formulas or invented facts.
 5. Update QA_REPORT.md and PROJECT_PLAN.md when behaviour changes.
 6. Summarise what you changed, the commands you ran and their real results.
 
-**Do not:** add outside links that are not in the source register, load anything from another site, force maths where it adds nothing, add a backend, analytics or CDNs, put keys in code, invent numbers,
+**Do not:** add outside links that are not in the source register, load anything from another site, force maths where it adds nothing, add a backend, analytics other than the approved Cloudflare Web Analytics, or CDNs, put keys in code, invent numbers,
 claim untested code works, use root-absolute `/` links, or add inline styles/scripts.
 
 ## 8. Known limitations

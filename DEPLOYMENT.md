@@ -30,7 +30,8 @@ Cloudflare serves `page.html` at `/page`.
 The live site is the Cloudflare Worker `ai-ml-quick-path` (static assets only), connected to this GitHub repository. Every push to
 `main` (for example a merged pull request) makes Cloudflare run the build command `npm run build` and the deploy command
 `npx wrangler deploy`. `wrangler.jsonc` in the repository root tells wrangler to publish `dist/` and to serve `dist/404.html` for
-unknown addresses. No GitHub Action and no secret is needed. Cloudflare runs only the build, so run `npm test` locally before merging.
+unknown addresses. It also sets `workers_dev: false` and `preview_urls: false` (2026-12-02): the site is served only from the two
+custom domains, with no `*.workers.dev` or preview copy. Only `main` builds; there are no branch preview builds. No GitHub Action and no secret is needed. Cloudflare runs only the build, so run `npm test` locally before merging.
 In the Cloudflare dashboard (Workers & Pages, ai-ml-quick-path, Settings, Builds) add the build variable `SITE_URL` (for example
 `https://www.aimlquickpath.com`, once that address works) so the sitemap and canonical tags are written. Cloudflare serves `page.html`
 at `/page` and redirects the `.html` form, so on Cloudflare builds (`WORKERS_CI` or `CF_PAGES` is set) the canonical tags and the sitemap
@@ -73,8 +74,11 @@ There is no link checker because this edition contains no external links; `npm r
 release if one appears.
 
 ## Analytics and privacy
-No analytics are included. If you add any, obtain consent where required, update the privacy section in
-`src/pages/pages.mjs` (`about()`), and add the analytics origin to the CSP explicitly.
+The only analytics is Cloudflare Web Analytics, on the Cloudflare build (owner decision 2026-12-02). Cloudflare adds its beacon
+at the edge (dashboard: Analytics & Logs, Web Analytics, automatic setup). The build adds exactly `https://static.cloudflareinsights.com`
+to `script-src` when `WORKERS_CI` or `CF_PAGES` is set; the beacon reports to `/cdn-cgi/rum` on the site itself (`connect-src 'self'`).
+It sets no cookies. `privacy.html` (`privacy()` in `src/pages/pages.mjs`) describes it. Other builds (local, IIS, GitHub Pages) keep the
+strict policy with no outside script. To roll back: remove `ANALYTICS_SCRIPT` from `scripts/build.mjs`, or turn off Web Analytics in the dashboard.
 
 ## Optional phase 2 (not built)
 Cross-device progress, sign-in and team dashboards need a backend, for example ASP.NET Core with

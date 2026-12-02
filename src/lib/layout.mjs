@@ -204,7 +204,7 @@ ${toc}
 </main>
 ${FOOTER_AD_PAGES.test(path) ? adSlot('footer') : ''}
 <footer class="site-footer">
-  <p>${SITE.name}. Content reviewed ${REVIEWED}. ${ADS.client ? 'This site is supported by advertising.' : 'No advertising, no tracking, no account.'} Lessons work without leaving the site; links to official documentation are optional reading. Text CC BY 4.0, code MIT.</p>
+  <p>${SITE.name}. Content reviewed ${REVIEWED}. ${ADS.client ? 'This site is supported by advertising.' : (SITE.cloudflare ? 'No advertising, no cookies, no account.' : 'No advertising, no tracking, no account.')} Lessons work without leaving the site; links to official documentation are optional reading. Text CC BY 4.0, code MIT.</p>
   <ul class="footer-links"><li><a href="${root}about.html">About and accessibility</a></li><li><a href="${root}privacy.html">Privacy and cookies</a></li><li><a href="${root}cases.html">Real-world cases</a></li>${env('CONTACT_EMAIL') ? `<li><a href="${root}privacy.html#contact-h">Contact</a></li>` : ''}<li><a href="${root}progress.html">Progress export</a></li></ul>
 </footer>
 </div>

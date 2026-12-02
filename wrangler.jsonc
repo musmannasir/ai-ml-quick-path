@@ -4,6 +4,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ai-ml-quick-path",
   "compatibility_date": "2025-09-01",
+  // The site is served only from aimlquickpath.com and www.aimlquickpath.com (custom domains set in the dashboard).
+  // No workers.dev address and no preview addresses, so no duplicate copies of the site exist (SEO-02 M2).
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"

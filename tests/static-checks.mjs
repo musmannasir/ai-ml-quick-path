@@ -226,6 +226,25 @@ if (SITE_URL) {
   if (!llms.includes(`one for each of the 7 parts and ${sheetCount - 7} by topic`)) problems.push('llms.txt: the cheat sheet count does not match the cheat sheet pages');
 }
 if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_headers'), 'utf8')) !== SITE_URL.startsWith('https://')) problems.push('_headers: Strict-Transport-Security must be sent by an https site build and by no other');
+// ---- Content Security Policy: Cloudflare Web Analytics is the only outside script origin, and only in the Cloudflare build ----
+{
+  const cfBuild = !!process.env.WORKERS_CI || !!process.env.CF_PAGES;
+  const headersText = readFileSync(join(DIST, '_headers'), 'utf8');
+  const csp = (headersText.match(/Content-Security-Policy(?:-Report-Only)?: (.+)/) || [])[1] || '';
+  const dir = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([k, ...v]) => [k, v]));
+  const script = dir['script-src'] || [];
+  const allowedScript = cfBuild ? ['https://static.cloudflareinsights.com'] : [];
+  const outsideScript = script.filter((s) => !/^'(self|sha256-[A-Za-z0-9+/=]+)'$/.test(s));
+  if (!csp) problems.push('_headers: Content-Security-Policy is missing');
+  if (outsideScript.join(' ') !== allowedScript.join(' ')) problems.push(`_headers: script-src may add only ${allowedScript.join(' ') || 'no outside origin'} in this build, found: ${outsideScript.join(' ') || 'none'}`);
+  for (const [k, v] of Object.entries(dir)) {
+    if (v.some((s) => /unsafe-inline|unsafe-eval|^\*$|^https?:$|\*\./.test(s))) problems.push(`_headers: ${k} must not use unsafe-inline, unsafe-eval or wildcards`);
+    if (k !== 'script-src' && k !== 'img-src' && v.some((s) => /^https?:\/\//.test(s))) problems.push(`_headers: ${k} must not allow an outside origin`);
+  }
+  for (const [k, v] of [['default-src', "'self'"], ['connect-src', "'self'"], ['object-src', "'none'"], ['frame-ancestors', "'none'"], ['base-uri', "'self'"], ['form-action', "'self'"]]) if ((dir[k] || []).join(' ') !== v) problems.push(`_headers: ${k} must be ${v}`);
+  // The beacon is added by Cloudflare at the edge, never by the build.
+  for (const f of files) if (/cloudflareinsights/.test(readFileSync(f, 'utf8'))) problems.push(`${f.slice(DIST.length + 1)}: the analytics script must not be written into pages; Cloudflare adds it`);
+}
 // ---- Caching, site icon and hosting statement ----
 {
   const hosted = SITE_URL.startsWith('https://'), cloudflare = !!process.env.WORKERS_CI || !!process.env.CF_PAGES;
