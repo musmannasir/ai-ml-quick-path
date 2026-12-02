@@ -53,7 +53,7 @@ Set it when you change a lesson; do not use it for a subject review (that is `re
 ## Owner checks in the dashboards (not code)
 - Cloudflare, AI Crawl Control: make sure the AI crawlers you want citations from are allowed. Cloudflare can block them by default.
 - Google Search Console: sitemap status, then the Pages report after a week.
-- No analytics script is used on purpose. Use Search Console and Cloudflare's own traffic charts.
+- Traffic: Cloudflare Web Analytics (cookieless beacon added by Cloudflare, allowed in the CSP on the Cloudflare build only), Search Console and Cloudflare's own traffic charts. No other analytics script.
 
 ## Left out on purpose
 - FAQ structured data: Google shows FAQ results only for a few site types, so it would add nothing.

@@ -345,7 +345,10 @@ writeFileSync(join(DIST, 'assets/search-index.js'), `window.SEARCH_INDEX=${JSON.
 writeFileSync(join(DIST, 'assets/search-text.js'), `window.SEARCH_TEXT=${JSON.stringify(searchText.map((e) => ({ ...e, u: cleanHref(e.u) })))};\n`);
 // Security headers for hosts that support them (Netlify, Cloudflare Pages, Azure Static Web Apps).
 const scriptHash = createHash('sha256').update(INLINE_SCRIPT).digest('base64');
-const CSP = `default-src 'self'; script-src 'self' 'sha256-${scriptHash}'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
+// Cloudflare Web Analytics (owner decision 2026-12-02): on the Cloudflare build only, Cloudflare adds its beacon script to each page.
+// The script comes from this one origin; it reports to /cdn-cgi/rum on the site itself, which connect-src 'self' already allows.
+const ANALYTICS_SCRIPT = SITE.cloudflare ? ' https://static.cloudflareinsights.com' : '';
+const CSP = `default-src 'self'; script-src 'self' 'sha256-${scriptHash}'${ANALYTICS_SCRIPT}; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
 // With AdSense on, Google supports only a strict nonce-based CSP, and a static host cannot add per-request nonces.
 // So the policy is sent as Report-Only (violations are reported, nothing is blocked) until a host that can add nonces is chosen.
 const CSP_HEADER = ADS.client ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';

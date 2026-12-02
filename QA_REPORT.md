@@ -243,3 +243,10 @@ to it, the side-panel list opening the right animation, and a pass that steps to
 on any text outside its picture or overlapping other text. During development every step of every scene (about 620 states) was also checked for overlap,
 and about 30 scenes were reviewed by eye from screenshots. The old two-tab test now expects a third "Animated" tab, because diagrams gained one on purpose.
 Not done: a screen-reader session, Firefox and Safari runs, an independent subject review of the scene content.
+
+## Cloudflare Web Analytics and deployment addresses (SEO-02 M1, M2), 2026-12-02
+
+- M1: Cloudflare already added its Web Analytics beacon to every page, and the CSP blocked it, so every page logged a console error. On the Cloudflare build only (`WORKERS_CI`), the CSP now adds exactly `https://static.cloudflareinsights.com` to `script-src`. Nothing else changed. In a test on 3 production pages, the beacon reported to the site's own `/cdn-cgi/rum`, so `connect-src` stays `'self'`. `privacy.html` gained a "Visit statistics" section, and the "no tracking" lines say "no cookies" on the Cloudflare build.
+- M2: `wrangler.jsonc` sets `workers_dev: false` and `preview_urls: false`. Workers Builds has one trigger (branch `main`, `npx wrangler deploy`), and no repository file or workflow uses a workers.dev or preview address.
+- Checks run: Cloudflare-mode build plus `test:static` passed (CSP as above). A default build plus `test:static` passed, with no outside origin. The new guard fails when the analytics origin is present in a non-Cloudflare build (tested). `check:maths` and `check:anims` passed. `test:e2e:edge` passed 166/166.
+- Pre-deploy browser check: Edge loaded 3 production pages, desktop and Pixel 7, with the new CSP swapped in. In every case the beacon returned 200, `POST /cdn-cgi/rum` returned 204, there were 0 console errors and the site script ran. The beacon set no cookies and stored nothing except the site's own `aimlqp.v1`.

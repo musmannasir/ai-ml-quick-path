@@ -7,7 +7,7 @@ Written 2026-11-13. All numbers come from the data files and lesson front matter
 - Product: a free static learning website called "AI & ML Quick Path: From Concepts to Industry".
 - Audience: beginners with no AI background who can program a little (or are learning). They want to build industry AI and ML applications and do not want heavy mathematics.
 - Promise: every main concept in plain words, how industry uses it, and working examples in both Python and .NET (C#).
-- Technology: a zero-dependency Node.js static site generator. Playwright is used for tests only. There is no backend, no sign-in and no analytics. Progress is saved in the visitor's browser under the key `aimlqp.v1`.
+- Technology: a zero-dependency Node.js static site generator. Playwright is used for tests only. There is no backend and no sign-in. The only analytics is Cloudflare Web Analytics (cookieless, added by Cloudflare at the edge). Progress is saved in the visitor's browser under the key `aimlqp.v1`.
 - Repository: https://github.com/musmannasir/ai-ml-quick-path (public, branch `main`).
 - Build output: 92 pages, about 4.2 MB in 99 files.
 
@@ -194,7 +194,7 @@ Sources are shown on the site as title plus publisher text, with no links. The U
 1. Real teaching content, never placeholders.
 2. Honesty: no invented facts, metrics, citations, benchmarks or prices. Quoted outputs come from real runs. Never claim code ran if it did not.
 3. Plain international English with every term defined on first use. Durations are study estimates and quizzes are self-checks.
-4. Privacy: no backend, no sign-in, no analytics, no external fonts or images, no external scripts (except the optional AdSense build).
+4. Privacy: no backend, no sign-in, no external fonts or images, no external scripts (except the optional AdSense build and Cloudflare Web Analytics on the Cloudflare build).
 5. Self-contained by default: the build and the static test fail on any external link. The owner may add external reference links later.
 6. Python and .NET (C#) in every lesson.
 7. Maths is applied, short and practical. No claims of "no maths".

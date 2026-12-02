@@ -18,7 +18,7 @@ learning, from the first idea to designing and building industry systems.
   a private local assistant and LoRA fine-tuning), 7 checkpoint quizzes and a 286-term glossary.
 - **Nothing loaded from other sites.** Every lesson can be finished on the site itself. Links to official documentation and to case-study sources are optional reading; each must be registered in `src/data/sources.mjs`, and the build and tests fail on any other outside address or outside resource.
 - Light, dark and system themes; collapsible sidebar; mobile drawer; focus mode; filters; progress saved in
-  the browser with JSON export and import. No tracking, no backend.
+  the browser with JSON export and import. No cookies, no backend; the live site counts visits with cookieless Cloudflare Web Analytics.
 
 ## Quick start
 
