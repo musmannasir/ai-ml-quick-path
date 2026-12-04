@@ -16,6 +16,7 @@ import { CHEATSHEETS } from '../src/data/cheatsheets.mjs';
 import * as P from '../src/pages/pages.mjs';
 import { tokensCss } from '../src/design/tokens.mjs';
 import { SOURCES, LESSON_REFS } from '../src/data/sources.mjs';
+import { AUTHOR } from '../src/data/author.mjs';
 import { resetMathSeq } from '../src/lib/maths.mjs';
 import { simScripts } from '../src/lib/sim.mjs';
 
@@ -292,7 +293,7 @@ LESSON_ORDER.forEach((id, idx) => {
 <aside class="lesson-rail" id="lesson-rail" aria-label="Lesson facts and contents">
   <nav class="rail-card toc-card" aria-labelledby="toc-h"><details class="rail-details" open><summary><h2 id="toc-h" class="rail-title">On this page</h2></summary><ol class="rail-toc">${tocItems.map((t) => `<li${langOf(t) ? ` data-lang-section="${langOf(t)}"` : ''}><a href="#${slug(t)}">${esc(t)}</a></li>`).join('')}</ol></details></nav>
   <section class="rail-card" aria-labelledby="facts-h"><details class="rail-details" open><summary><h2 id="facts-h" class="rail-title">Lesson facts</h2></summary>
-    <dl class="facts"><dt>Level</dt><dd>${levelBadge(l.level)}</dd><dt>Study time</dt><dd>About ${fmtMinutes(l.minutes)}</dd><dt>Maths</dt><dd>${esc(MATHS_LABEL[l.maths])}</dd><dt>Reviewed</dt><dd>${esc(l.reviewed)}</dd><dt>Code</dt><dd>${evidence.map((e) => `<span class="code-status">${pill(e)}</span>`).join('')}${l.code ? `<span class="facts-detail">${esc(l.code)}</span>` : ''}</dd></dl>
+    <dl class="facts"><dt>Level</dt><dd>${levelBadge(l.level)}</dd><dt>Study time</dt><dd>About ${fmtMinutes(l.minutes)}</dd><dt>Maths</dt><dd>${esc(MATHS_LABEL[l.maths])}</dd><dt>Reviewed</dt><dd>${esc(l.reviewed)}</dd><dt>Created and maintained by</dt><dd><a href="${ctx.root}author.html">${esc(AUTHOR.name)}</a><span class="facts-detail"><a href="${ctx.root}editorial.html">How this guide is checked</a></span></dd><dt>Code</dt><dd>${evidence.map((e) => `<span class="code-status">${pill(e)}</span>`).join('')}${l.code ? `<span class="facts-detail">${esc(l.code)}</span>` : ''}</dd></dl>
     <h3 class="rail-sub">Prerequisites</h3>${prereqHtml}
     ${nodes.length ? `<h3 class="rail-sub">Roadmap steps</h3><ul class="rail-list">${nodes.map(({ r, n }) => `<li><a href="${ctx.root}roadmaps.html#node-${r.id}-${n.n}">${esc(r.title)}: step ${n.n}</a></li>`).join('')}</ul>` : ''}
   </details></section>
@@ -378,7 +379,7 @@ if (SITE.url) {
     ...MODULES.flatMap((m) => ['', `## ${m.title}`, ...m.groups.flatMap((g) => g.lessons).map((id) => `- [${lessons[id].title}](${at(`lessons/${id}.html`)}): ${lessons[id].goal}`)]),
     '', '## Company cases', ...CASES.map((c) => entry(`${c.company} case study`, `cases/${c.id}.html`, c.problem)),
     '', '## Capstone projects', ...PROJECTS.map((p) => entry(p.title, `projects/${p.id}.html`, p.requirement)),
-    '', '## Optional', `- [About this guide](${at('about.html')}): Who it is for and how it was checked`, `- [Privacy](${at('privacy.html')}): What the site does and does not collect`, ''].join('\n'));
+    '', '## Optional', `- [About this guide](${at('about.html')}): Who it is for and how it was checked`, `- [About the author](${at('author.html')}): ${AUTHOR.name}, who created and maintains the guide`, `- [Editorial policy](${at('editorial.html')}): How lessons are researched, how code and maths are tested, how AI assistance is used and how to report mistakes`, `- [Privacy](${at('privacy.html')}): What the site does and does not collect`, ''].join('\n'));
 }
 // ---------- fingerprints (hosted builds only; local builds keep plain names so the site also works from a local file) ----------
 if (HOSTED) {

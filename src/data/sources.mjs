@@ -89,6 +89,8 @@ export const SOURCES = {
   'pyg': { url: 'https://pytorch-geometric.readthedocs.io/en/latest/', title: 'PyTorch Geometric documentation', publisher: 'PyG project', kind: 'docs' },
   'whisper': { url: 'https://github.com/openai/whisper', title: 'Whisper: speech recognition model', publisher: 'OpenAI (GitHub)', kind: 'docs' },
   'docker-start': { url: 'https://docs.docker.com/get-started/', title: 'Get started with Docker', publisher: 'Docker', kind: 'docs' },
+  'author-github': { url: 'https://github.com/musmannasir', title: 'Muhammad Usman on GitHub', publisher: 'GitHub', kind: 'docs' },
+  'repo-issues': { url: 'https://github.com/musmannasir/ai-ml-quick-path/issues', title: 'AI & ML Quick Path issues on GitHub', publisher: 'GitHub', kind: 'docs' },
   'cloudflare-privacy': { url: 'https://www.cloudflare.com/privacypolicy/', title: 'Cloudflare Privacy Policy', publisher: 'Cloudflare', kind: 'docs' },
   'wcag22': { url: 'https://www.w3.org/TR/WCAG22/', title: 'Web Content Accessibility Guidelines (WCAG) 2.2', publisher: 'W3C', kind: 'docs' },
 

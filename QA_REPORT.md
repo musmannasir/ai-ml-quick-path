@@ -250,3 +250,15 @@ Not done: a screen-reader session, Firefox and Safari runs, an independent subje
 - M2: `wrangler.jsonc` sets `workers_dev: false` and `preview_urls: false`. Workers Builds has one trigger (branch `main`, `npx wrangler deploy`), and no repository file or workflow uses a workers.dev or preview address.
 - Checks run: Cloudflare-mode build plus `test:static` passed (CSP as above). A default build plus `test:static` passed, with no outside origin. The new guard fails when the analytics origin is present in a non-Cloudflare build (tested). `check:maths` and `check:anims` passed. `test:e2e:edge` passed 166/166.
 - Pre-deploy browser check: Edge loaded 3 production pages, desktop and Pixel 7, with the new CSP swapped in. In every case the beacon returned 200, `POST /cdn-cgi/rum` returned 204, there were 0 console errors and the site script ran. The beacon set no cookies and stored nothing except the site's own `aimlqp.v1`.
+
+## Author and editorial policy (SEO-02 M3), 2026-12-02
+
+- New pages: `author.html` (owner-approved wording in `src/data/author.mjs`, no photo, no advertisement) and `editorial.html` (research, sources, code and maths testing, AI assistance by Claude, reporting mistakes, limits). The About page names the author, keeps "no independent review by a second subject expert", and links to both pages. The footer gained "Editorial policy".
+- Attribution: lessons have a "Created and maintained by" facts row, and capstones and cases have a "Created and maintained by" line. Both link to the author and editorial pages.
+- Structured data: one Person (`<site>/author#person`) is the `author` of 73 lessons, 8 capstones and 11 cases and the `founder` of the Organization. A ProfilePage on author.html holds the full Person: name, jobTitle, description, knowsAbout and sameAs GitHub. Neither page gets `datePublished`. Both new pages have sitemap lastmod 2026-12-02, the day they were created.
+- New sources `author-github` and `repo-issues`: `npm run check:links` returned 200 for both. The other sources' results are unchanged (115 ok, 2 moved, 4 blocked).
+- Checks run:
+  - Cloudflare-mode build plus `test:static`: passed (new checks: one Person @id and name, author on every lesson, capstone and case, ProfilePage, both pages in sitemap and llms.txt).
+  - Default build plus `test:static`: passed.
+  - `check:maths`, `check:anims`: passed.
+  - `test:e2e:edge`: 170/170. Console and contrast pass in light and dark on both new pages; no sideways scroll from 320 to 1440 px; the attribution link and the editorial statements are tested.

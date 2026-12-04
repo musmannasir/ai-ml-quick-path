@@ -4,6 +4,7 @@
 
 import { inlineVisual } from '../lib/visual.mjs';
 import { SEARCH } from '../data/seo.mjs';
+import { AUTHOR, ISSUES_SOURCE } from '../data/author.mjs';
 
 const TRACK_LABEL = { applied: 'AI application', ml: 'Machine learning', lm: 'Language models' };
 
@@ -14,7 +15,7 @@ export function allPages(S) {
     ...S.MODULES.map((m) => modulePage(S, m)),
     projectsIndex(S), ...S.PROJECTS.map((p) => projectPage(S, p)),
     casesIndex(S), ...S.CASES.map((c) => casePage(S, c)),
-    hardware(S), glossary(S), assessment(S), progress(S), about(S), privacy(S), notFound(S),
+    hardware(S), glossary(S), assessment(S), progress(S), about(S), authorPage(S), editorial(S), privacy(S), notFound(S),
     cheatIndex(S), ...S.CHEATSHEETS.map((c) => cheatSheet(S, c)),
   ];
 }
@@ -499,7 +500,7 @@ function projectPage(S, p) {
   const sec = (t, html) => `<section aria-labelledby="${S.slug(t)}"><h2 id="${S.slug(t)}">${t}</h2>${html}</section>`;
   const body = `
 <header class="lesson-head"><p class="eyebrow-line">Capstone ${p.n} of ${S.PROJECTS.length}</p><h1>${S.esc(p.title)}</h1>
-<div class="meta-row"><span class="badge track-badge-${p.track}">${TRACK_LABEL[p.track]}</span><span class="badge">${p.level}</span><span class="meta">Effort ${S.esc(p.effort)} (estimate)</span></div></header>
+<div class="meta-row"><span class="badge track-badge-${p.track}">${TRACK_LABEL[p.track]}</span><span class="badge">${p.level}</span><span class="meta">Effort ${S.esc(p.effort)} (estimate)</span></div>${byline(ctx.root)}</header>
 ${sec('Business requirement', `<p>${S.esc(p.requirement)}</p>`)}
 ${sec('Lessons to finish first', `<ul>${p.prereqs.map((id) => `<li>${S.lessonLink(id, ctx)}</li>`).join('')}${p.reuses.map((r) => `<li>Capstone ${S.projectsById[r].n}: <a href="${r}.html">${S.esc(S.projectsById[r].title)}</a></li>`).join('')}</ul>`)}
 ${sec('Architecture', `<ol class="hflow vertical-sm">${p.architecture.map((a) => `<li><span>${S.esc(a)}</span></li>`).join('')}</ol>`)}
@@ -520,7 +521,7 @@ ${sec('Stretch goals', list(p.stretch, S.esc))}
 ${sec('What to show an employer', `<p>${S.esc(p.evidence)}</p>`)}
 <section class="completion"><h2>Completion</h2><label class="check-row"><input type="checkbox" data-progress-checkbox="project:${p.id}"> I have met every item in the definition of done</label><p class="small muted">Saved in this browser only.</p></section>`;
   return { path, title: p.title, headTitle: `Capstone: ${p.title}`, description: p.requirement, body, crumbs: [['Capstones', 'projects.html'], [`Capstone ${p.n}`, path]], section: 'Capstones', keywords: `${p.requirement} ${p.python} ${p.dotnet}`,
-    schema: ({ canonical, desc, org, picture }) => [{ '@type': 'LearningResource', name: p.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'project', educationalLevel: p.level, image: picture, publisher: org }] };
+    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'LearningResource', name: p.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'project', educationalLevel: p.level, image: picture, author: person, publisher: org }] };
 }
 
 // ---------- Case studies ----------
@@ -546,7 +547,7 @@ function casePage(S, c) {
   const path = `cases/${c.id}.html`;
   const body = `
 <header class="lesson-head"><p class="eyebrow-line">Company case</p><h1>${S.esc(c.company)}: ${S.esc(c.category)}</h1>
-<div class="meta-row"><span class="badge">${S.esc(c.industry)}</span><span class="badge">${c.difficulty}</span><span class="meta">Rebuild effort ${S.esc(c.effort)} (estimate)</span></div></header>
+<div class="meta-row"><span class="badge">${S.esc(c.industry)}</span><span class="badge">${c.difficulty}</span><span class="meta">Rebuild effort ${S.esc(c.effort)} (estimate)</span></div>${byline('../')}</header>
 <section aria-labelledby="confirmed"><h2 id="confirmed">What the published sources confirm</h2><p>${S.esc(c.confirmed)}</p></section>
 ${S.CASE_CHECKS[c.id] ? `<section aria-labelledby="checked"><h2 id="checked">Source check, 13 November 2026</h2><p>${S.esc(S.CASE_CHECKS[c.id])}</p></section>` : ''}
 <section aria-labelledby="problem"><h2 id="problem">Business problem and AI concept</h2><dl class="kv"><dt>Problem</dt><dd>${S.esc(c.problem)}</dd><dt>Concept</dt><dd>${S.esc(c.concept)}</dd></dl></section>
@@ -560,7 +561,7 @@ ${S.CASE_CHECKS[c.id] ? `<section aria-labelledby="checked"><h2 id="checked">Sou
 <section aria-labelledby="repro"><h2 id="repro">Rebuild it yourself</h2><p>${S.esc(c.project)}</p><h3>Definition of done</h3>${list(c.acceptance, S.esc)}<h3>Security and privacy risks</h3>${list(c.risks, S.esc)}</section>
 <section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">The facts and results above come only from these published sources. Each link opens the publisher's own site, which is outside this guide. The note after each link says what the last automatic link check found; "review needed" means a person should open it before relying on it.</p><ul class="refs-list">${c.sources.map((s) => (s.ref && S.SOURCES[s.ref] ? S.sourceItem(s.ref, [s.publisher.includes(',') ? s.publisher.slice(s.publisher.indexOf(',') + 1).trim() : '', s.type].filter(Boolean).join('. ')) : `<li><cite>${S.esc(s.title)}</cite>. <span class="small muted">${S.esc(s.publisher)}. ${S.esc(s.type)}.</span></li>`)).join('')}</ul></section>`;
   return { path, title: `${c.company} case`, description: c.problem, body, crumbs: [['Company cases', 'cases.html'], [c.company, path]], section: 'Company cases', keywords: `${c.industry} ${c.category} ${c.problem}`,
-    schema: ({ canonical, desc, org, picture }) => [{ '@type': 'Article', headline: `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, publisher: org }] };
+    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'Article', headline: `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, author: person, publisher: org }] };
 }
 
 // ---------- Hardware ----------
@@ -700,7 +701,8 @@ function about(S) {
 <h1>About, sources and privacy</h1>
 <section aria-labelledby="about-h"><h2 id="about-h">About this guide</h2><p>A free guide that takes someone new to AI to the point of planning and building industry AI and ML systems. It explains concepts and their implementation in Python and .NET. Maths is taught at the point of need: where a calculation matters, a "maths moment" works it out by hand with tiny numbers inside the lesson, and the <a href="maths.html">maths map</a> indexes them. Everything needed to learn is on these pages; links to official documentation and to case-study sources are optional reading on outside sites.</p>
 <p>Content reviewed ${S.REVIEWED}; the newest lesson change was made on ${changed}. Tools, model versions and package APIs change quickly: each lesson shows its review date and states honestly whether its code was run. Python outputs quoted in lessons were copied from real runs. ${codeSummary(S)} Durations are study estimates. Completing lessons does not certify job readiness.</p>
-<p><strong>Review status.</strong> The arithmetic in every worked example is checked automatically. The lesson text has not yet had an independent review by a second subject expert, and no named author or reviewer is claimed.</p></section>
+<p><strong>Review status.</strong> The arithmetic in every worked example is checked automatically. The lesson text has not yet had an independent review by a second subject expert.</p>
+<p><strong>Who makes it.</strong> Created and maintained by <a href="author.html">${S.esc(AUTHOR.name)}</a>, with AI assistance from Claude (Anthropic). How lessons are researched, tested and corrected is in the <a href="editorial.html">editorial policy</a>.</p></section>
 <section aria-labelledby="sources"><h2 id="sources">Sources for company cases</h2>
 <p>Case facts and results come only from published sources, linked on each case page with the date of the last link check. Each case separates documented facts from the guide's suggested workflow.</p>
 <ul>${S.CASES.map((c) => `<li><a href="cases/${c.id}.html">${S.esc(c.company)}</a>: ${c.sources.map((s) => S.esc(s.publisher)).join('; ')}</li>`).join('')}</ul></section>
@@ -712,6 +714,51 @@ ${process.env.CONTACT_EMAIL ? `<section aria-labelledby="contact"><h2 id="contac
 }
 
 // ---------- Privacy and cookies (wording depends on whether the AdSense build is on) ----------
+
+// ---------- Author and editorial policy (SEO-02 M3, owner-approved wording in src/data/author.mjs) ----------
+// The attribution used on lessons, capstones and cases. "Created and maintained by", because Claude assists with drafting.
+export function byline(root) {
+  return `<p class="small muted">Created and maintained by <a href="${root}author.html">${AUTHOR.name.replace(/&/g, '&amp;')}</a> · <a href="${root}editorial.html">How this guide is checked</a></p>`;
+}
+
+function authorPage(S) {
+  const links = [AUTHOR.github && `<li>${S.sourceLink(AUTHOR.github)} (GitHub)</li>`, AUTHOR.linkedin && `<li>${S.sourceLink(AUTHOR.linkedin)} (LinkedIn)</li>`,
+    process.env.CONTACT_EMAIL && `<li>Email: <a href="mailto:${S.esc(process.env.CONTACT_EMAIL)}">${S.esc(process.env.CONTACT_EMAIL)}</a></li>`].filter(Boolean);
+  const body = `
+<h1>About the author</h1>
+<p class="lede">${S.esc(AUTHOR.name)}: ${S.esc(AUTHOR.role)}</p>
+<section aria-labelledby="bg-h"><h2 id="bg-h">Background</h2><p>${S.esc(AUTHOR.background)}</p><p>${S.esc(AUTHOR.dotnet)}</p></section>
+<section aria-labelledby="why-h"><h2 id="why-h">Why this guide exists</h2><div class="callout callout-note"><p>${S.esc(AUTHOR.purpose)}</p></div></section>
+<section aria-labelledby="how-h"><h2 id="how-h">How the guide is made</h2><p>${S.esc(AUTHOR.name)} created and maintains AI &amp; ML Quick Path. Claude, developed by Anthropic, assists with research, drafting, code and maintenance. Automated checks run the code, recalculate the maths and check the outside sources before a change goes live. The full process and its limits, including the fact that no independent expert review has taken place yet, are in the <a href="editorial.html">editorial policy</a>.</p></section>
+${links.length ? `<section aria-labelledby="links-h"><h2 id="links-h">Links and contact</h2><ul>${links.join('')}</ul></section>` : ''}
+<p><a class="btn btn-primary" href="start.html">Start learning</a></p>`;
+  return { path: 'author.html', modified: '2026-12-02', title: `About the author: ${AUTHOR.name}`, body, crumbs: [['About', 'about.html'], ['Author', 'author.html']], section: 'Reference', keywords: 'author creator founder about who editorial',
+    schema: ({ canonical, org, url }) => [{ '@type': 'ProfilePage', url: canonical, name: `About the author: ${AUTHOR.name}`, inLanguage: 'en', mainEntity: personLd(S, url('author.html'), org) }] };
+}
+
+// The Person node. Its @id is the same on every page: <site>/author#person.
+function personLd(S, authorUrl, org) {
+  const id = `${authorUrl}#person`;
+  const sameAs = [AUTHOR.github, AUTHOR.linkedin].filter(Boolean).map((k) => S.SOURCES[k].url);
+  return { '@type': 'Person', '@id': id, name: AUTHOR.name, url: authorUrl, jobTitle: AUTHOR.role, description: AUTHOR.background, knowsAbout: ['.NET', 'C#', 'Artificial intelligence', 'Machine learning', 'Software architecture'], ...(sameAs.length ? { sameAs } : {}) };
+}
+
+function editorial(S) {
+  const email = process.env.CONTACT_EMAIL;
+  const body = `
+<h1>Editorial policy: how this guide is written and checked</h1>
+<p class="lede">What is checked automatically, what is not, and how to report a mistake.</p>
+<section aria-labelledby="ed-who"><h2 id="ed-who">Who makes it</h2><p>AI &amp; ML Quick Path is created and maintained by <a href="author.html">${S.esc(AUTHOR.name)}</a>. Claude, an AI assistant developed by Anthropic, assists with researching, drafting, developing and maintaining the lessons, code, simulations and checks. The author sets the scope, decides what is published and runs the checks below before each release. Not every sentence has been reviewed by hand, and the guide does not claim that.</p></section>
+<section aria-labelledby="ed-research"><h2 id="ed-research">How lessons are researched</h2><p>Each lesson is planned from the official documentation of the tools it uses, for example scikit-learn, PyTorch, Microsoft Learn and ML.NET. Each lesson lists those sources under further reading. Everything needed to learn is on the page; outside links are optional.</p></section>
+<section aria-labelledby="ed-sources"><h2 id="ed-sources">How sources are chosen</h2><ul><li>Only official documentation, standards bodies and, for <a href="cases.html">company cases</a>, the company's own publications or established news outlets.</li><li>Every outside address is kept in one register. A script opens each one, and each page shows the result and date of the last check.</li><li>Case pages keep what the sources confirm apart from the guide's suggested design. Results, prices and benchmarks are never invented.</li></ul></section>
+<section aria-labelledby="ed-code"><h2 id="ed-code">How the code is tested</h2><p>Python example programmes are run by a script, and the outputs quoted in lessons are copied from those runs and compared with them automatically. Every C# lesson sample is compiled with the .NET SDK; samples that need no model, service or data are also run. ${codeSummary(S)} Samples that call a language model, a paid service or your own data are labelled as compiled only or not run.</p></section>
+<section aria-labelledby="ed-maths"><h2 id="ed-maths">How the maths is checked</h2><p>Every worked step in a <a href="maths.html">maths moment</a> is written as "calculation = result", and the build recalculates it and fails on a wrong number. Each <a href="simulations.html">simulation</a> repeats its calculation in a separate Python program, and a script checks that both give the same numbers. All example data is made up and labelled.</p></section>
+<section aria-labelledby="ed-ai"><h2 id="ed-ai">How AI assistance is used</h2><ul><li>Claude helps research topics, draft and edit text, write and fix code, and build the tests.</li><li>Facts must come from the registered sources, and quoted numbers must come from real runs.</li><li>The same automated checks apply to every change, whoever or whatever wrote it: page structure, links, maths, code, accessibility and browser tests.</li><li>No independent subject expert has reviewed the lessons yet.</li></ul></section>
+<section aria-labelledby="ed-errors"><h2 id="ed-errors">Reporting and fixing mistakes</h2><p>If you find a mistake, please report it${email ? ` by email to <a href="mailto:${S.esc(email)}">${S.esc(email)}</a> or` : ''} as a public issue: ${S.sourceLink(ISSUES_SOURCE)}. Confirmed mistakes are fixed, and the lesson's "updated" date changes.</p></section>
+<section aria-labelledby="ed-limits"><h2 id="ed-limits">Limits and review status</h2><ul><li>No independent review by a second subject expert has taken place yet.</li><li>Accessibility is tested automatically in Microsoft Edge and Google Chrome, in light and dark themes; no session with a screen reader has been run.</li><li>Study times are estimates and quick checks are self-checks, not certificates.</li><li>Tools and model versions change quickly; each lesson shows the date it was last reviewed.</li></ul></section>`;
+  return { path: 'editorial.html', modified: '2026-12-02', title: 'Editorial policy', body, crumbs: [['About', 'about.html'], ['Editorial policy', 'editorial.html']], section: 'Reference', keywords: 'editorial policy sources testing code maths ai assistance corrections review' };
+}
+
 function privacy(S) {
   const ads = !!S.ADS.client;
   const own = `<section aria-labelledby="own-h"><h2 id="own-h">What this site stores</h2><ul><li>${S.CLOUDFLARE ? 'No account or sign-in. Visits are counted with Cloudflare Web Analytics (see "Visit statistics" below); there is no other analytics.' : 'No account, sign-in or analytics of our own.'}</li><li>Your progress and preferences (theme, sidebar, focus mode, completed lessons) are stored only in your browser under the key <code>aimlqp.v1</code>. Nothing is sent to a server. You can export or reset them on the <a href="progress.html">progress page</a>.</li><li>${ads ? 'The site itself loads no external fonts or images. Advertisements are loaded from Google and its partners.' : 'The site loads no external fonts or images.'}</li></ul></section>`;
