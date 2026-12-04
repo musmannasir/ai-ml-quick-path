@@ -24,6 +24,8 @@ export const SEARCH = {
   'assessment.html': page('Short quizzes for each part and readiness checklists, to find gaps in what you have learned. Self-checks, not a certificate.'),
   'progress.html': page('Your reading progress, stored only in your browser: see it, resume a lesson, export it, import it or reset it.'),
   'about.html': page('About this free guide: who it is for, how it was checked, its sources, licences and accessibility.'),
+  'author.html': page('About the author of AI & ML Quick Path: Muhammad Usman, a software engineer with a background in .NET and C#, and why he created the guide.'),
+  'editorial.html': page('Editorial policy: how the lessons are researched, how sources are chosen, how code and maths are tested, how AI assistance is used and how to report mistakes.'),
   'privacy.html': page('Privacy and cookies: what this site stores in your browser, what it does not collect, and how advertising works.'),
   'cheatsheets.html': page('One-page cheat sheets for revising AI and machine learning: one for each part of the guide, and several by topic.'),
   '404.html': page('This page was not found. Go to the home page or the lesson list of this free guide to AI and machine learning.'),

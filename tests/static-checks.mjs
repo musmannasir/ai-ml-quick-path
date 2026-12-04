@@ -245,6 +245,32 @@ if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_h
   // The beacon is added by Cloudflare at the edge, never by the build.
   for (const f of files) if (/cloudflareinsights/.test(readFileSync(f, 'utf8'))) problems.push(`${f.slice(DIST.length + 1)}: the analytics script must not be written into pages; Cloudflare adds it`);
 }
+// ---- Author and editorial policy (SEO-02 M3): one Person, the same @id everywhere, credited on lessons, capstones and cases ----
+{
+  const rels = files.map((f) => f.slice(DIST.length + 1).replace(/\\/g, '/'));
+  for (const p of ['author.html', 'editorial.html']) if (!rels.includes(p)) problems.push(`${p} is missing`);
+  const ids = new Set(), names = new Set();
+  for (const f of files) {
+    const rel = f.slice(DIST.length + 1).replace(/\\/g, '/'), html = readFileSync(f, 'utf8');
+    const credited = /^(lessons|cases|projects)\/[^/]+\.html$/.test(rel);
+    if (credited && !/href="\.\.\/author(\.html)?"/.test(html)) problems.push(`${rel}: no "Created and maintained by" link to author.html`);
+    if (credited && !/href="\.\.\/editorial(\.html)?"/.test(html)) problems.push(`${rel}: no link to editorial.html`);
+    if (/no named author/.test(html)) problems.push(`${rel}: still says there is no named author`);
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      const walk = (o) => { if (!o || typeof o !== 'object') return; if (o['@type'] === 'Person') { ids.add(o['@id']); names.add(o.name); } Object.values(o).forEach(walk); };
+      const graph = JSON.parse(m[1])['@graph'] || [];
+      walk(graph);
+      if (SITE_URL && credited && !graph.some((n) => n.author && n.author['@type'] === 'Person')) problems.push(`${rel}: structured data has no author`);
+      if (SITE_URL && rel === 'author.html' && !graph.some((n) => n['@type'] === 'ProfilePage' && n.mainEntity?.['@type'] === 'Person')) problems.push('author.html: no ProfilePage with the Person');
+    }
+  }
+  if (SITE_URL && (ids.size !== 1 || names.size !== 1)) problems.push(`structured data: expected one Person @id and name, found ${[...ids].join(', ')} / ${[...names].join(', ')}`);
+  if (SITE_URL) for (const p of ['author', 'editorial']) {
+    const loc = `${SITE_URL}/${CLEAN_URLS ? p : p + '.html'}`;
+    if (!readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes(`<loc>${loc}</loc>`)) problems.push(`sitemap.xml does not list ${loc}`);
+    if (!readFileSync(join(DIST, 'llms.txt'), 'utf8').includes(`(${loc})`)) problems.push(`llms.txt does not list ${loc}`);
+  }
+}
 // ---- Caching, site icon and hosting statement ----
 {
   const hosted = SITE_URL.startsWith('https://'), cloudflare = !!process.env.WORKERS_CI || !!process.env.CF_PAGES;

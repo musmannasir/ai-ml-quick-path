@@ -1,5 +1,6 @@
 import { esc } from './markdown.mjs';
 import { MODULES, REVIEWED } from '../data/curriculum.mjs';
+import { AUTHOR } from '../data/author.mjs';
 
 export const INLINE_SCRIPT = `(function(){try{var d=JSON.parse(localStorage.getItem('aimlqp.v1')||'{}'),p=d.prefs||{},h=document.documentElement;if(p.theme==='light'||p.theme==='dark')h.setAttribute('data-theme',p.theme);if(p.sidebar==='hidden')h.setAttribute('data-sidebar','hidden');if(p.focus==='on')h.setAttribute('data-focus','on');if(p.rail==='hidden')h.setAttribute('data-rail','hidden');if(p.lang==='python'||p.lang==='cs')h.setAttribute('data-lang',p.lang);}catch(e){}document.documentElement.classList.add('js');})();`;
 
@@ -114,8 +115,9 @@ const socialImage = (title, desc) => (SITE.url ? `
 
 // Structured data (JSON-LD, schema.org) tells search engines and AI tools what a page is. It is a data block, not a script
 // that runs, so the strict Content-Security-Policy is unaffected. Needs the full address, so only with SITE_URL.
-// The publisher is described in full once, on the home page; other pages point at it with the same @id. No author person
-// and no outside profile addresses are claimed (adding either is the owner's decision).
+// The publisher is described in full once, on the home page; other pages point at it with the same @id. The author (owner
+// approval 2026-12-02, src/data/author.mjs) is described in full on author.html; lessons, capstones and cases name him with the
+// same Person @id (<site>/author#person). The home page's Organization names him as founder.
 const TOPICS = ['Artificial intelligence', 'Machine learning', 'Deep learning', 'Large language models', 'Retrieval-augmented generation', 'Python', 'ML.NET'];
 function structuredData({ path, title, desc, crumbs, lessonMeta, canonical, schema }) {
   if (!SITE.url) return '';
@@ -123,14 +125,15 @@ function structuredData({ path, title, desc, crumbs, lessonMeta, canonical, sche
   const orgId = `${SITE.url}/#organization`;
   const org = { '@type': 'Organization', '@id': orgId, name: SITE.short, url: `${SITE.url}/` };
   const picture = `${SITE.url}/assets/og-image.png`;
+  const person = { '@type': 'Person', '@id': `${url('author.html')}#person`, name: AUTHOR.name, url: url('author.html') };
   const graph = [];
   if (path === 'index.html') {
-    graph.push({ ...org, logo: `${SITE.url}/assets/logo.png`, description: SITE.description, ...(env('CONTACT_EMAIL') ? { email: env('CONTACT_EMAIL') } : {}), knowsAbout: TOPICS });
+    graph.push({ ...org, logo: `${SITE.url}/assets/logo.png`, description: SITE.description, ...(env('CONTACT_EMAIL') ? { email: env('CONTACT_EMAIL') } : {}), knowsAbout: TOPICS, founder: person });
     graph.push({ '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, alternateName: SITE.short, url: `${SITE.url}/`, description: SITE.description, inLanguage: 'en', publisher: { '@id': orgId } });
   }
   if (crumbs.length) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', 'index.html'], ...crumbs].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) })) });
-  if (lessonMeta) graph.push({ '@type': 'LearningResource', name: title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'lesson', educationalLevel: lessonMeta.level, teaches: lessonMeta.teaches, timeRequired: `PT${lessonMeta.minutes}M`, dateModified: lessonMeta.modified, image: picture, isPartOf: { '@type': 'CreativeWork', name: lessonMeta.part[0], url: url(lessonMeta.part[1]) }, publisher: org });
-  if (schema) graph.push(...schema({ url, canonical, desc, org, picture }));   // what a page definition adds about itself
+  if (lessonMeta) graph.push({ '@type': 'LearningResource', name: title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'lesson', educationalLevel: lessonMeta.level, teaches: lessonMeta.teaches, timeRequired: `PT${lessonMeta.minutes}M`, dateModified: lessonMeta.modified, image: picture, isPartOf: { '@type': 'CreativeWork', name: lessonMeta.part[0], url: url(lessonMeta.part[1]) }, author: person, publisher: org });
+  if (schema) graph.push(...schema({ url, canonical, desc, org, picture, person }));   // what a page definition adds about itself
   if (!graph.length) return '';
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
 }
@@ -205,7 +208,7 @@ ${toc}
 ${FOOTER_AD_PAGES.test(path) ? adSlot('footer') : ''}
 <footer class="site-footer">
   <p>${SITE.name}. Content reviewed ${REVIEWED}. ${ADS.client ? 'This site is supported by advertising.' : (SITE.cloudflare ? 'No advertising, no cookies, no account.' : 'No advertising, no tracking, no account.')} Lessons work without leaving the site; links to official documentation are optional reading. Text CC BY 4.0, code MIT.</p>
-  <ul class="footer-links"><li><a href="${root}about.html">About and accessibility</a></li><li><a href="${root}privacy.html">Privacy and cookies</a></li><li><a href="${root}cases.html">Real-world cases</a></li>${env('CONTACT_EMAIL') ? `<li><a href="${root}privacy.html#contact-h">Contact</a></li>` : ''}<li><a href="${root}progress.html">Progress export</a></li></ul>
+  <ul class="footer-links"><li><a href="${root}about.html">About and accessibility</a></li><li><a href="${root}editorial.html">Editorial policy</a></li><li><a href="${root}privacy.html">Privacy and cookies</a></li><li><a href="${root}cases.html">Real-world cases</a></li>${env('CONTACT_EMAIL') ? `<li><a href="${root}privacy.html#contact-h">Contact</a></li>` : ''}<li><a href="${root}progress.html">Progress export</a></li></ul>
 </footer>
 </div>
 </div>

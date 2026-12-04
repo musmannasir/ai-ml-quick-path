@@ -19,7 +19,7 @@ const url = (p) => { const [f, h] = p.split('#'); return pathToFileURL(join(DIST
 const ALL = (function walk(d, pre = '') { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p, pre + f + '/') : f.endsWith('.html') ? [pre + f] : []; }); })(DIST).sort();
 const ML_LESSONS = (readFileSync(join(DIST, 'start.html'), 'utf8').match(/data-group="ml"[\s\S]*?data-progress-ids="([^"]+)"/) || [, ''])[1].split(' ').length;   // Part 3 size, read from the built sidebar
 const LESSONS = ALL.filter((p) => /^lessons\/[^/]+\.html$/.test(p)).length;   // read from dist/, not typed
-const KEY = ['index.html', 'start.html', 'cheatsheets.html', 'cheat-ml.html', 'lessons.html', 'plan.html', 'roles.html', 'roadmaps.html', 'solve.html', 'maths.html', 'simulations.html', 'part-1-start.html', 'part-3-ml.html', 'part-5-llms.html', 'part-7-production.html', 'projects.html', 'projects/c04-rag-assistant.html', 'cases.html', 'cases/klarna.html', 'hardware.html', 'glossary.html', 'assessment.html', 'progress.html', 'about.html', 'lessons/app-rag.html', 'lessons/dl-transformers.html', 'lessons/llm-train-laptop.html', 'lessons/ml-classification.html', 'lessons/ops-architecture.html', 'lessons/app-agents.html', 'lessons/s-setup.html'];
+const KEY = ['index.html', 'start.html', 'cheatsheets.html', 'cheat-ml.html', 'lessons.html', 'plan.html', 'roles.html', 'roadmaps.html', 'solve.html', 'maths.html', 'simulations.html', 'part-1-start.html', 'part-3-ml.html', 'part-5-llms.html', 'part-7-production.html', 'projects.html', 'projects/c04-rag-assistant.html', 'cases.html', 'cases/klarna.html', 'hardware.html', 'glossary.html', 'assessment.html', 'progress.html', 'about.html', 'author.html', 'editorial.html', 'lessons/app-rag.html', 'lessons/dl-transformers.html', 'lessons/llm-train-laptop.html', 'lessons/ml-classification.html', 'lessons/ops-architecture.html', 'lessons/app-agents.html', 'lessons/s-setup.html'];
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 
 const results = [];
@@ -1162,6 +1162,25 @@ for (const w of [320, 390, 768]) {
   const st = await p2.evaluate(() => ({ h1: document.querySelector('h1').textContent, sidebar: !!document.getElementById('sidebar'), persona: document.querySelectorAll('.persona-card').length }));
   expect('Start page (the old welcome page): has the sidebar, the starting-point chooser and the roadmap links', /AI and machine learning/.test(st.h1) && st.sidebar && st.persona === 4, JSON.stringify(st));
   await p2.context().close();
+}
+
+// 12z. Author attribution and editorial policy (SEO-02 M3)
+{
+  const page = await newPage({ width: 1280 });
+  await page.goto(url('lessons/app-rag.html')); await page.waitForTimeout(150);
+  const fact = await page.evaluate(() => { const a = [...document.querySelectorAll('.facts a')].find((x) => x.getAttribute('href') === '../author.html'); return { name: a && a.textContent, editorial: !!document.querySelector('.facts a[href="../editorial.html"]') }; });
+  expect('Lesson facts: "Created and maintained by" links to the author page and to the editorial policy', fact.name === 'Muhammad Usman' && fact.editorial, JSON.stringify(fact));
+  await page.click('.facts a[href="../author.html"]'); await page.waitForTimeout(150);
+  const au = await page.evaluate(() => ({ h1: document.querySelector('h1').textContent, lede: document.querySelector('main .lede').textContent, ads: document.querySelectorAll('.ad-slot, ins.adsbygoogle').length, img: document.querySelectorAll('main img').length, ed: !!document.querySelector('main a[href="editorial.html"]') }));
+  expect('Author page: opens from a lesson, links to the editorial policy, has no advertisement and no photo', au.h1 === 'About the author' && /^Muhammad Usman: Software Engineer/.test(au.lede) && !au.ads && !au.img && au.ed, JSON.stringify(au));
+  const bad = [];
+  for (const p of ['author.html', 'editorial.html', 'cases/klarna.html']) for (const w of [320, 390, 768, 1440]) { await page.setViewportSize({ width: w, height: 800 }); await page.goto(url(p)); if (!(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))) bad.push(`${p}@${w}`); }
+  expect('Author, editorial and case pages: no sideways scrolling at 320 to 1440 px', !bad.length, bad.join(','));
+  const ed = await page.evaluate(() => document.body.textContent);
+  await page.goto(url('editorial.html'));
+  const et = await page.evaluate(() => document.querySelector('main').textContent);
+  expect('Editorial policy: states that no independent expert review has taken place and that Claude assists', /No independent review by a second subject expert has taken place yet/.test(et) && /Claude, an AI assistant developed by Anthropic/.test(et), String(ed.length));
+  await page.context().close();
 }
 
 // 13. Screenshots
