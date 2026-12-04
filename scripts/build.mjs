@@ -17,6 +17,7 @@ import * as P from '../src/pages/pages.mjs';
 import { tokensCss } from '../src/design/tokens.mjs';
 import { SOURCES, LESSON_REFS } from '../src/data/sources.mjs';
 import { AUTHOR } from '../src/data/author.mjs';
+import { PAGE_DATES, pageModified } from '../src/data/page-dates.mjs';
 import { resetMathSeq } from '../src/lib/maths.mjs';
 import { simScripts } from '../src/lib/sim.mjs';
 
@@ -118,7 +119,7 @@ function emit(path, opts) {
   const out = join(DIST, path);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
-  pages.push({ path, title: opts.title, section: opts.section || '', keywords: opts.keywords || '', modified: opts.modified || '' });
+  pages.push({ path, title: opts.title, section: opts.section || '', keywords: opts.keywords || '', modified: opts.lessonId ? pageModified(path, lessons[opts.lessonId]) : pageModified(path) });
 }
 
 function tocFor(sections) {
@@ -322,14 +323,14 @@ ${adSlot('end')}
   emit(path, {
     title: l.title, description: l.goal, body, crumbs: [[mod.short, mod.page], [l.title, path]],
     section: mod.short, bodyClass: 'is-lesson', lessonId: id,
-    modified: l.updated || l.reviewed, lessonMeta: { level: l.level, teaches: l.goal.replace(/[`*]/g, ''), minutes: l.minutes, modified: l.updated || l.reviewed, part: [mod.title, mod.page] },
+    lessonMeta: { level: l.level, teaches: l.goal.replace(/[`*]/g, ''), minutes: l.minutes, modified: pageModified(path, l), part: [mod.title, mod.page] },
     scripts: [...(ctx.sims && ctx.sims.size ? simScripts(ctx.sims) : []), ...(ctx.anims ? ['assets/anim.js'] : [])],
     keywords: `${l.goal} ${plain.slice(0, 600)}`,
   });
 });
 
 // ---------- other pages ----------
-const shared = { animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
+const shared = { animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, PAGE_DATES, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
 for (const def of P.allPages(shared)) emit(def.path, def);
 for (const c of CASES) for (const s of c.sources) if (s.ref) usedSources.add(s.ref);
 for (const path of Object.keys(SEARCH)) if (!pages.some((p) => p.path === path)) errors.push(`src/data/seo.mjs: no page ${path}`);
@@ -367,10 +368,9 @@ writeFileSync(join(DIST, 'staticwebapp.config.json'), JSON.stringify({ globalHea
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE.url ? `Sitemap: ${SITE.url}/sitemap.xml\n` : ''}`);
 if (ADS.client) writeFileSync(join(DIST, 'ads.txt'), `google.com, ${ADS.client.replace('ca-pub-', 'pub-')}, DIRECT, f08c47fec0942fa0
 `);
-const newestLesson = LESSON_ORDER.map((id) => lessons[id].updated || lessons[id].reviewed).sort().pop();
 if (SITE.url) {
   writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
-    pages.filter((p) => p.path !== '404.html').map((p) => `  <url><loc>${SITE.url}/${publicPath(p.path)}</loc><lastmod>${p.modified || newestLesson}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+    pages.filter((p) => p.path !== '404.html').map((p) => `  <url><loc>${SITE.url}/${publicPath(p.path)}</loc>${p.modified ? `<lastmod>${p.modified}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain list of the main pages for AI tools (an optional, still unproven convention; it costs nothing).
   const at = (p) => `${SITE.url}/${publicPath(p)}`;
   const main = [['Start here', 'start.html', 'Choose where to start, with a suggested first lesson'], ['Simulation lab', 'simulations.html', 'Live, interactive simulations that explain the main ideas'], ['Animation gallery', 'animations.html', 'Step-by-step animations of every main concept'], ['All lessons', 'lessons.html', 'The lesson catalogue with filters'], ['Visual roadmaps', 'roadmaps.html', 'Three paths through the lessons'], ['Cheat sheets', 'cheatsheets.html', `One-page revision summaries: one for each of the ${MODULES.length} parts and ${CHEATSHEETS.length - MODULES.length} by topic`], ['Glossary', 'glossary.html', 'Plain-words definitions of the terms'], ['Real-world cases', 'cases.html', 'How companies use AI, with sources'], ['Capstone projects', 'projects.html', `${PROJECTS.length} projects to build`]];

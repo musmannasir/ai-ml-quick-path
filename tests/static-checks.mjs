@@ -271,6 +271,34 @@ if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_h
     if (!readFileSync(join(DIST, 'llms.txt'), 'utf8').includes(`(${loc})`)) problems.push(`llms.txt does not list ${loc}`);
   }
 }
+// ---- Page dates (SEO-02 M4): sitemap lastmod comes only from src/data/page-dates.mjs and lesson front matter ----
+if (SITE_URL) {
+  const { pageModified } = await import('../src/data/page-dates.mjs');
+  const today = new Date().toISOString().slice(0, 10);
+  const lessonFm = {};
+  for (const dir of readdirSync(join(DIST, '..', 'src/content/lessons'))) for (const f of readdirSync(join(DIST, '..', 'src/content/lessons', dir)).filter((x) => x.endsWith('.md'))) {
+    const t = readFileSync(join(DIST, '..', 'src/content/lessons', dir, f), 'utf8'); const get = (k) => (t.match(new RegExp(`^${k}: *(\\S+)`, 'm')) || [])[1] || '';
+    lessonFm[f.replace(/\.md$/, '')] = { reviewed: get('reviewed'), updated: get('updated') };
+  }
+  const sm = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+  for (const m of sm.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
+    const rel = (m[1].slice(SITE_URL.length + 1) || 'index') .replace(/\.html$/, '') + '.html';
+    const lid = (rel.match(/^lessons\/(.+)\.html$/) || [])[1];
+    const expected = pageModified(rel, lid ? lessonFm[lid] : null), got = m[2] || '';
+    if (got !== expected) problems.push(`sitemap.xml: ${rel} lastmod "${got}", expected "${expected}" (no fallback dates)`);
+    if (got && (!/^\d{4}-\d{2}-\d{2}$/.test(got) || got > today)) problems.push(`sitemap.xml: ${rel} has an invalid or future lastmod ${got}`);
+    if (got && existsSync(join(DIST, rel))) {
+      const html = readFileSync(join(DIST, rel), 'utf8');
+      const ld = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1];
+      const node = ld ? (JSON.parse(ld)['@graph'] || []).find((n) => n.dateModified) : null;
+      if ((lid || rel.startsWith('cases/')) && (!node || node.dateModified !== got)) problems.push(`${rel}: structured data dateModified must equal the sitemap lastmod ${got}`);
+      if (node && node.datePublished) {
+        const shown = [...html.matchAll(/<time datetime="([^"]+)">/g)].map((t) => t[1]);
+        if (shown[0] !== node.datePublished || shown[1] !== node.dateModified) problems.push(`${rel}: visible dates ${shown.join(', ')} differ from structured data`);
+      }
+    }
+  }
+}
 // ---- Caching, site icon and hosting statement ----
 {
   const hosted = SITE_URL.startsWith('https://'), cloudflare = !!process.env.WORKERS_CI || !!process.env.CF_PAGES;

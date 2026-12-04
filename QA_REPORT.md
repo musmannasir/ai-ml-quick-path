@@ -262,3 +262,17 @@ Not done: a screen-reader session, Firefox and Safari runs, an independent subje
   - Default build plus `test:static`: passed.
   - `check:maths`, `check:anims`: passed.
   - `test:e2e:edge`: 170/170. Console and contrast pass in light and dark on both new pages; no sideways scroll from 320 to 1440 px; the attribution link and the editorial statements are tested.
+
+## Accurate sitemap and structured-data dates (SEO-02 M4), 2026-12-04
+
+- `src/data/page-dates.mjs` decides every date, and the newest-lesson fallback is gone. Sitemap: **108 URLs with a verified lastmod**, **25 without**. Those 25 are the home page, catalogues, part pages and tools.
+- Dates and evidence:
+  - 73 lessons: `updated: 2026-12-01`, when PR 23 (49ec29e) added animations to every lesson.
+  - animations: 2026-12-01 (created by PR 23).
+  - author and editorial: 2026-12-02.
+  - 13 cheat sheets: 2026-11-24 (PR 13, PR 15).
+  - 11 cases and 8 capstones: 2026-11-20. That is the first successful Cloudflare build (Worker and zone also created that day, per the Cloudflare API). Their content last changed on 2026-11-16 (70c3af3). Later edits were metadata or furniture only.
+- Case pages show "Published on this site … Content last changed …", and their Article markup carries the same `datePublished` and `dateModified`.
+- Checks run:
+  - `npm run test:dates`: passed. It checks valid ISO dates, no future dates, evidence for each date, no fallback dates, and that changing one lesson moves only that lesson's date.
+  - `test:static`: passed. Every sitemap lastmod must equal the expected value; lesson and case structured data and visible case dates must match it. Tested by tampering: a fallback date added to /lessons was rejected.

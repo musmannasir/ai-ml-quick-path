@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Make models and LLM apps faster and cheaper with batching, caching, smaller models, quantisation and ONNX export, and know when to add more machines or GPUs.
 prereqs: ops-serving, llm-local
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: A before-and-after table for one service showing latency, throughput and cost per 1,000 requests after at least two optimisations.
 code: Python executed 2026-11-02 (quickpath.py batching, cache); ONNX export not run (skl2onnx not installed in the build environment)
 ---

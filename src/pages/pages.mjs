@@ -547,7 +547,7 @@ function casePage(S, c) {
   const path = `cases/${c.id}.html`;
   const body = `
 <header class="lesson-head"><p class="eyebrow-line">Company case</p><h1>${S.esc(c.company)}: ${S.esc(c.category)}</h1>
-<div class="meta-row"><span class="badge">${S.esc(c.industry)}</span><span class="badge">${c.difficulty}</span><span class="meta">Rebuild effort ${S.esc(c.effort)} (estimate)</span></div>${byline('../')}</header>
+<div class="meta-row"><span class="badge">${S.esc(c.industry)}</span><span class="badge">${c.difficulty}</span><span class="meta">Rebuild effort ${S.esc(c.effort)} (estimate)</span></div>${byline('../')}${pageDates(S, path)}</header>
 <section aria-labelledby="confirmed"><h2 id="confirmed">What the published sources confirm</h2><p>${S.esc(c.confirmed)}</p></section>
 ${S.CASE_CHECKS[c.id] ? `<section aria-labelledby="checked"><h2 id="checked">Source check, 13 November 2026</h2><p>${S.esc(S.CASE_CHECKS[c.id])}</p></section>` : ''}
 <section aria-labelledby="problem"><h2 id="problem">Business problem and AI concept</h2><dl class="kv"><dt>Problem</dt><dd>${S.esc(c.problem)}</dd><dt>Concept</dt><dd>${S.esc(c.concept)}</dd></dl></section>
@@ -561,7 +561,7 @@ ${S.CASE_CHECKS[c.id] ? `<section aria-labelledby="checked"><h2 id="checked">Sou
 <section aria-labelledby="repro"><h2 id="repro">Rebuild it yourself</h2><p>${S.esc(c.project)}</p><h3>Definition of done</h3>${list(c.acceptance, S.esc)}<h3>Security and privacy risks</h3>${list(c.risks, S.esc)}</section>
 <section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">The facts and results above come only from these published sources. Each link opens the publisher's own site, which is outside this guide. The note after each link says what the last automatic link check found; "review needed" means a person should open it before relying on it.</p><ul class="refs-list">${c.sources.map((s) => (s.ref && S.SOURCES[s.ref] ? S.sourceItem(s.ref, [s.publisher.includes(',') ? s.publisher.slice(s.publisher.indexOf(',') + 1).trim() : '', s.type].filter(Boolean).join('. ')) : `<li><cite>${S.esc(s.title)}</cite>. <span class="small muted">${S.esc(s.publisher)}. ${S.esc(s.type)}.</span></li>`)).join('')}</ul></section>`;
   return { path, title: `${c.company} case`, description: c.problem, body, crumbs: [['Company cases', 'cases.html'], [c.company, path]], section: 'Company cases', keywords: `${c.industry} ${c.category} ${c.problem}`,
-    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'Article', headline: `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, author: person, publisher: org }] };
+    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'Article', headline: `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, author: person, publisher: org, ...articleDates(S, path) }] };
 }
 
 // ---------- Hardware ----------
@@ -732,8 +732,20 @@ function authorPage(S) {
 <section aria-labelledby="how-h"><h2 id="how-h">How the guide is made</h2><p>${S.esc(AUTHOR.name)} created and maintains AI &amp; ML Quick Path. Claude, developed by Anthropic, assists with research, drafting, code and maintenance. Automated checks run the code, recalculate the maths and check the outside sources before a change goes live. The full process and its limits, including the fact that no independent expert review has taken place yet, are in the <a href="editorial.html">editorial policy</a>.</p></section>
 ${links.length ? `<section aria-labelledby="links-h"><h2 id="links-h">Links and contact</h2><ul>${links.join('')}</ul></section>` : ''}
 <p><a class="btn btn-primary" href="start.html">Start learning</a></p>`;
-  return { path: 'author.html', modified: '2026-12-02', title: `About the author: ${AUTHOR.name}`, body, crumbs: [['About', 'about.html'], ['Author', 'author.html']], section: 'Reference', keywords: 'author creator founder about who editorial',
+  return { path: 'author.html', title: `About the author: ${AUTHOR.name}`, body, crumbs: [['About', 'about.html'], ['Author', 'author.html']], section: 'Reference', keywords: 'author creator founder about who editorial',
     schema: ({ canonical, org, url }) => [{ '@type': 'ProfilePage', url: canonical, name: `About the author: ${AUTHOR.name}`, inLanguage: 'en', mainEntity: personLd(S, url('author.html'), org) }] };
+}
+
+// Visible publication dates for a page with verified dates (src/data/page-dates.mjs); the same values go into structured data.
+const longDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function pageDates(S, path) {
+  const d = S.PAGE_DATES[path];
+  if (!d || !d.published) return '';
+  return `<p class="small muted">Published on this site <time datetime="${d.published}">${longDate(d.published)}</time>. Content last changed <time datetime="${d.modified}">${longDate(d.modified)}</time>.</p>`;
+}
+function articleDates(S, path) {
+  const d = S.PAGE_DATES[path];
+  return d && d.published ? { datePublished: d.published, dateModified: d.modified } : {};
 }
 
 // The Person node. Its @id is the same on every page: <site>/author#person.
@@ -756,7 +768,7 @@ function editorial(S) {
 <section aria-labelledby="ed-ai"><h2 id="ed-ai">How AI assistance is used</h2><ul><li>Claude helps research topics, draft and edit text, write and fix code, and build the tests.</li><li>Facts must come from the registered sources, and quoted numbers must come from real runs.</li><li>The same automated checks apply to every change, whoever or whatever wrote it: page structure, links, maths, code, accessibility and browser tests.</li><li>No independent subject expert has reviewed the lessons yet.</li></ul></section>
 <section aria-labelledby="ed-errors"><h2 id="ed-errors">Reporting and fixing mistakes</h2><p>If you find a mistake, please report it${email ? ` by email to <a href="mailto:${S.esc(email)}">${S.esc(email)}</a> or` : ''} as a public issue: ${S.sourceLink(ISSUES_SOURCE)}. Confirmed mistakes are fixed, and the lesson's "updated" date changes.</p></section>
 <section aria-labelledby="ed-limits"><h2 id="ed-limits">Limits and review status</h2><ul><li>No independent review by a second subject expert has taken place yet.</li><li>Accessibility is tested automatically in Microsoft Edge and Google Chrome, in light and dark themes; no session with a screen reader has been run.</li><li>Study times are estimates and quick checks are self-checks, not certificates.</li><li>Tools and model versions change quickly; each lesson shows the date it was last reviewed.</li></ul></section>`;
-  return { path: 'editorial.html', modified: '2026-12-02', title: 'Editorial policy', body, crumbs: [['About', 'about.html'], ['Editorial policy', 'editorial.html']], section: 'Reference', keywords: 'editorial policy sources testing code maths ai assistance corrections review' };
+  return { path: 'editorial.html', title: 'Editorial policy', body, crumbs: [['About', 'about.html'], ['Editorial policy', 'editorial.html']], section: 'Reference', keywords: 'editorial policy sources testing code maths ai assistance corrections review' };
 }
 
 function privacy(S) {

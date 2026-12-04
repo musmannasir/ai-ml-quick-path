@@ -53,6 +53,7 @@ Set it when you change a lesson; do not use it for a subject review (that is `re
 ## Owner checks in the dashboards (not code)
 - Cloudflare, AI Crawl Control: make sure the AI crawlers you want citations from are allowed. Cloudflare can block them by default.
 - Google Search Console: sitemap status, then the Pages report after a week.
+- Sitemap dates: `lastmod` only where a real date exists (lesson `updated:`/`reviewed:`, or `PAGE_DATES` in src/data/page-dates.mjs); catalogue and hub pages have none. Case pages show and mark up `datePublished`/`dateModified`.
 - Traffic: Cloudflare Web Analytics (cookieless beacon added by Cloudflare, allowed in the CSP on the Cloudflare build only), Search Console and Cloudflare's own traffic charts. No other analytics script.
 
 ## Left out on purpose

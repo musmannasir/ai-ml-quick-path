@@ -8,7 +8,7 @@ maths: algebra
 goal: Compare two models fairly on the same cases, use log loss and the Brier score to judge the probabilities they give, and check with a calibration table whether "80%" really means about 8 in 10.
 prereqs: ml-classification, ml-evaluation
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A comparison of two models on one dataset with accuracy, log loss, a paired difference with its standard error, and a calibration table, plus a sentence saying which model you would use and whether the gap could be chance.
 code: Python executed 2026-11-18 (examples/model-compare/model_compare.py); the C# version prints the same numbers
 ---

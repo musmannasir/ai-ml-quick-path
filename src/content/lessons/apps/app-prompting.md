@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Write clear prompts with roles, rules, delimiters, examples and output formats, keep prompts versioned, and test them with a small evaluation set.
 prereqs: app-llm-api
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: Two versions of a prompt for one task, each scored on the same 20 test inputs, with the winning version and its weak cases documented.
 code: Python scoring harness executed 2026-11-02 (examples/applied-ai-basics/applied_basics.py evals)
 ---

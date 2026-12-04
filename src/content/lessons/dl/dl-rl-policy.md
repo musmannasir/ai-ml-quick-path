@@ -8,7 +8,7 @@ maths: algebra
 goal: Explain how a policy gradient nudges action probabilities towards rewarding actions, why subtracting a baseline gives a clearer signal, and how PPO's clipping keeps each update small.
 prereqs: dl-rl-value
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: One policy-gradient step worked by hand with the new probability, a table of advantages for a short trajectory, and a PPO objective for one ratio with and without clipping.
 code: Python executed 2026-11-18 (examples/rl-policy/rl_policy.py, standard library only); no neural policy was trained and Stable-Baselines3 was not run; the C# version prints the same output
 ---

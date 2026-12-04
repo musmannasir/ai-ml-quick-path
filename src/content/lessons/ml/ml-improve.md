@@ -8,7 +8,7 @@ maths: algebra
 goal: Tune hyperparameters with grid, random and automated search, reduce overfitting with regularisation and ensembles, and explain predictions with feature importance and Shapley values.
 prereqs: ml-evaluation, ml-algorithms
 reviewed: 2026-11-02
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A tuning report (search space, best cross-validated score, single test score) and a plain-language explanation of one prediction.
 code: Python executed 2026-11-02 (gap_topics.py tune and interp)
 ---
