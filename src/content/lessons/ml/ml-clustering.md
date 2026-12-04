@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Choose between k-means, hierarchical clustering, DBSCAN and Gaussian mixtures for a given shape of data, and score a clustering with the silhouette score without being fooled by stray points.
 prereqs: ml-unsupervised
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A table comparing at least three clustering methods on one dataset with cluster sizes, noise points and silhouette scores, plus a sentence saying which you would use and why.
 code: Python executed 2026-11-18 (examples/clustering/clustering.py); the C# DBSCAN and silhouette print the same line as the Python run
 ---

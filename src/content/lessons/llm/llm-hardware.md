@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Explain what a GPU and CUDA are, check which device your code uses, load a model onto a GPU, estimate whether it fits and how fast it can write, and fix the usual out-of-memory problems.
 prereqs: s-setup, llm-how
 reviewed: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: A one-page hardware note for your own machine: its processor, GPU and memory, which model sizes and precisions fit, and a measured tokens-per-second figure for one model.
 code: Python fit-check arithmetic executed 2026-11-24 (fit_check.py); PyTorch, Hugging Face and runner commands not run (no GPU in the build environment); C# fit check ran; the two GPU device samples compiled and ran on their CPU path only (no GPU in the build environment)
 ---

@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Explain what PCA, kernel PCA, t-SNE and UMAP each try to keep when they squeeze many features into a 2-D picture, read such pictures safely, and measure how well a picture keeps the neighbours.
 prereqs: ml-unsupervised
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A neighbour-preservation score for at least three 2-D pictures of the same dataset, and a short note on what each picture keeps and loses.
 code: Python executed 2026-11-18 (examples/seeing-data/see_data.py); the C# version prints the matching line for the first two columns
 ---

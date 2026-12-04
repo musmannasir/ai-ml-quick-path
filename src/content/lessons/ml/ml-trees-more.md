@@ -8,7 +8,7 @@ maths: algebra
 goal: Explain how AdaBoost builds a strong model from many weak ones by re-weighting its mistakes, follow three rounds by hand, and place AdaBoost next to bagging, gradient boosting and discriminant analysis.
 prereqs: ml-algorithms
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: The three rounds of AdaBoost on a small dataset, with each round's weighted error, vote size and the weights after the round, written out and matching a program's output.
 code: Python executed 2026-11-18 (examples/boosting/adaboost.py); the C# version prints the same numbers
 ---

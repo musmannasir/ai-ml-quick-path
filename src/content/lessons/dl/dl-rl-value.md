@@ -8,7 +8,7 @@ maths: algebra
 goal: Estimate how good each state is from experience with Monte Carlo and temporal-difference learning, learn the value of each action with Q-learning and SARSA, and explain how a deep Q-network replaces the table with a neural network.
 prereqs: dl-rl
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A table of state values on a small corridor from two methods that agree, and a comparison of the Q-learning and SARSA values after the same number of episodes, with a sentence saying why they differ.
 code: Python executed 2026-11-18 (examples/rl-value/rl_value.py, standard library only); PyTorch was not installed, so no deep Q-network was run; the C# version prints the same output
 ---

@@ -8,6 +8,7 @@ maths: advanced optional
 goal: Train a character-level language model end to end on a laptop, read training and validation loss, save and reload checkpoints, and run the same loop as a tiny transformer.
 prereqs: llm-design, dl-training
 reviewed: 2026-11-02
+updated: 2026-12-01
 evidence: Your training log with train and validation loss, a reloaded checkpoint giving the same validation loss, and samples before and after training.
 code: Python NumPy model executed 2026-11-02 (examples/tiny-lm/tiny_char_lm_numpy.py, about 2 seconds on CPU); PyTorch transformer not run (not installed in the build environment)
 ---

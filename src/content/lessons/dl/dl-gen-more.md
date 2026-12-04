@@ -8,7 +8,7 @@ maths: algebra
 goal: Explain the reparameterisation trick and the KL term in a VAE, the change-of-variables idea behind normalising flows and the forward noising step in a diffusion model, and place GAN training problems and modern image tools next to them.
 prereqs: dl-generative
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A worked reparameterised sample, one KL value, a flow density after a stretch, and a diffusion noising step at one time step, each matching a program's output.
 code: Python executed 2026-11-18 (examples/gen-more/gen_more.py, NumPy only); no generative model was trained and PyTorch was not run; the C# version prints the same output
 ---

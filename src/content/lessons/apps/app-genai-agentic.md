@@ -8,6 +8,7 @@ maths: basic arithmetic
 goal: Explain in simple words what generative AI and agentic AI are, how they differ and work together, and decide when a task needs one, the other, both, or neither.
 prereqs: llm-how, app-llm-api, app-agents
 reviewed: 2026-11-05
+updated: 2026-12-01
 evidence: A one-page note for a real task of your choice that says whether it needs generative AI, an agent, both or neither, with the steps, the tools, the checks and where a person approves.
 code: Python agent loop is a teaching sketch (see the status above for what was checked)
 ---

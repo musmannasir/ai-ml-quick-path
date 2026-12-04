@@ -8,7 +8,7 @@ maths: none
 goal: Install and check a Python and a .NET environment for AI work, run notebooks, use Git, and understand when you need a GPU.
 prereqs:
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: Both environment checks run on your machine, a Git repository with your first notebook, and a note of whether your laptop has a usable GPU.
 code: Python executed 2026-11-02 (quickpath.py env)
 ---

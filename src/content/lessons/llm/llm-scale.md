@@ -8,7 +8,7 @@ maths: advanced optional
 goal: Estimate memory for training and inference, and choose the right scaling tools (GPUs, mixed precision, gradient accumulation and checkpointing, data and model parallelism, FSDP) as models grow.
 prereqs: llm-train-laptop
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: A written plan to train or fine-tune a named model size on a named GPU setup, with memory arithmetic and the chosen techniques justified.
 code: Python memory arithmetic executed 2026-11-02 (examples/memory-estimate/memory_estimate.py); multi-GPU code conceptual
 ---

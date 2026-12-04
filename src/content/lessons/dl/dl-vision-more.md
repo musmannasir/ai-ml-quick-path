@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Apply an edge filter by hand, explain how mixup and CutMix make training images more varied, and describe how a triplet loss teaches a network to place similar images close together, as in face matching.
 prereqs: dl-vision
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A Sobel filter applied by hand to a 3 by 3 patch, a mixup of two small images with its label mix, and a triplet loss worked out for one easy and one hard negative.
 code: Python executed 2026-11-18 (examples/vision-more/vision_more.py, NumPy only); PyTorch was not run; the C# version prints the same output
 ---

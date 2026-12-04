@@ -79,6 +79,7 @@ src/lib/scenes/          Scene animations: kit.mjs (shared builders), apps.mjs, 
 src/lib/maths.mjs        Safe arithmetic evaluator, maths-moment renderer, prose arithmetic scanner, calculator definitions
 src/design/tokens.mjs    The only place theme tokens are defined; the build writes them into dist/assets/app.css
 src/data/seo.mjs         Search-result titles and descriptions (docs/SEO_AND_GEO.md); clean-address builds also link to clean addresses
+src/data/page-dates.mjs  Sitemap lastmod and structured-data dates: PAGE_DATES (with evidence) and pageModified(); see 4.1
 src/data/author.mjs      The author's public, owner-approved details (SEO-02 M3); used by author.html, editorial.html, the "Created and maintained by" row and the Person structured data
 src/data/sources.mjs     Register of vetted outside sources (SOURCES) and the references shown per lesson (LESSON_REFS)
 scripts/extract_lesson_code.py  Copies lesson code blocks into examples/lesson-code/{python,dotnet}/
@@ -119,6 +120,7 @@ npm run verify:code    # after extract:code: really compiles C# and runs Python;
 npm run check:sims     # every simulation's JavaScript calculation equals its Python program's numbers (also part of npm test)
 npm run check:anims    # every animation block parses and matches its scene (also part of npm test)
 npm run check:maths    # every maths moment and Applied Maths calculation adds up (also part of npm test)
+npm run test:dates     # page dates: valid, not in the future, no fallback dates (also part of npm test)
 npm run check:links    # after adding or changing a source in src/data/sources.mjs (needs internet)
 npm run package        # release ZIPs into release/
 npm run list:visuals    # which lesson and diagram each Visual tab belongs to
@@ -159,7 +161,8 @@ code: Python executed 2026-11-02 (quickpath.py chunking); C# not compiled (no .N
 ```
 Titles may be written with or without surrounding double quotes; the parser removes them.
 
-Optional front matter `updated: YYYY-MM-DD` is the date the lesson's content last changed (it feeds the sitemap `lastmod` and the lesson's structured data; not earlier than `reviewed`). SEO and AI-search details are in `docs/SEO_AND_GEO.md`.
+Optional front matter `updated: YYYY-MM-DD` is the date the lesson's content last changed (it feeds the sitemap `lastmod` and the lesson's structured data; not earlier than `reviewed`).
+**Page dates (SEO-02 M4):** `src/data/page-dates.mjs` is the only source of sitemap `lastmod` and structured-data dates. When you make a significant content change (text, code, maths, diagrams, simulations, animations), set the lesson's `updated:` to that day, or the page's `modified` (with `evidence`) in `PAGE_DATES`. Typos, styling, link checks and shared page furniture are not significant. Pages not listed (home, catalogues, part pages, tools) get no `lastmod`; never use the build date, file timestamps or the newest lesson date. `published` is the day the page first went live here (site launch 2026-11-20). `npm run test:dates` and `npm run test:static` enforce this. SEO and AI-search details are in `docs/SEO_AND_GEO.md`.
 
 Optional front matter `maths:` is one of `none`, `basic arithmetic` (default), `algebra`, `advanced optional`; it is shown on
 the lesson and is a catalogue filter. The `code:` line is a human note about Python and about tools that were not run; it must
