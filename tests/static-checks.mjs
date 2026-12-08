@@ -33,7 +33,10 @@ for (const f of files) {
   if (SITE_URL) {   // the canonical tag must name the address the host really serves (no .html where the host uses clean addresses)
     const relUrl = rel.split('\\').join('/'), want = `${SITE_URL}/${relUrl === 'index.html' ? '' : CLEAN_URLS ? relUrl.replace(/\.html$/, '') : relUrl}`;
     const got = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
-    if (got !== want) problems.push(`${rel}: canonical is ${got || 'missing'}, expected ${want}`);
+    // The 404 page has no canonical and must say noindex (REL-01A); every other page names its own address.
+    if (rel === '404.html') { if (got || !/<meta name="robots" content="noindex">/.test(html)) problems.push(`${rel}: must have noindex and no canonical`); }
+    else if (got !== want) problems.push(`${rel}: canonical is ${got || 'missing'}, expected ${want}`);
+    if (rel !== '404.html' && /<meta name="robots"[^>]*noindex/.test(html)) problems.push(`${rel}: noindex on an indexable page`);
   }
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${rel}: expected exactly one h1`);
   if (/<figure class="sim"/.test(html)) {
@@ -72,6 +75,14 @@ for (const f of files) {
   const all = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const dup = all.filter((x, i) => all.indexOf(x) !== i);
   if (dup.length) problems.push(`${rel}: duplicate ids ${[...new Set(dup)].join(', ')}`);
+  // The 404 page is served at any depth (/lessons/typo): every asset and link must start at the site root (REL-01A.2).
+  if (rel === '404.html') { const rel404 = [...html.matchAll(/\s(?:src|href)="([^"#]+)"/g)].map((m) => m[1]).filter((u) => !/^(\/|https?:|mailto:|data:)/.test(u)); if (rel404.length) problems.push(`404.html: relative links break at nested addresses: ${rel404.slice(0, 5).join(', ')}`); }
+  const srcs = [...html.matchAll(/<script\b[^>]*\ssrc="([^"?]+)/g)].map((m) => m[1]);
+  const twice = srcs.filter((x, i) => srcs.indexOf(x) !== i);
+  if (twice.length) problems.push(`${rel}: script loaded more than once ${[...new Set(twice)].join(', ')}`);
+  // Structured-data dates must be visible on the page too (REL-01A).
+  const times = new Set([...html.matchAll(/<time datetime="([^"]+)"/g)].map((m) => m[1].slice(0, 10)));
+  for (const m of html.matchAll(/"date(Modified|Published)":"([^"]+)"/g)) if (!times.has(m[2].slice(0, 10))) problems.push(`${rel}: date${m[1]} ${m[2]} is not shown as a visible <time>`);
   const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
   if (/\b(TODO|TBD|lorem ipsum|coming soon|placeholder lesson)\b/i.test(text)) problems.push(`${rel}: placeholder text`);
   if (/\{escape\(|\$\{/.test(text)) problems.push(`${rel}: unrendered template text`);
@@ -270,6 +281,49 @@ if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_h
     if (!readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes(`<loc>${loc}</loc>`)) problems.push(`sitemap.xml does not list ${loc}`);
     if (!readFileSync(join(DIST, 'llms.txt'), 'utf8').includes(`(${loc})`)) problems.push(`llms.txt does not list ${loc}`);
   }
+}
+// ---- Page dates (SEO-02 M4): sitemap lastmod comes only from src/data/page-dates.mjs and lesson front matter ----
+if (SITE_URL) {
+  const { pageModified } = await import('../src/data/page-dates.mjs');
+  const today = new Date().toISOString().slice(0, 10);
+  const lessonFm = {};
+  for (const dir of readdirSync(join(DIST, '..', 'src/content/lessons'))) for (const f of readdirSync(join(DIST, '..', 'src/content/lessons', dir)).filter((x) => x.endsWith('.md'))) {
+    const t = readFileSync(join(DIST, '..', 'src/content/lessons', dir, f), 'utf8'); const get = (k) => (t.match(new RegExp(`^${k}: *(\\S+)`, 'm')) || [])[1] || '';
+    lessonFm[f.replace(/\.md$/, '')] = { reviewed: get('reviewed'), updated: get('updated') };
+  }
+  const sm = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+  for (const m of sm.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
+    const rel = (m[1].slice(SITE_URL.length + 1) || 'index') .replace(/\.html$/, '') + '.html';
+    const lid = (rel.match(/^lessons\/(.+)\.html$/) || [])[1];
+    const expected = pageModified(rel, lid ? lessonFm[lid] : null), got = m[2] || '';
+    if (got !== expected) problems.push(`sitemap.xml: ${rel} lastmod "${got}", expected "${expected}" (no fallback dates)`);
+    if (got && (!/^\d{4}-\d{2}-\d{2}$/.test(got) || got > today)) problems.push(`sitemap.xml: ${rel} has an invalid or future lastmod ${got}`);
+    if (got && existsSync(join(DIST, rel))) {
+      const html = readFileSync(join(DIST, rel), 'utf8');
+      const ld = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1];
+      const node = ld ? (JSON.parse(ld)['@graph'] || []).find((n) => n.dateModified) : null;
+      if ((lid || rel.startsWith('cases/')) && (!node || node.dateModified !== got)) problems.push(`${rel}: structured data dateModified must equal the sitemap lastmod ${got}`);
+      if (node && node.datePublished) {
+        const shown = [...html.matchAll(/<time datetime="([^"]+)">/g)].map((t) => t[1]);
+        if (shown[0] !== node.datePublished || shown[1] !== node.dateModified) problems.push(`${rel}: visible dates ${shown.join(', ')} differ from structured data`);
+      }
+    }
+  }
+}
+// ---- Contextual links (SEO-02 M5): every lesson, case and cheat sheet carries its block, within the limits ----
+{
+  const count = (card, label) => { const i = card.indexOf(`<h3 class="rail-sub">${label}</h3>`); if (i < 0) return 0; const ul = card.slice(i, card.indexOf('</ul>', i)); return (ul.match(/<a /g) || []).length; };
+  for (const f of readdirSync(join(DIST, 'lessons')).filter((x) => x.endsWith('.html'))) {
+    const html = readFileSync(join(DIST, 'lessons', f), 'utf8');
+    const start = html.indexOf('<nav class="rail-card" aria-labelledby="rel-h">');
+    if (start < 0) { problems.push(`lessons/${f}: no "Related resources" card`); continue; }
+    const card = html.slice(start, html.indexOf('</nav>', start));
+    const c = count(card, 'Quick reference'), p = count(card, 'Capstone projects'), k = count(card, 'Company cases');
+    if (c < 1 || c > 3 || p > 2 || k > 3) problems.push(`lessons/${f}: Related resources has ${c} cheat sheets, ${p} capstones, ${k} cases (limits 1-3, 0-2, 0-3)`);
+    if (!/href="\.\.\/cheat-[a-z-]+(\.html)?"/.test(card)) problems.push(`lessons/${f}: Related resources does not link a cheat sheet`);
+  }
+  for (const f of readdirSync(join(DIST, 'cases')).filter((x) => x.endsWith('.html'))) if (!/<h2 id="learn">Learn the concepts behind it<\/h2><ul><li><a href="\.\.\/lessons\//.test(readFileSync(join(DIST, 'cases', f), 'utf8'))) problems.push(`cases/${f}: no "Learn the concepts behind it" lesson links`);
+  for (const f of readdirSync(DIST).filter((x) => /^cheat-.+\.html$/.test(x))) if (!readFileSync(join(DIST, f), 'utf8').includes('<section class="cheat-related"')) problems.push(`${f}: no "Practise and apply" block`);
 }
 // ---- Caching, site icon and hosting statement ----
 {

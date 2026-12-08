@@ -1,4 +1,4 @@
-# From lesson 'llm-hardware' (llm). Code status: Python fit-check arithmetic executed 2026-11-24 (fit_check.py); PyTorch, Hugging Face and runner commands not run (no GPU in the build environment); C# fit check ran, GPU device code compiled only
+# From lesson 'llm-hardware' (llm). Code status: Python fit-check arithmetic executed 2026-11-24 (fit_check.py); PyTorch, Hugging Face and runner commands not run (no GPU in the build environment); C# fit check ran; the two GPU device samples compiled and ran on their CPU path only (no GPU in the build environment)
 import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer

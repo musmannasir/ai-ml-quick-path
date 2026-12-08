@@ -2,6 +2,16 @@
 
 (Last synced {{STAMP}}. Edit this file in the project at migration-src/ when the list changes.)
 
+## Release status (REL-01A, 2026-12-07)
+
+The local release candidate on branch `seo-02-m4-dates` is ready for owner review and is not deployed. Nothing is committed, and PR 26 is unchanged. Open gates before release:
+1. On the real go-live day, replace `pending: true` with `published: '<day>'` for the 5 tutorials and 5 calculators in `src/data/page-dates.mjs`. `RELEASE=1 npm run test:dates` must then pass.
+2. A manual screen-reader session (Windows Narrator).
+3. Owner approval for commits, push, the PR 26 update and the merge. A merge to `main` deploys to Cloudflare automatically.
+4. Decide on the untracked `qa/mockups/` and `docs/audits/SEO-02_M3_PROPOSAL.md`, and on regenerated QA artefacts.
+5. A manual check of the 3 sbert.net sources (timeouts) and the 4 blocked sources.
+The private runbook and checklist are in `docs/audits/private/` on the original machine (not in this pack). Rollback target: the Cloudflare version live before the release.
+
 ## Verification debts (best done first on the new machine, it has more tools)
 
 1. **Compile every C# sample.** Install the .NET SDK, create a scratch console project per lesson (or run `dotnet script`), and fix compile errors. Then change the `code:` front matter from "C# not compiled" to "C# compiled <date> (.NET <version>)". Run `npm run extract:code` afterwards.

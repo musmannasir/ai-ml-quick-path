@@ -1,0 +1,36 @@
+All prices and hardware figures are made up; replace them with your own.
+
+API cost per request (1,500 input and 300 output tokens)
+  standard:                 $0.00270
+  with 1,000 cached tokens: $0.00180
+  batch, no cache:          $0.00135
+  output tokens are 44% of the standard cost, from 17% of the tokens
+
+Memory on a 16 GB GPU (weights + KV cache for 4 sequences of 8,192 tokens + 1 GB overhead)
+  8B model, 4-bit   weights   4.0 GB + KV cache  4.3 GB + 1.0 =   9.3 GB  fits
+  8B model, 16-bit  weights  16.0 GB + KV cache  4.3 GB + 1.0 =  21.3 GB  does not fit
+  70B model, 4-bit  weights  35.0 GB + KV cache 10.7 GB + 1.0 =  46.7 GB  does not fit
+
+Monthly cost (own GPU capacity: 1,752,000 requests a month)
+  workload          requests   API cached   own GPU   rented GPU   GPU busy
+  small team tool     30,000        54.00    278.52     1,076.00     1.7%
+  department         300,000       540.00    286.68     1,076.00    17.1%
+  high volume      1,500,000     2,700.00    322.93     1,076.00    85.6%
+
+Break-even: own GPU fixed cost $277.62 a month / (API $0.00180 - local $0.00003 per request)
+  = 156,864 requests a month; below that the API is cheaper
+
+Payback of the $2,400 purchase (monthly saving = API cost - running cost without the purchase)
+  small team tool  saving   -157.86 a month  never pays back
+  department       saving    319.99 a month  payback in 7.5 months
+  high volume      saving  2,443.74 a month  payback in 1.0 months
+
+Cumulative cost, department workload (300,000 requests a month)
+  month      API   own GPU
+      0        0     2,400
+      3    1,620     3,060
+      6    3,240     3,720
+      9    4,860     4,380
+     12    6,480     5,040
+     24   12,960     7,680
+     36   19,440    10,320

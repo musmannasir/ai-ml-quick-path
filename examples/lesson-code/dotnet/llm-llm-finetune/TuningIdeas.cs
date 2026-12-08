@@ -1,4 +1,4 @@
-// From lesson 'llm-finetune' (llm). Code status: Python LoRA arithmetic executed 2026-11-02 (quickpath.py lora); TRL training conceptual; added technique snippets (2026-11-05) not run
+// From lesson 'llm-finetune' (llm). Code status: Python executed 2026-12-04 (examples/lora-budget/lora_budget.py) and 2026-11-02 (quickpath.py lora); the TRL and PEFT training code is not run (needs PyTorch, a GPU and a model download); technique snippets added 2026-11-05 are run by npm run verify:code (2026-12-07)
 // QLoRA: memory of the frozen base weights (1 billion weights, made-up size)
 double weights = 1_000_000_000;
 Console.WriteLine($"16-bit GB: {weights * 2 / 1e9}");     // 2 bytes per weight

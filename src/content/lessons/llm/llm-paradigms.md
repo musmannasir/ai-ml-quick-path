@@ -8,7 +8,7 @@ maths: algebra
 goal: Describe in plain words few-shot and in-context learning, multi-task and continual learning, meta-learning, double descent, model merging and quantisation-aware training, and work out a weight merge and a 4-bit quantisation by hand.
 prereqs: llm-finetune, ml-generalisation
 reviewed: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A table of two models and their merge scored on two tasks, and a 4-bit quantisation of five weights with the largest and average error, with a sentence on when each technique is worth using.
 code: Python executed 2026-11-19 (examples/paradigms/paradigms.py, NumPy only); only merging and quantisation are run, the other paradigms are described; the C# version prints the same output
 ---

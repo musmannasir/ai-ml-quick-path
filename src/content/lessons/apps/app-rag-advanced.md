@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Improve RAG quality with better chunking, hybrid keyword-plus-vector search, reciprocal rank fusion, re-ranking, query rewriting and metadata filters, and measure each change.
 prereqs: app-rag
 reviewed: 2026-11-02
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A before-and-after table of retrieval hit rate (correct passage in top 5) on at least 30 questions for vector-only versus hybrid retrieval with re-ranking.
 code: Python executed 2026-11-02 (quickpath.py chunking and hybrid)
 ---

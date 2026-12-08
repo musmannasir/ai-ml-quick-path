@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Explain why a plain comparison of treated and untreated groups can mislead, remove the bias by adjusting for a confounder or by randomising, and read a simple causal diagram.
 prereqs: ml-evaluation
 reviewed: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A table showing the naive effect, the adjusted effect and the randomised effect for one dataset, with a sentence saying which you trust and why.
 code: Python executed 2026-11-19 (examples/causal/causal.py, NumPy only); the C# version prints the same output
 ---
@@ -87,6 +87,8 @@ why: Without looking inside each group you would report an effect more than twic
 try: Compare within the severe group only. What is the effect there?
 answer: Treated severe patients average 16 and untreated severe patients average 14, so the effect is 16 - 14 = 2, which is the true effect.
 ```
+
+To measure an effect on real business data, the tutorial [Causal inference in practice: A/B testing and difference-in-differences](tutorial:causal-inference-ab-testing) works through an A/B test with confidence intervals and a difference-in-differences estimate, with tested code.
 
 ## Live simulation
 Averages can hide a cause. Simpson's paradox is the clearest example.

@@ -1,19 +1,19 @@
 ---
 id: dl-rl-value
-title: Reinforcement learning: value methods
+title: "Reinforcement learning: value methods, from value iteration to Q-learning"
 module: dl
 level: Advanced
 minutes: 75
 maths: algebra
-goal: Estimate how good each state is from experience with Monte Carlo and temporal-difference learning, learn the value of each action with Q-learning and SARSA, and explain how a deep Q-network replaces the table with a neural network.
+goal: Write the Bellman equation and solve a small problem with value iteration and policy iteration, estimate how good each state is from experience with Monte Carlo and temporal-difference learning, learn the value of each action with Q-learning and SARSA, and explain how a deep Q-network replaces the table with a neural network.
 prereqs: dl-rl
 reviewed: 2026-11-18
-updated: 2026-11-30
+updated: 2026-12-04
 evidence: A table of state values on a small corridor from two methods that agree, and a comparison of the Q-learning and SARSA values after the same number of episodes, with a sentence saying why they differ.
-code: Python executed 2026-11-18 (examples/rl-value/rl_value.py, standard library only); PyTorch was not installed, so no deep Q-network was run; the C# version prints the same output
+code: Python executed 2026-12-04 (examples/rl-value/rl_value.py, standard library only; value iteration and policy iteration added that day); PyTorch was not installed, so no deep Q-network was run; the C# version prints the same output
 ---
 ## In plain words
-**Value-based reinforcement learning** estimates how much total reward to expect, then uses those estimates to choose actions. A reinforcement-learning agent acts, gets rewards and wants the largest total over time. A **value** says how much total reward to expect from here on. If the agent knows the value of every state, or of every action in every state, it can simply choose well. **Monte Carlo** learning plays a whole episode, then looks back and averages the rewards that followed each state. **Temporal-difference (TD) learning** updates after every step: it nudges its estimate towards the reward just received plus its current estimate of the next state. That lets it learn before an episode ends. **Q-learning** and **SARSA** apply the same idea to the value of each action, called Q. They differ in one thing: Q-learning looks at the best action in the next state, SARSA looks at the action the agent actually takes. When the problem has too many states for a table, a **deep Q-network (DQN)** uses a neural network to estimate Q.
+**Value-based reinforcement learning** estimates how much total reward to expect, then uses those estimates to choose actions. A reinforcement-learning agent acts, gets rewards and wants the largest total over time. A **value** says how much total reward to expect from here on. If the agent knows the value of every state, or of every action in every state, it can simply choose well. When the rules of the environment are known, the **Bellman equation** links each state's value to the value of the state it leads to, and **value iteration** or **policy iteration** solves it by repeated sweeps, with no trial and error. **Monte Carlo** learning plays a whole episode, then looks back and averages the rewards that followed each state. **Temporal-difference (TD) learning** updates after every step: it nudges its estimate towards the reward just received plus its current estimate of the next state. That lets it learn before an episode ends. **Q-learning** and **SARSA** apply the same idea to the value of each action, called Q. They differ in one thing: Q-learning looks at the best action in the next state, SARSA looks at the action the agent actually takes. When the problem has too many states for a table, a **deep Q-network (DQN)** uses a neural network to estimate Q.
 
 ```diagram compare Monte Carlo and temporal-difference learning
 note: Both estimate value from experience. They differ in when they learn.
@@ -73,10 +73,11 @@ A warehouse robot has to learn the quickest way along a corridor to a charging d
 
 ## How it works
 1. **Discounting.** A reward later is worth a little less than a reward now. Multiply by a discount, such as 0.9, for each step of delay.
-2. **Monte Carlo.** After an episode, the value of a state is the discounted rewards that followed it. Average over many episodes.
-3. **TD.** After each step, the new estimate of a state's value is the old estimate plus a small step towards (reward + discount × next state's value). The gap is the **TD error**.
-4. **Q-learning and SARSA.** The same update, applied to action values. Q-learning uses the best next action, SARSA uses the next action taken.
-5. **Exploration.** With a small chance the agent tries a random action, so it can find better routes.
+2. **Bellman equation.** The value of a state is the reward of the next step plus the discounted value of the state it leads to. With a model of the world, value iteration and policy iteration solve it directly (see below).
+3. **Monte Carlo.** After an episode, the value of a state is the discounted rewards that followed it. Average over many episodes.
+4. **TD.** After each step, the new estimate of a state's value is the old estimate plus a small step towards (reward + discount × next state's value). The gap is the **TD error**.
+5. **Q-learning and SARSA.** The same update, applied to action values. Q-learning uses the best next action, SARSA uses the next action taken.
+6. **Exploration.** With a small chance the agent tries a random action, so it can find better routes.
 
 ```maths Discounted values on a corridor
 situation: A corridor of five states, 0 to 4. The agent always moves right. The reward of 1 arrives on the step from state 3 into state 4. The discount is 0.9. Made-up numbers.
@@ -105,6 +106,45 @@ try: With a rate of 1, how many updates does it take to reach the target value o
 answer: One. 0 + 1 × (1 + 0 - 0) = 1. A rate of 1 jumps all the way, but it also trusts every noisy sample completely.
 ```
 
+### Bellman equation, value iteration and policy iteration
+The **Bellman equation** says that the value of a state equals the reward of the next step plus the discounted value of the state that step leads to. For the best policy the agent takes the best action, which gives the **Bellman optimality equation**. When the environment's rules are known (a **model**: where each action leads and what it pays), two planning methods solve it. **Value iteration** applies the optimality equation to every state, again and again, until the values stop changing, then picks the best action in each state. **Policy iteration** alternates two steps: **evaluate** the current policy by computing its values, then **improve** it by switching any state to an action that scores better. It stops when no state changes. Both come from dynamic programming, covered in chapter 4 of Sutton and Barto's *Reinforcement Learning: An Introduction* (2nd edition, MIT Press, 2018). [Spinning Up's key concepts page](source:spinningup-intro) writes the Bellman equations in full notation.
+
+```maths Value iteration, one sweep at a time
+situation: The same corridor of states 0 to 4, but now the agent knows the rules. Moving right from state 3 reaches the end and pays 1, every other move pays 0, and the end is worth 0. All values start at 0 and the discount is 0.9. Made-up numbers.
+find: How do the values change sweep by sweep, and when do they stop?
+step: Sweep 1, state 3, moving right pays 1 and ends | 1 + 0.9 × 0 = 1
+step: Sweep 1, state 2, both moves lead to states still worth 0 | 0 + 0.9 × 0 = 0
+step: Sweep 2, state 2, moving right reaches state 3, now worth 1 | 0 + 0.9 × 1 = 0.9
+step: Sweep 3, state 1, moving right reaches state 2, now worth 0.9 | 0 + 0.9 × 0.9 = 0.81
+step: Sweep 4, state 0, moving right reaches state 1 | 0 + 0.9 × 0.81 = 0.729
+result: After four sweeps the values are 0.729, 0.81, 0.9 and 1, and a fifth sweep changes nothing. They are the values Monte Carlo and TD learning found from experience, and the program below prints the same sweeps.
+formula: V(state) becomes the largest, over the actions, of (reward + discount × V(next state))
+means: This is the Bellman optimality equation used as an update. Each sweep pushes the reward back by one more state.
+why: Value iteration needs no trial and error, only a model. When you have one, as in many planning and scheduling problems, it is the direct route to the best policy.
+try: What does a fifth sweep give for state 0?
+answer: 0 + 0.9 × 0.81 = 0.729, the same as before, so the largest change is 0 and value iteration stops.
+```
+
+```diagram compare Value iteration and policy iteration
+note: Both need a model of the world and end with the same best policy.
+## Value iteration | process
+- Updates every value with the best action
+- Reads off the policy at the end
+## Policy iteration | model
+- Evaluates the current policy
+- Improves it where another action scores better
+```
+
+### Four value methods compared
+| Method | Needs a model? | What it learns | What each update moves towards |
+|---|---|---|---|
+| Value iteration | Yes | Values of the best policy | The best action's reward plus the discounted value of the next state |
+| Policy iteration | Yes | A policy, evaluated then improved | The current policy's reward plus the discounted value of the next state |
+| Q-learning | No | Action values of the best policy (off-policy) | Reward plus the discounted best Q of the next state |
+| SARSA | No | Action values of the policy it follows (on-policy) | Reward plus the discounted Q of the action it really takes next |
+
+Q-learning and SARSA reach the same kind of answer without a model, by learning from experience; that is why they are called **model-free**. Q-learning on its own, with pseudocode, is introduced in [the reinforcement learning lesson](lesson:dl-rl).
+
 ```maths Why Q-learning and SARSA differ
 situation: The agent moves to a state where it has estimated the value of left as 0.3 and of right as 0.8. This time its exploring choice happens to be left. The reward just received is 0 and the discount is 0.9.
 find: What target does each method update towards?
@@ -115,10 +155,11 @@ why: Because SARSA counts the agent's own exploration, its values are lower wher
 ```
 
 ## Python example
-A five-state corridor with the reward on reaching the last state. First the policy "always right" is evaluated two ways, with exact returns and with TD updates. Then Q-learning and SARSA each learn for 200 episodes, with a small random generator so the numbers repeat.
+A five-state corridor with the reward on reaching the last state. First the policy "always right" is evaluated two ways, with exact returns and with TD updates. Then Q-learning and SARSA each learn for 200 episodes, with a small random generator so the numbers repeat. Last, value iteration and policy iteration solve the corridor from its rules.
 
 ```python rl_value.py
-"""Value methods on a five-state corridor: Monte Carlo and temporal-difference estimates, then Q-learning and SARSA.
+"""Value methods on a five-state corridor: Monte Carlo and temporal-difference estimates, Q-learning and SARSA,
+then value iteration and policy iteration (which need a model of the corridor).
 
 States 0 to 4, the agent starts at 0 and the only reward (+1) comes on reaching state 4. Discount 0.9.
 Exploration uses a small repeatable random generator, so the numbers repeat and match the C# version.
@@ -164,14 +205,51 @@ def run(on_policy):
 for name, flag in (("Q-learning", False), ("SARSA", True)):
     Q = run(flag)
     print("%-10s value of 'right' in states 0 to 3: %s   best action in each: %s" % (name, " ".join("%.3f" % Q[s][1] for s in range(4)), "".join("R" if Q[s][1] >= Q[s][0] else "L" for s in range(4))))
+
+# 3. With a model (we know where each move leads and what it pays), plan instead of learn.
+#    Bellman optimality update: V(s) = max over actions of (reward + gamma * V(next state)); state 4 is the end, value 0.
+def step(s, a):                                              # the model: next state and reward for action a in state s
+    s2 = max(0, s - 1) if a == 0 else s + 1
+    return s2, (1.0 if s2 == 4 else 0.0)
+def backup(V, s, a):
+    s2, r = step(s, a)
+    return r + gamma * (0.0 if s2 == 4 else V[s2])
+V = [0.0] * 5
+for sweep in range(1, 6):                                    # value iteration: every sweep uses the previous sweep's values
+    new = V[:]
+    for s in range(4):
+        new[s] = max(backup(V, s, 0), backup(V, s, 1))
+    changed = max(abs(new[s] - V[s]) for s in range(4))
+    V = new
+    print("value iteration sweep %d: %s   largest change %.3f" % (sweep, " ".join("%.3f" % v for v in V[:4]), changed))
+
+policy, history = [0, 0, 0, 0], []                           # policy iteration: start with "always left"
+while True:
+    history.append("".join("R" if a else "L" for a in policy))
+    V = [0.0] * 5
+    for _ in range(100):                                     # evaluate the current policy
+        for s in range(4):
+            V[s] = backup(V, s, policy[s])
+    # improve: in each state take the action with the best backup; on a tie keep the current action
+    better = [max((0, 1), key=lambda a: (backup(V, s, a), a == policy[s])) for s in range(4)]
+    if better == policy:
+        break
+    policy = better
+print("policy iteration: %s (stable after %d improvements); values %s" % (" -> ".join(history), len(history) - 1, " ".join("%.3f" % v for v in V[:4])))
 ```
 ```text Output of rl_value.py (executed)
 Monte Carlo return from states 0, 1, 2, 3: 0.729 0.810 0.900 1.000
 TD(0) estimates after 30 episodes:        0.729 0.810 0.900 1.000
 Q-learning value of 'right' in states 0 to 3: 0.729 0.810 0.900 1.000   best action in each: RRRR
 SARSA      value of 'right' in states 0 to 3: 0.639 0.782 0.889 1.000   best action in each: RRRR
+value iteration sweep 1: 0.000 0.000 0.000 1.000   largest change 1.000
+value iteration sweep 2: 0.000 0.000 0.900 1.000   largest change 0.900
+value iteration sweep 3: 0.000 0.810 0.900 1.000   largest change 0.810
+value iteration sweep 4: 0.729 0.810 0.900 1.000   largest change 0.729
+value iteration sweep 5: 0.729 0.810 0.900 1.000   largest change 0.000
+policy iteration: LLLL -> LLLR -> LLRR -> LRRR -> RRRR (stable after 4 improvements); values 0.729 0.810 0.900 1.000
 ```
-Monte Carlo and TD agree: 0.729, 0.810, 0.900 and 1.000 for states 0 to 3. Q-learning finds the same values for the action "right", and the best action everywhere is right. SARSA finds lower values (0.639 for state 0 against 0.729) because it includes its own random moves, though it also learns to go right everywhere.
+Monte Carlo and TD agree: 0.729, 0.810, 0.900 and 1.000 for states 0 to 3. Q-learning finds the same values for the action "right", and the best action everywhere is right. SARSA finds lower values (0.639 for state 0 against 0.729) because it includes its own random moves, though it also learns to go right everywhere. Value iteration reaches the same values in four sweeps, and a fifth changes nothing. Policy iteration starts from "always left" and fixes one state per round, from the goal backwards: LLLL, LLLR, LLRR, LRRR, then RRRR.
 
 More ideas, named. The **deadly triad** is the combination of function approximation (a network), bootstrapping (TD) and off-policy learning, which can make training diverge. **Double DQN** fixes the habit of Q-learning to over-estimate values. **Prioritised replay** replays the surprising steps more often. **Rainbow** combines several of these upgrades. **Eligibility traces**, or TD(lambda), spread each TD error back over recent states so the reward travels faster. A deep Q-network was not run here because PyTorch was not installed.
 
@@ -230,9 +308,36 @@ foreach (var (name, flag) in new[] { ("Q-learning", false), ("SARSA", true) })
     string best = string.Concat(Enumerable.Range(0, 4).Select(s => Q[s][1] >= Q[s][0] ? "R" : "L"));
     Console.WriteLine($"{name,-10} value of 'right' in states 0 to 3: {values}   best action in each: {best}");
 }
+
+// 3. With a model, plan instead of learn: value iteration, then policy iteration ("always left" to start)
+(int, double) Step(int s, int a) { int s2 = a == 0 ? Math.Max(0, s - 1) : s + 1; return (s2, s2 == 4 ? 1.0 : 0.0); }
+double Backup(double[] v, int s, int a) { var (s2, r) = Step(s, a); return r + gamma * (s2 == 4 ? 0.0 : v[s2]); }
+var W = new double[5];
+for (int sweep = 1; sweep <= 5; sweep++)
+{
+    var fresh = (double[])W.Clone();
+    for (int s = 0; s < 4; s++) fresh[s] = Math.Max(Backup(W, s, 0), Backup(W, s, 1));   // Bellman optimality update
+    double changed = Enumerable.Range(0, 4).Max(s => Math.Abs(fresh[s] - W[s]));
+    W = fresh;
+    Console.WriteLine($"value iteration sweep {sweep}: {string.Join(" ", W.Take(4).Select(v => v.ToString("F3")))}   largest change {changed:F3}");
+}
+int[] policy = { 0, 0, 0, 0 };
+var history = new List<string>();
+while (true)
+{
+    history.Add(string.Concat(policy.Select(a => a == 1 ? "R" : "L")));
+    W = new double[5];
+    for (int k = 0; k < 100; k++) for (int s = 0; s < 4; s++) W[s] = Backup(W, s, policy[s]);   // evaluate the policy
+    // improve: in each state take the action with the best backup; on a tie keep the current action
+    var better = Enumerable.Range(0, 4).Select(s => Backup(W, s, 1 - policy[s]) > Backup(W, s, policy[s]) ? 1 - policy[s] : policy[s]).ToArray();
+    if (better.SequenceEqual(policy)) break;
+    policy = better;
+}
+Console.WriteLine($"policy iteration: {string.Join(" -> ", history)} (stable after {history.Count - 1} improvements); values {string.Join(" ", W.Take(4).Select(v => v.ToString("F3")))}");
 ```
 
 ## Maths behind it
+- Bellman equation (algebra)
 - Discounted sums: geometric series (algebra)
 - Moving an estimate towards a target by a small step (arithmetic)
 - Averages of sampled returns (statistics)
@@ -242,12 +347,16 @@ foreach (var (name, flag) in new[] { ("Q-learning", false), ("SARSA", true) })
 - A learning rate too high, so the estimates jump on noise, or too low, so learning is slow.
 - Never exploring, so the agent never finds a better route.
 - Comparing Q-learning and SARSA values as if they measured the same thing.
+- Using value iteration or policy iteration when you do not really know the rules of the environment. Then you need a model-free method such as Q-learning.
 - Training a network on consecutive steps without a replay buffer, which makes the data too similar.
 - Designing a reward that the agent can satisfy without doing what you meant.
 
 ## Quick check
 Q: What is the main difference between Monte Carlo and TD learning?
 A: Monte Carlo waits for the end of the episode and uses the real total reward. TD updates after each step, using the reward plus its own estimate of the next state.
+
+Q: What does value iteration need that Q-learning does not?
+A: A model of the environment: where each action leads and what it pays. Q-learning learns the same values from experience instead.
 
 Q: What is a TD error?
 A: The gap between what happened (reward plus the discounted value of the next state) and what was expected (the current value).

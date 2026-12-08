@@ -1,4 +1,4 @@
-// From lesson 'llm-hardware' (llm). Code status: Python fit-check arithmetic executed 2026-11-24 (fit_check.py); PyTorch, Hugging Face and runner commands not run (no GPU in the build environment); C# fit check ran, GPU device code compiled only
+// From lesson 'llm-hardware' (llm). Code status: Python fit-check arithmetic executed 2026-11-24 (fit_check.py); PyTorch, Hugging Face and runner commands not run (no GPU in the build environment); C# fit check ran; the two GPU device samples compiled and ran on their CPU path only (no GPU in the build environment)
 static (double Weights, double Cache, double Total, bool Fits) FitCheck(double paramsBillion, int bits, int layers, int ctxTokens, double vramGb,
     int kvHeads = 8, int headSize = 128, double workingGb = 1.0)
 {

@@ -1,4 +1,4 @@
-# From lesson 'dl-rl' (dl). Code status: Python executed 2026-11-02 (ai_extras.py qlearn, gap_topics.py pg); added technique snippets (2026-11-05) not run
+# From lesson 'dl-rl' (dl). Code status: Python executed 2026-11-02 (ai_extras.py qlearn, gap_topics.py pg); technique snippets added 2026-11-05, run by npm run verify:code 2026-12-07
 import random
 
 def choose(avg_reward, epsilon=0.1):

@@ -6,18 +6,22 @@
 //       node scripts/verify-code.mjs --python   (Python only)
 //       node scripts/verify-code.mjs --dotnet   (C# only)
 //       node scripts/verify-code.mjs --only=ml-regression,dl-vision
+//       node scripts/verify-code.mjs --cases    (only the twin examples: each C# twin compiled, run and compared with its Python program)
 // Needs: npm run extract:code first (it copies lesson code blocks into examples/lesson-code/).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { RUNS, checkRuns } from './example-runs.mjs';
+import { TUTORIALS, quotedOutputs } from '../src/data/tutorials.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'qa', 'code-status.json');
 const args = process.argv.slice(2);
 const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-const doPy = !args.includes('--dotnet');
+const casesOnly = args.includes('--cases');
+const doPy = !args.includes('--dotnet') && !casesOnly;
 const doCs = !args.includes('--python');
 const today = new Date().toISOString().slice(0, 10);
 const py = process.platform === 'win32' ? 'python' : 'python3';
@@ -39,11 +43,9 @@ if (doPy) {
   status.tools.pythonModules = Object.fromEntries(mods.map((m) => [m, tool(py, ['-c', `import ${m};print(getattr(${m},'__version__','installed'))`]) || 'not installed']));
   // 1. The runnable example programmes (same list as scripts/run-examples.mjs).
   const EX = join(ROOT, 'examples');
-  const runs = [['spam-classifier', ['spam_classifier.py']], ['attention', ['attention_toy.py']], ['tiny-lm', ['tiny_char_lm_numpy.py']],
-    ['memory-estimate', ['memory_estimate.py']], ['rag-leave-policy', ['rag_leave_policy.py']], ['agent-returns', ['returns_workflow.py']],
-    ['llm-summarizer/python', ['summarize.py', '--offline']], ['llm-summarizer/python', ['-m', 'unittest', 'test_summary_schema.py']],
-    ['ml-basics', ['ml_basics.py']], ['applied-ai-basics', ['applied_basics.py']],
-    ['quickpath', ['quickpath.py']], ['math', ['math_for_ai.py']], ['ai-extras', ['ai_extras.py']], ['gap-topics', ['gap_topics.py']], ['generalisation', ['generalisation.py']], ['model-compare', ['model_compare.py']], ['linear-deeper', ['linear_deeper.py']], ['boosting', ['adaboost.py']], ['clustering', ['clustering.py']], ['seeing-data', ['see_data.py']], ['patterns', ['patterns.py']], ['backprop', ['autograd.py']], ['nlp-classic', ['text_basics.py']], ['vision-more', ['vision_more.py']], ['gen-more', ['gen_more.py']], ['rl-value', ['rl_value.py']], ['rl-policy', ['rl_policy.py']], ['search-games', ['search.py']], ['logic-planning', ['logic.py']], ['causal', ['causal.py']], ['bayes', ['bayes.py']], ['data-validation', ['validate.py']], ['embed-train', ['embed_train.py']], ['paradigms', ['paradigms.py']], ['refreshers', ['refresher_python.py', 'refresher_csharp.py']], ['sim-nn', ['nn_playground.py']], ['sim-tokens', ['bpe_tokens.py', 'gen_tokens.py']], ['sim-attention', ['attention_forward.py']], ['sim-supervised', ['algorithms.py']], ['sim-training', ['dynamics.py']], ['sim-backprop', ['graph.py']], ['sim-core', ['core.py']], ['sim-llm', ['llm.py']], ['sim-dl', ['dl.py']], ['sim-ai', ['ai.py']], ['sim-apps', ['apps.py']], ['sim-ops', ['ops.py']], ['maths-moments', ['maths_moments.py']]];
+  const runs = RUNS;
+  const runProblems = checkRuns(EX);
+  if (runProblems.length) { console.error('Example list problems:\n  ' + runProblems.join('\n  ')); process.exit(1); }
   status.examples = [];
   for (const [dir, a] of runs) {
     if (!existsSync(join(EX, dir))) continue;
@@ -111,9 +113,9 @@ const PKG = [
 const PRERELEASE = new Set(['ModelContextProtocol', 'Microsoft.Agents.AI', 'Microsoft.ML.Tokenizers.Data.O200kBase']);
 const WEB = /WebApplication\.|MapPost\(|MapGet\(|IResult\b|Results\.|AddOpenApi|IHostedService|BackgroundService|IConfiguration\b|ILogger<|AddHttpClient/;
 
-function buildCs(file) {
+function buildCs(file, key) {
   const src = readFileSync(file, 'utf8');
-  const id = lessonOf(file);
+  const id = key || lessonOf(file);
   const name = basename(file, '.cs').replace(/[^A-Za-z0-9_]/g, '_');
   const dir = join(WORK, 'cs', id, name);
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
@@ -151,7 +153,7 @@ ${pkgs.map((p) => `    <PackageReference Include="${p}" Version="${PRERELEASE.ha
   if (r.status === 0 && type === 'Exe' && !web) {
     const x = spawnSync('dotnet', ['run', '--no-build'], { cwd: dir, encoding: 'utf8', timeout: 120000, env: { ...process.env, LLM_API_KEY: '', DOTNET_NOLOGO: '1' } });
     const errLine = String(x.stderr || '').split('\n').map((s) => s.trim()).filter(Boolean)[0] || '';
-    if (x.status === 0) run2 = { run: 'ran', runDetail: '', output: String(x.stdout || '').trim().split('\n').slice(0, 12).join('\n').slice(0, 900) };
+    if (x.status === 0) run2 = { run: 'ran', runDetail: '', output: String(x.stdout || '').trim().split('\n').slice(0, 12).join('\n').slice(0, 900), _stdout: String(x.stdout || '') };
     else if (x.error && x.error.code === 'ETIMEDOUT') run2 = { run: 'not run', runDetail: 'Did not finish within 120 seconds.' };
     else run2 = { run: 'not run', runDetail: /FileNotFound|Could not find|DirectoryNotFound|No such file|does not exist at path|ConnectionString/.test(errLine) ? 'Needs a data or model file that is not part of the sample.'
       : /ApiKey|api key|ArgumentNull|ArgumentException.*key|Unauthorized|401/i.test(errLine) ? 'Needs an API key for a model service.'
@@ -166,10 +168,10 @@ if (doCs) {
   status.tools.dotnet = tool('dotnet', ['--version']);
   if (!status.tools.dotnet) { console.log('dotnet not found: C# samples are recorded as not compiled.'); }
   else {
-    for (const f of walk(join(ROOT, 'examples/lesson-code/dotnet'), '.cs')) {
+    for (const f of casesOnly ? [] : walk(join(ROOT, 'examples/lesson-code/dotnet'), '.cs')) {
       const id = lessonOf(f);
       if (only.length && !only.includes(id)) continue;
-      const rec = buildCs(f);
+      const { _stdout, ...rec } = buildCs(f);
       const list = L(id).csharp; const k = list.findIndex((x) => x.file === rec.file);
       if (k >= 0) list[k] = rec; else list.push(rec);
       console.log(`cs  ${rec.result.padEnd(9)} ${(rec.run || '').padEnd(8)} ${rec.file}${rec.runDetail && rec.result === 'compiled' ? '  [' + rec.runDetail + ']' : ''}${rec.errors.length ? '\n      ' + rec.errors.slice(0, 3).join('\n      ') : ''}`);
@@ -177,6 +179,61 @@ if (doCs) {
     }
   }
 }
+
+// Twin examples (SEO-03C): a Python program and a C# program that must print exactly the same lines (line endings aside).
+// Each C# twin is compiled and run, its Python program is run, and the outputs are compared. A mismatch exits with 1.
+// [folder under examples/, C# sub-folder, Python file]. The company case examples and the SEO-03C lesson examples.
+const TWIN_PAIRS = [['case-studies', 'copilot', 'copilot_study.py'], ['case-studies', 'permission-rag', 'ms_permission_rag.py'], ['case-studies', 'fin-metrics', 'fin_metrics.py'],
+  ['lora-budget', 'dotnet', 'lora_budget.py'], ['embed-search', 'dotnet', 'semantic_search.py'], ['embed-train', 'metrics', 'retrieval_metrics.py'], ['forecasting', 'dotnet', 'forecast_baselines.py'],
+  ['llm-cost', 'dotnet', 'llm_cost.py'], ['genai-eval', 'dotnet', 'eval_gate.py'],
+  ['model-registry', 'dotnet', 'registry.py'], ['causal-ab', 'dotnet', 'causal_ab.py']];
+if (doCs && status.tools.dotnet && !only.length) {
+  const norm = (t) => String(t || '').replace(/\r\n/g, '\n').trim();
+  delete status.caseExamples;
+  status.twinExamples = [];
+  for (const [folder, d, pyFile] of TWIN_PAIRS) {
+    const CS = join(ROOT, 'examples', folder);
+    const { _stdout, ...rec } = buildCs(join(CS, d, 'Program.cs'), `twin-${folder}-${d}`);
+    const p = spawnSync(py, [pyFile], { cwd: CS, encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    const same = rec.run === 'ran' && p.status === 0 && norm(_stdout) === norm(p.stdout);
+    status.twinExamples.push({ ...rec, python: `examples/${folder}/${pyFile}`, pythonResult: p.status === 0 ? 'ran' : 'failed', sameOutput: same, lines: norm(p.stdout).split('\n').length });
+    console.log(`twin ${rec.result.padEnd(9)} ${(rec.run || '').padEnd(8)} ${rec.file}  python ${p.status === 0 ? 'ran' : 'FAILED'}  output ${same ? 'identical' : 'DIFFERENT'}`);
+    if (!same) process.exitCode = 1;
+  }
+}
+
+// Tutorial programs (SEO-04A): a complete .NET project per tutorial, with pinned package versions. It is copied to a scratch
+// folder, built and run, and its output must equal the output block the tutorial quotes. A difference exits with 1.
+if (doCs && status.tools.dotnet && !only.length) {
+  const norm = (t) => String(t || '').replace(/\r\n/g, '\n').trim();
+  status.tutorialExamples = [];
+  for (const t of TUTORIALS) {
+    if (t.example.twin) {
+      // A Python program with a C# twin (TWIN_PAIRS above proves both print the same lines): compare the quoted blocks with
+      // the Python output.
+      const twin = (status.twinExamples || []).find((x) => x.python === `${t.example.folder}/${t.example.files.python}`);
+      const p = spawnSync(py, [t.example.files.python], { cwd: join(ROOT, t.example.folder), encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+      const quoted = quotedOutputs(t.id), out = p.status === 0 ? norm(p.stdout) : '';
+      const same = quoted.length > 0 && quoted.every((q) => out.includes(norm(q))) && !!twin && twin.sameOutput;
+      status.tutorialExamples.push({ tutorial: t.id, folder: t.example.folder, kind: 'twin', date: today, result: twin && twin.result === 'compiled' ? 'compiled' : 'failed', run: out ? 'ran' : 'not run', twinIdentical: !!(twin && twin.sameOutput), packages: {}, quotedBlocks: quoted.length, sameOutput: same, output: out });
+      console.log(`tutorial twin     ${out ? 'ran     ' : 'not run '} ${t.example.folder}  C# twin ${twin && twin.sameOutput ? 'identical' : 'MISSING OR DIFFERENT'}  quoted output ${same ? 'identical' : 'DIFFERENT'}`);
+      if (!same) process.exitCode = 1;
+      continue;
+    }
+    const src = join(ROOT, t.example.folder), dir = join(WORK, 'tutorial', t.id);
+    rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+    for (const f of readdirSync(src).filter((f) => /\.(cs|csproj)$/.test(f))) copyFileSync(join(src, f), join(dir, f));
+    const b = spawnSync('dotnet', ['build', '-nologo', '-v', 'q', '-clp:NoSummary'], { cwd: dir, encoding: 'utf8', timeout: 900000 });
+    const x = b.status === 0 ? spawnSync('dotnet', ['run', '--no-build'], { cwd: dir, encoding: 'utf8', timeout: 300000, env: { ...process.env, DOTNET_NOLOGO: '1' } }) : null;
+    let packages = {};
+    try { for (const k of Object.keys(JSON.parse(readFileSync(join(dir, 'obj', 'project.assets.json'), 'utf8')).libraries)) { const [n, v] = k.split('/'); if (/^Microsoft\.ML(\.TimeSeries)?$/.test(n)) packages[n] = v; } } catch { /* restore failed */ }
+    const quoted = quotedOutputs(t.id), out = x && x.status === 0 ? norm(x.stdout) : '';
+    const same = quoted.length > 0 && quoted.every((q) => out.includes(norm(q)));
+    status.tutorialExamples.push({ tutorial: t.id, folder: t.example.folder, date: today, result: b.status === 0 ? 'compiled' : 'failed', run: out ? 'ran' : 'not run', packages, quotedBlocks: quoted.length, sameOutput: same, output: out });
+    console.log(`tutorial ${b.status === 0 ? 'compiled' : 'FAILED  '} ${out ? 'ran     ' : 'not run '} ${t.example.folder}  quoted output ${same ? 'identical' : 'DIFFERENT'}`);
+    if (!same) process.exitCode = 1;
+  }
+} else if (prev.tutorialExamples) status.tutorialExamples = prev.tutorialExamples;
 
 // Drop records for files that no longer exist (a lesson block was renamed or removed).
 for (const rec of Object.values(status.lessons)) for (const k of ['python', 'csharp']) rec[k] = rec[k].filter((x) => existsSync(join(ROOT, x.file)));

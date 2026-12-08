@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Train a classifier, read its probabilities and confusion matrix, and choose a decision threshold that fits the business.
 prereqs: ml-learning, d-features
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: A text or tabular classifier with a confusion matrix, precision and recall, and a chosen threshold explained by the cost of each mistake.
 code: Python executed 2026-11-02 (examples/spam-classifier/spam_classifier.py)
 ---
@@ -101,7 +101,7 @@ answer: Recall: 11 ÷ 12 ≈ 0.92 = 92%. Precision: 11 ÷ (11 + 9) = 0.55 = 55%.
 ```
 
 ## Real-world example
-A hospital triage tool flags patients at risk. Missing a sick patient is far worse than an extra check, so the team lowers the threshold to catch more real cases (higher recall), accepting more false alarms that a nurse reviews.
+A hospital triage tool flags patients at risk. Missing a sick patient is far worse than an extra check, so the team lowers the threshold to catch more real cases (higher recall), accepting more false alarms that a nurse reviews. To try this with your own labels and scores, use the threshold mode of the [classification metrics calculator](calculator:classification-metrics-calculator).
 
 ```diagram compare Moving the threshold in triage
 note: Lowering the threshold gives higher recall and more false alarms. Raising it does the opposite.

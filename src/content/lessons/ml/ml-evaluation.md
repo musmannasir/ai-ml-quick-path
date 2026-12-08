@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Choose the right metric for the problem, use cross-validation, read ROC and precision-recall results, and handle rare classes with thresholds and class weights.
 prereqs: ml-classification, ml-regression
 reviewed: 2026-11-02
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: An evaluation report with the metric choice justified, cross-validated scores with spread, and a threshold table for one classifier.
 code: Python executed 2026-11-02 (ml_basics.py metrics, gap_topics.py roc)
 ---
@@ -167,7 +167,7 @@ threshold 0.1 : flagged  133  recall 0.482  precision 0.308
 threshold 0.05: flagged  419  recall 0.729  precision 0.148
 PR-AUC of a random guess = positive rate = 0.035; ROC-AUC of a random guess = 0.500
 ```
-At the default 0.5 the model catches 1 fraud in 85. Lowering the threshold to 0.05 catches 73%, at the cost of more alerts. Class weights shift the scores in a similar way.
+At the default 0.5 the model catches 1 fraud in 85. Lowering the threshold to 0.05 catches 73%, at the cost of more alerts. Class weights shift the scores in a similar way. The [classification metrics calculator](calculator:classification-metrics-calculator) computes every metric from your own confusion matrix and lets you move a threshold on your own scores.
 
 ## .NET (C#) example
 Cross-validation, the full metric set and a threshold table in ML.NET:

@@ -2,6 +2,9 @@
 // Lessons work without leaving the site. Outside links are allowed only to sources registered in src/data/sources.mjs
 // (S.sourceItem / S.sourceLink); the build and static checks enforce this.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { CASE_LINKS, cheatsForPart, casesForProject, relatedForCheat } from '../data/link-map.mjs';
 import { inlineVisual } from '../lib/visual.mjs';
 import { SEARCH } from '../data/seo.mjs';
 import { AUTHOR, ISSUES_SOURCE } from '../data/author.mjs';
@@ -15,6 +18,8 @@ export function allPages(S) {
     ...S.MODULES.map((m) => modulePage(S, m)),
     projectsIndex(S), ...S.PROJECTS.map((p) => projectPage(S, p)),
     casesIndex(S), ...S.CASES.map((c) => casePage(S, c)),
+    tutorialsIndex(S), ...S.TUTORIALS.map((t) => tutorialPage(S, t)),
+    calculatorsIndex(S), ...S.CALCULATORS.map((c) => calculatorPage(S, c)),
     hardware(S), glossary(S), assessment(S), progress(S), about(S), authorPage(S), editorial(S), privacy(S), notFound(S),
     cheatIndex(S), ...S.CHEATSHEETS.map((c) => cheatSheet(S, c)),
   ];
@@ -247,7 +252,7 @@ function roadmaps(S) {
   const ctx = S.ctxFor('roadmaps.html');
   const body = `
 <h1>Visual roadmaps</h1>
-<p class="lede">Three routes through the same lessons. The quick path covers everything in order; the other two put either model training or AI applications first. Effort ranges are study estimates.</p>
+<p class="lede">Three routes through the same lessons. The quick path covers everything in order; the other two put either model training or AI applications first. Effort ranges are study estimates. Not sure which role you are aiming for? <a href="roles.html">Compare the AI engineer and ML engineer roles</a>.</p>
 ${roadmapComponent(S, ctx)}`;
   return { path: 'roadmaps.html', title: 'Visual roadmaps', body, crumbs: [['Roadmaps', 'roadmaps.html']], wide: true, section: 'Start', keywords: 'roadmap flow diagram quick path ml engineer ai engineer steps' };
 }
@@ -364,7 +369,7 @@ function simulations(S) {
   const body = `
 <h1>Simulation lab</h1>
 <p class="lead">${total} live simulations, one or more in most lessons. Each lets you change a setting and watch the calculation respond. Every simulation asks you to guess first, offers small goals to try, and says what it leaves out. The numbers are made up, and each one is checked against a Python program.</p>
-<p class="small muted">A simulation needs JavaScript. Without it, the lesson still shows what the simulation is about and what to watch.</p>
+<p class="small muted">A simulation needs JavaScript. Without it, the lesson still shows what the simulation is about and what to watch. For step-by-step animated diagrams, open the <a href="animations.html">Animation gallery</a>.</p>
 ${groups.map((g) => `<section aria-labelledby="simlab-${S.esc(g.m.id)}"><h2 id="simlab-${S.esc(g.m.id)}">${S.esc(g.m.title)} <span class="small muted">(${g.items.length})</span></h2>
 <ul class="sim-lab">${g.items.map((i) => `<li><a class="sim-lab-t" href="lessons/${i.id}.html#live-simulation">${strip(i.title)}</a><p>${strip(i.q)}</p><p class="small muted">In the lesson: ${S.esc(S.lessons[i.id].title)}${i.tries ? ` · ${i.tries} goal${i.tries > 1 ? 's' : ''} to try` : ''}</p></li>`).join('')}</ul></section>`).join('\n')}`;
   return { path: 'simulations.html', title: 'Simulation lab', body, crumbs: [['Simulation lab', 'simulations.html']], wide: true, section: 'Reference', keywords: 'simulation simulations interactive lab try watch explore live' };
@@ -445,6 +450,7 @@ function glance(S, m, ids, ctx) {
 <dl class="facts"><dt>Lessons</dt><dd>${ids.length}</dd><dt>Study time</dt><dd>About ${hoursOf(S, ids)} h</dd>
 <dt>Levels</dt><dd>${Object.entries(levels).map(([lv, n]) => `${S.levelBadge(lv)} <span class="small muted">${n}</span>`).join(' ')}</dd>
 ${prev ? `<dt>Comes after</dt><dd>${link(prev)}</dd>` : ''}${next ? `<dt>Leads to</dt><dd>${link(next)}</dd>` : ''}</dl>
+${cheatsForPart(S, m.id).length ? `<h3 class="rail-sub">Quick reference</h3><ul class="rail-list">${cheatsForPart(S, m.id).map((c) => `<li><a href="${ctx.root}cheat-${c.id}.html">${S.esc(c.title)}</a></li>`).join('')}</ul>` : ''}
 ${projects.length ? `<h3 class="rail-sub">Capstones that use this part</h3><ul class="rail-list">${projects.map((p) => `<li><a href="${ctx.root}projects/${p.id}.html">${S.esc(p.title)}</a></li>`).join('')}</ul>` : ''}
 </details></aside>`;
 }
@@ -500,16 +506,22 @@ function projectPage(S, p) {
   const sec = (t, html) => `<section aria-labelledby="${S.slug(t)}"><h2 id="${S.slug(t)}">${t}</h2>${html}</section>`;
   const body = `
 <header class="lesson-head"><p class="eyebrow-line">Capstone ${p.n} of ${S.PROJECTS.length}</p><h1>${S.esc(p.title)}</h1>
-<div class="meta-row"><span class="badge track-badge-${p.track}">${TRACK_LABEL[p.track]}</span><span class="badge">${p.level}</span><span class="meta">Effort ${S.esc(p.effort)} (estimate)</span></div>${byline(ctx.root)}</header>
+<div class="meta-row"><span class="badge track-badge-${p.track}">${TRACK_LABEL[p.track]}</span><span class="badge">${p.level}</span><span class="meta">Effort ${S.esc(p.effort)} (estimate)</span></div>
+${byline(ctx.root)}${pageDates(S, path)}</header>
+${p.summary ? sec('In short', S.md(p.summary, ctx)) : ''}
 ${sec('Business requirement', `<p>${S.esc(p.requirement)}</p>`)}
 ${sec('Lessons to finish first', `<ul>${p.prereqs.map((id) => `<li>${S.lessonLink(id, ctx)}</li>`).join('')}${p.reuses.map((r) => `<li>Capstone ${S.projectsById[r].n}: <a href="${r}.html">${S.esc(S.projectsById[r].title)}</a></li>`).join('')}</ul>`)}
+${casesForProject(S, p.id).length ? sec('Companies using a similar pattern', `<ul>${casesForProject(S, p.id).map((c) => `<li><a href="../cases/${c.id}.html">${S.esc(c.company)}: ${S.esc(c.category)}</a></li>`).join('')}</ul><p class="small muted">Each case states only what its published sources confirm; its workflow is a suggestion written for this guide.</p>`) : ''}
 ${sec('Architecture', `<ol class="hflow vertical-sm">${p.architecture.map((a) => `<li><span>${S.esc(a)}</span></li>`).join('')}</ol>`)}
 ${sec('Build steps', `<ol>${p.steps.map((s) => `<li>${S.esc(s)}</li>`).join('')}</ol>`)}
+${p.guide ? sec('Step-by-step guide: setup, configuration and troubleshooting', S.md(p.guide, ctx)) : ''}
+${S.CALCULATORS.some((c) => c.related.projects.includes(p.id)) ? sec('Calculators for this project', `<ul>${S.CALCULATORS.filter((c) => c.related.projects.includes(p.id)).map((c) => `<li><a href="../calculators/${c.id}.html">${S.esc(c.title)}</a>: ${S.esc(c.description)}</li>`).join('')}</ul>`) : ''}
+${S.TUTORIALS.some((t) => t.related.projects.includes(p.id)) ? sec('Practical tutorials for this project', `<ul>${S.TUTORIALS.filter((t) => t.related.projects.includes(p.id)).map((t) => `<li><a href="../tutorials/${t.id}.html">${S.esc(t.title)}</a>: ${S.esc(t.description)}</li>`).join('')}</ul>`) : ''}
 ${sec('Python route and .NET route', `<dl class="kv"><dt>Python</dt><dd>${S.esc(p.python)}</dd><dt>.NET (C#)</dt><dd>${S.esc(p.dotnet)}</dd></dl>`)}
 ${sec('Example input and output', `<dl class="kv"><dt>Input</dt><dd><code>${S.esc(p.io.input)}</code></dd><dt>Output</dt><dd><code>${S.esc(p.io.output)}</code></dd></dl>`)}
 ${sec('Data', `<p>${S.esc(p.data)}</p>`)}
 ${S.STARTERS[p.id] ? sec('Starter code you can run today', (() => { const st = S.STARTERS[p.id]; const ctx2 = S.ctxFor(path); return `<p>${S.esc(st.shows)}</p>
-<figure class="code"><figcaption>Shell — from the folder ${S.esc(st.folder)} (run on 2026-11-13, finished without error)</figcaption><pre tabindex="0"><code>${S.esc(st.commands.join('\n'))}</code></pre></figure>
+<figure class="code"><figcaption>Shell — from the folder ${S.esc(st.folder)} (run on ${st.date || '2026-11-13'}, finished without error)</figcaption><pre tabindex="0"><code>${S.esc(st.commands.join('\n'))}</code></pre></figure>
 <p><strong>For the .NET route:</strong> the C# samples in ${st.cs.map((id) => S.lessonLink(id, ctx2)).join(', ')} compile with the current .NET SDK. They are building blocks, not a finished project.</p>
 <div class="callout callout-warn"><p><strong>What the starter does not give you.</strong> ${S.esc(st.gap)}</p></div>`; })()) : ''}
 ${sec('Starter file structure', `<figure class="code"><figcaption>Structure (Python file | .NET project)</figcaption><pre tabindex="0"><code>${S.esc(p.structure)}</code></pre></figure>`)}
@@ -521,7 +533,7 @@ ${sec('Stretch goals', list(p.stretch, S.esc))}
 ${sec('What to show an employer', `<p>${S.esc(p.evidence)}</p>`)}
 <section class="completion"><h2>Completion</h2><label class="check-row"><input type="checkbox" data-progress-checkbox="project:${p.id}"> I have met every item in the definition of done</label><p class="small muted">Saved in this browser only.</p></section>`;
   return { path, title: p.title, headTitle: `Capstone: ${p.title}`, description: p.requirement, body, crumbs: [['Capstones', 'projects.html'], [`Capstone ${p.n}`, path]], section: 'Capstones', keywords: `${p.requirement} ${p.python} ${p.dotnet}`,
-    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'LearningResource', name: p.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'project', educationalLevel: p.level, image: picture, author: person, publisher: org }] };
+    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'LearningResource', name: p.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, learningResourceType: 'project', educationalLevel: p.level, image: picture, author: person, publisher: org, ...articleDates(S, path) }] };
 }
 
 // ---------- Case studies ----------
@@ -544,24 +556,33 @@ ${emptyState('case studies')}`;
 }
 
 function casePage(S, c) {
-  const path = `cases/${c.id}.html`;
+  const path = `cases/${c.id}.html`, ctx = S.ctxFor(path);
+  // Optional richer fields (SEO-03B): headline, summary (answer first), evidence, design and code are markdown.
+  const mdSec = (id, title, src) => (src ? `<section aria-labelledby="${id}"><h2 id="${id}">${title}</h2>${S.md(src, ctx)}</section>` : '');
+  const chk = S.CASE_CHECKS[c.id], chkText = chk && (chk.text || chk), chkDate = (chk && chk.date) || '13 November 2026';
   const body = `
-<header class="lesson-head"><p class="eyebrow-line">Company case</p><h1>${S.esc(c.company)}: ${S.esc(c.category)}</h1>
-<div class="meta-row"><span class="badge">${S.esc(c.industry)}</span><span class="badge">${c.difficulty}</span><span class="meta">Rebuild effort ${S.esc(c.effort)} (estimate)</span></div>${byline('../')}</header>
+<header class="lesson-head"><p class="eyebrow-line">Company case</p><h1>${S.esc(c.headline || `${c.company}: ${c.category}`)}</h1>
+<div class="meta-row"><span class="badge">${S.esc(c.industry)}</span><span class="badge">${c.difficulty}</span><span class="meta">Rebuild effort ${S.esc(c.effort)} (estimate)</span></div>${byline('../')}${pageDates(S, path)}</header>
+${c.summary ? `<section aria-labelledby="summary" class="case-summary"><h2 id="summary">In short</h2>${S.md(c.summary, ctx)}</section>` : ''}
 <section aria-labelledby="confirmed"><h2 id="confirmed">What the published sources confirm</h2><p>${S.esc(c.confirmed)}</p></section>
-${S.CASE_CHECKS[c.id] ? `<section aria-labelledby="checked"><h2 id="checked">Source check, 13 November 2026</h2><p>${S.esc(S.CASE_CHECKS[c.id])}</p></section>` : ''}
+${chk ? `<section aria-labelledby="checked"><h2 id="checked">Source check, ${S.esc(chkDate)}</h2><p>${S.esc(chkText)}</p></section>` : ''}
 <section aria-labelledby="problem"><h2 id="problem">Business problem and AI concept</h2><dl class="kv"><dt>Problem</dt><dd>${S.esc(c.problem)}</dd><dt>Concept</dt><dd>${S.esc(c.concept)}</dd></dl></section>
+${caseLearn(S, c)}
 <section aria-labelledby="results"><h2 id="results">Reported results</h2><ul class="results">${c.results.map((r) => `<li><p>${S.esc(r.text)}</p><p class="small muted">${S.esc(r.date)}. Caveat: ${S.esc(r.caveat)}</p></li>`).join('')}</ul></section>
+${mdSec('evidence', 'How the results were measured, and their limits', c.evidence)}
 <section aria-labelledby="workflow"><h2 id="workflow">Suggested workflow</h2>
 <div class="callout callout-warn"><p><strong>Written for learning, not the company's system.</strong> This flow shows how you could build something similar. It is not a description of ${S.esc(c.company)}'s private architecture.</p></div>
 <ol class="flow flow-simple">${c.workflow.map((w, i) => `<li class="node"><div class="node-card"><div class="node-head"><span class="node-n" aria-hidden="true">${i + 1}</span><p class="node-title"><span class="sr-only">Step ${i + 1}: </span>${S.esc(w)}</p></div></div></li>`).join('')}</ol></section>
+${mdSec('design', 'Educational architecture, explained', c.design)}
+${mdSec('code', 'Try it in Python and C#', c.code)}
 <section aria-labelledby="tech"><h2 id="tech">Suggested technologies and alternatives</h2>
 <div class="table-wrap stack-on-mobile" tabindex="0" role="region" aria-label="Technology choices"><table><thead><tr><th scope="col">Layer</th><th scope="col">Suggested</th><th scope="col">Alternatives</th></tr></thead><tbody>${c.tech.map(([a, b, d]) => `<tr><th scope="row">${S.esc(a)}</th><td data-label="Suggested">${S.esc(b)}</td><td data-label="Alternatives">${S.esc(d)}</td></tr>`).join('')}</tbody></table></div></section>
 <section aria-labelledby="io"><h2 id="io">Small example</h2><dl class="kv"><dt>Input</dt><dd>${S.esc(c.example.input)}</dd><dt>Output</dt><dd>${S.esc(c.example.output)}</dd></dl></section>
 <section aria-labelledby="repro"><h2 id="repro">Rebuild it yourself</h2><p>${S.esc(c.project)}</p><h3>Definition of done</h3>${list(c.acceptance, S.esc)}<h3>Security and privacy risks</h3>${list(c.risks, S.esc)}</section>
 <section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">The facts and results above come only from these published sources. Each link opens the publisher's own site, which is outside this guide. The note after each link says what the last automatic link check found; "review needed" means a person should open it before relying on it.</p><ul class="refs-list">${c.sources.map((s) => (s.ref && S.SOURCES[s.ref] ? S.sourceItem(s.ref, [s.publisher.includes(',') ? s.publisher.slice(s.publisher.indexOf(',') + 1).trim() : '', s.type].filter(Boolean).join('. ')) : `<li><cite>${S.esc(s.title)}</cite>. <span class="small muted">${S.esc(s.publisher)}. ${S.esc(s.type)}.</span></li>`)).join('')}</ul></section>`;
   return { path, title: `${c.company} case`, description: c.problem, body, crumbs: [['Company cases', 'cases.html'], [c.company, path]], section: 'Company cases', keywords: `${c.industry} ${c.category} ${c.problem}`,
-    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'Article', headline: `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, author: person, publisher: org }] };
+    scripts: ctx.anims ? ['assets/anim.js'] : [],
+    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'Article', headline: c.headline || `${c.company} case study: ${c.category}`, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, about: { '@type': 'Organization', name: c.company }, author: person, publisher: org, ...articleDates(S, path) }] };
 }
 
 // ---------- Hardware ----------
@@ -732,8 +753,24 @@ function authorPage(S) {
 <section aria-labelledby="how-h"><h2 id="how-h">How the guide is made</h2><p>${S.esc(AUTHOR.name)} created and maintains AI &amp; ML Quick Path. Claude, developed by Anthropic, assists with research, drafting, code and maintenance. Automated checks run the code, recalculate the maths and check the outside sources before a change goes live. The full process and its limits, including the fact that no independent expert review has taken place yet, are in the <a href="editorial.html">editorial policy</a>.</p></section>
 ${links.length ? `<section aria-labelledby="links-h"><h2 id="links-h">Links and contact</h2><ul>${links.join('')}</ul></section>` : ''}
 <p><a class="btn btn-primary" href="start.html">Start learning</a></p>`;
-  return { path: 'author.html', modified: '2026-12-02', title: `About the author: ${AUTHOR.name}`, body, crumbs: [['About', 'about.html'], ['Author', 'author.html']], section: 'Reference', keywords: 'author creator founder about who editorial',
+  return { path: 'author.html', title: `About the author: ${AUTHOR.name}`, body, crumbs: [['About', 'about.html'], ['Author', 'author.html']], section: 'Reference', keywords: 'author creator founder about who editorial',
     schema: ({ canonical, org, url }) => [{ '@type': 'ProfilePage', url: canonical, name: `About the author: ${AUTHOR.name}`, inLanguage: 'en', mainEntity: personLd(S, url('author.html'), org) }] };
+}
+
+// Visible publication dates for a page with verified dates (src/data/page-dates.mjs); the same values go into structured data.
+const longDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function pageDates(S, path) {
+  const d = S.PAGE_DATES[path];
+  if (!d) return '';
+  // Not yet live: show only the last content change. No publication date is invented (it is set at release).
+  if (d.pending) return d.modified ? `<p class="small muted">Content last changed <time datetime="${d.modified}">${longDate(d.modified)}</time>.</p>` : '';
+  if (!d.published) return '';
+  return `<p class="small muted">Published on this site <time datetime="${d.published}">${longDate(d.published)}</time>. Content last changed <time datetime="${d.modified}">${longDate(d.modified)}</time>.</p>`;
+}
+function articleDates(S, path) {
+  const d = S.PAGE_DATES[path];
+  if (d && d.pending) return d.modified ? { dateModified: d.modified } : {};
+  return d && d.published ? { datePublished: d.published, dateModified: d.modified } : {};
 }
 
 // The Person node. Its @id is the same on every page: <site>/author#person.
@@ -756,7 +793,7 @@ function editorial(S) {
 <section aria-labelledby="ed-ai"><h2 id="ed-ai">How AI assistance is used</h2><ul><li>Claude helps research topics, draft and edit text, write and fix code, and build the tests.</li><li>Facts must come from the registered sources, and quoted numbers must come from real runs.</li><li>The same automated checks apply to every change, whoever or whatever wrote it: page structure, links, maths, code, accessibility and browser tests.</li><li>No independent subject expert has reviewed the lessons yet.</li></ul></section>
 <section aria-labelledby="ed-errors"><h2 id="ed-errors">Reporting and fixing mistakes</h2><p>If you find a mistake, please report it${email ? ` by email to <a href="mailto:${S.esc(email)}">${S.esc(email)}</a> or` : ''} as a public issue: ${S.sourceLink(ISSUES_SOURCE)}. Confirmed mistakes are fixed, and the lesson's "updated" date changes.</p></section>
 <section aria-labelledby="ed-limits"><h2 id="ed-limits">Limits and review status</h2><ul><li>No independent review by a second subject expert has taken place yet.</li><li>Accessibility is tested automatically in Microsoft Edge and Google Chrome, in light and dark themes; no session with a screen reader has been run.</li><li>Study times are estimates and quick checks are self-checks, not certificates.</li><li>Tools and model versions change quickly; each lesson shows the date it was last reviewed.</li></ul></section>`;
-  return { path: 'editorial.html', modified: '2026-12-02', title: 'Editorial policy', body, crumbs: [['About', 'about.html'], ['Editorial policy', 'editorial.html']], section: 'Reference', keywords: 'editorial policy sources testing code maths ai assistance corrections review' };
+  return { path: 'editorial.html', title: 'Editorial policy', body, crumbs: [['About', 'about.html'], ['Editorial policy', 'editorial.html']], section: 'Reference', keywords: 'editorial policy sources testing code maths ai assistance corrections review' };
 }
 
 function privacy(S) {
@@ -782,7 +819,7 @@ function privacy(S) {
 }
 
 function notFound() {
-  return { path: '404.html', title: 'Page not found', body: '<h1>Page not found</h1><p>The address may have changed. Use search above, or go to the <a href="index.html">welcome page</a> or <a href="lessons.html">all lessons</a>.</p>', crumbs: [] };
+  return { path: '404.html', title: 'Page not found', body: '<h1>Page not found</h1><p>The address may have changed. Use search above, or go to the <a href="/index.html">welcome page</a> or <a href="/lessons.html">all lessons</a>.</p>', crumbs: [] };
 }
 
 // ---------- Cheat sheets (src/data/cheatsheets.mjs) ----------
@@ -798,6 +835,25 @@ function cheatIndex(S) {
 <h2 id="by-topic">By topic</h2>
 <ul class="sim-lab">${topics.map(card).join('')}</ul>`;
   return { path: 'cheatsheets.html', title: 'Cheat sheets', body, crumbs: [['Cheat sheets', 'cheatsheets.html']], section: 'Reference', keywords: 'cheat sheet summary revision formulas one page print' };
+}
+
+// "Practise and apply" block under a cheat sheet (links from src/data/link-map.mjs).
+function cheatRelated(S, c, ctx) {
+  const r = relatedForCheat(S, c);
+  const row = (dt, items) => (items.length ? `<dt>${dt}</dt><dd>${items.join(' · ')}</dd>` : '');
+  return `<section class="cheat-related" aria-labelledby="cr-${S.esc(c.id)}"><h2 id="cr-${S.esc(c.id)}">Practise and apply</h2><dl class="kv">
+${row('Full lessons', r.parts.map((m) => `<a href="${ctx.root}${m.page}">${S.esc(m.title)}</a>`))}
+${row('Try it live', r.sims.map((id) => `<a href="${ctx.root}lessons/${id}.html#live-simulation">${S.esc(S.lessons[id].title)} simulation</a>`))}
+${row('Capstone projects', r.projects.map((p) => `<a href="${ctx.root}projects/${p.id}.html">Capstone ${p.n}: ${S.esc(p.title)}</a>`))}
+${row('Company cases', r.cases.map((k) => `<a href="${ctx.root}cases/${k.id}.html">${S.esc(k.company)}: ${S.esc(k.category)}</a>`))}
+${row('Calculators', S.CALCULATORS.filter((x) => x.related.cheats.includes(c.id)).map((x) => `<a href="${ctx.root}calculators/${x.id}.html">${S.esc(x.short)} calculator</a>`))}
+</dl></section>`;
+}
+// "Learn the concepts behind it" block on a case page.
+function caseLearn(S, c) {
+  const v = CASE_LINKS[c.id]; if (!v) return '';
+  const ctx = S.ctxFor(`cases/${c.id}.html`), p = v.project && S.projectsById[v.project];
+  return `<section aria-labelledby="learn"><h2 id="learn">Learn the concepts behind it</h2><ul>${v.lessons.map((id) => `<li>${S.lessonLink(id, ctx)}</li>`).join('')}${p ? `<li>Rebuild the pattern: <a href="${ctx.root}projects/${p.id}.html">Capstone ${p.n}: ${S.esc(p.title)}</a></li>` : ''}</ul></section>`;
 }
 
 function cheatSheet(S, c) {
@@ -818,7 +874,8 @@ ${v ? `<figure class="cheat-vis vz-fig">${v.svg}<figcaption>${S.esc(v.caption)}<
 <p class="small"><a href="cheatsheets.html">All cheat sheets</a></p>
 <h1>${S.esc(c.title)}</h1>
 <p class="lede">${S.esc(c.intro)} <button type="button" class="btn btn-small" data-print>Print this sheet</button></p>
-<div class="cheat-grid">${panels}</div>`;
+<div class="cheat-grid">${panels}</div>
+${cheatRelated(S, c, ctx)}`;
   return { path, title: c.title, description: `Cheat sheet, ${c.short}: ${c.intro}`, body, crumbs: [['Cheat sheets', 'cheatsheets.html'], [c.short, path]], wide: true, section: 'Reference', keywords: `cheat sheet summary revision ${c.short}` };
 }
 
@@ -907,3 +964,172 @@ function landing(S) {
 <footer class="lp-wrap lp-foot"><span>AI &amp; ML Quick Path</span><a href="about.html">About this guide</a><a href="privacy.html">Privacy</a>${process.env.CONTACT_EMAIL ? '<a href="privacy.html#contact-h">Contact</a>' : ''}<span>Built to be honest: made-up numbers are labelled, and code that was not run says so.</span></footer>`;
   return { path: 'index.html', title: 'AI & ML Quick Path', description: 'A free, plain-language guide to AI and machine learning, with live simulations, pictures, and Python and .NET (C#) examples. No sign-up.', body, landing: true, section: 'Home', keywords: 'ai machine learning free guide start learn' };
 }
+
+// ---------- Practical tutorials (SEO-04A) ----------
+// Metadata in src/data/tutorials.mjs; text in src/content/tutorials/<id>.md (parts "summary" and "body", ## sections).
+function tutorialsIndex(S) {
+  const body = `
+<h1>Practical tutorials</h1>
+<p class="lede">Step-by-step guides that build one complete, working program each, from an empty folder to tested output. Lessons explain the ideas; tutorials show one way to put them into code. Every program is compiled and run by the guide's checks, and every number shown comes from that run. Study times are estimates.</p>
+<ul id="tutorial-list" class="card-list two">${S.TUTORIALS.map((t) => `<li class="card">
+  <p class="card-kicker"><span class="badge">${S.esc(t.language)}</span> ${S.levelBadge(t.level)}</p>
+  <h2 class="card-title"><a href="tutorials/${t.id}.html">${S.esc(t.title)}</a></h2>
+  <p>${S.esc(t.description)}</p>
+  <p class="small muted">About ${S.fmtMinutes(t.minutes)} · ${t.tools.map(S.esc).join(' · ')}</p>
+</li>`).join('')}</ul>`;
+  return { path: 'tutorials.html', title: 'Practical tutorials', description: 'Step-by-step practical AI and machine learning tutorials with complete, tested code.', body, crumbs: [['Tutorials', 'tutorials.html']], wide: true, section: 'Practice',
+    keywords: S.TUTORIALS.map((t) => `${t.title} ${t.language}`).join(' ') };
+}
+
+function tutorialPage(S, t) {
+  const path = `tutorials/${t.id}.html`, ctx = S.ctxFor(path);
+  const parts = S.tutorialParts(t.id);
+  if (!parts.summary || !parts.body) throw new Error(`src/content/tutorials/${t.id}.md: needs the parts "summary" and "body"`);
+  // Every C# and Python block must be copied from the tested programs, so the page cannot drift from what verify:code runs.
+  // The one exception is a block whose title says "not run" (for example an MLflow call that needs a server): it claims no test.
+  for (const [lang, file] of Object.entries(t.example.files)) {
+    const program = new Set(readFileSync(join(S.ROOT, t.example.folder, file), 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+    const fence = new RegExp('^```' + lang + '([^\\n]*)\\n([\\s\\S]*?)^```', 'gm');
+    for (const m of parts.body.matchAll(fence)) for (const l of (/\bnot run\b/.test(m[1]) ? [] : m[2].split('\n').map((x) => x.trim()).filter(Boolean))) {
+      if (!program.has(l)) throw new Error(`src/content/tutorials/${t.id}.md: ${lang} line not found in ${t.example.folder}/${file}: ${l}`);
+    }
+  }
+  // Split into steps at "## " lines outside fenced blocks (diagram groups inside a fence also start with "## ").
+  const sections = [];
+  let fenced = false;
+  for (const line of parts.body.split('\n')) {
+    if (line.startsWith('```')) fenced = !fenced;
+    const h = !fenced && line.match(/^## (.+)$/);
+    if (h) sections.push({ title: h[1].trim(), id: S.slug(h[1].trim()), md: '' });
+    else if (sections.length) sections[sections.length - 1].md += line + '\n';
+  }
+  const run = (S.CODE_STATUS.tutorialExamples || []).find((r) => r.tutorial === t.id);
+  const status = run && run.kind === 'twin'
+    ? (run.run === 'ran' && run.twinIdentical
+      ? `${S.pill({ kind: 'ok', label: 'Python and C# run, same output' })} <span class="small muted">${S.esc(run.date)} by npm run verify:code. Output on this page ${run.sameOutput ? 'matches the run' : '<strong>differs from the run: needs checking</strong>'}.</span>`
+      : `${S.pill({ kind: 'warn', label: 'Not verified' })} <span class="small muted">The Python program or its C# twin did not run with the same output.</span>`)
+    : run && run.result === 'compiled' && run.run === 'ran'
+    ? `${S.pill({ kind: 'ok', label: 'C# compiled and run' })} <span class="small muted">${S.esc(run.date)} by npm run verify:code${Object.keys(run.packages || {}).length ? ', ' + Object.entries(run.packages).map(([n, v]) => `${S.esc(n)} ${S.esc(v)}`).join(', ') : ''}. Output on this page ${run.sameOutput ? 'matches the run' : '<strong>differs from the run: needs checking</strong>'}.</span>`
+    : `${S.pill({ kind: 'warn', label: 'Not verified' })} <span class="small muted">Run npm run verify:code to compile and run the program.</span>`;
+  const rel = t.related;
+  const row = (dt, items) => (items.length ? `<dt>${dt}</dt><dd>${items.join(' · ')}</dd>` : '');
+  const body = `
+<header class="lesson-head"><p class="eyebrow-line">Practical tutorial</p><h1>${S.esc(t.title)}</h1>
+<div class="meta-row"><span class="badge">${S.esc(t.language)}</span>${S.levelBadge(t.level)}<span class="meta">About ${S.fmtMinutes(t.minutes)} (estimate)</span></div>
+${byline(ctx.root)}${pageDates(S, path)}
+<p class="code-status">${status}</p></header>
+<section aria-labelledby="summary" class="case-summary"><h2 id="summary">In short</h2>${S.md(parts.summary, ctx)}</section>
+<section aria-labelledby="learn"><h2 id="learn">What you will learn and need</h2>
+<h3>You will learn to</h3>${list(t.objectives, S.esc)}
+<h3>Before you start</h3><ul>${t.knowledge.map((k) => `<li>${S.esc(k)}</li>`).join('')}${t.prereqs.map((id) => `<li>Lesson: ${S.lessonLink(id, ctx)}</li>`).join('')}</ul>
+<h3>Tools (versions this guide was run with)</h3>${list(t.tools, S.esc)}
+<nav aria-label="Steps in this tutorial"><h3>Steps</h3><ol>${sections.map((s) => `<li><a href="#${s.id}">${S.esc(s.title)}</a></li>`).join('')}</ol></nav></section>
+${sections.map((s) => `<section aria-labelledby="${s.id}"><h2 id="${s.id}">${S.esc(s.title)}</h2>${S.md(s.md, ctx)}</section>`).join('\n')}
+<section aria-labelledby="related"><h2 id="related">Related pages</h2><dl class="kv">
+${row('Lessons', rel.lessons.map((id) => S.lessonLink(id, ctx)))}
+${row('Try it live', rel.sims.map(([label, href]) => `<a href="${ctx.root}${href}">${S.esc(label)}</a>`))}
+${row('Capstone projects', rel.projects.map((id) => `<a href="${ctx.root}projects/${id}.html">Capstone ${S.projectsById[id].n}: ${S.esc(S.projectsById[id].title)}</a>`))}
+${row('Cheat sheets', rel.cheats.map((id) => { const c = S.CHEATSHEETS.find((x) => x.id === id); return `<a href="${ctx.root}cheat-${id}.html">${S.esc(c.short)} cheat sheet</a>`; }))}
+${row('Calculators', S.CALCULATORS.filter((x) => x.related.tutorials.includes(t.id)).map((x) => `<a href="${ctx.root}calculators/${x.id}.html">${S.esc(x.title)}</a>`))}
+</dl></section>
+<section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">Official documentation and references used to check this tutorial. Each link opens an outside site, which is not part of this guide. The code and numbers on this page come from the program in this guide, not from these sources.</p><ul class="refs-list">${t.sources.map((id) => S.sourceItem(id)).join('')}</ul></section>`;
+  return { path, title: t.title, description: t.description, body, crumbs: [['Tutorials', 'tutorials.html'], [t.title, path]], section: 'Tutorials',
+    keywords: `${t.description} ${t.objectives.join(' ')}`,
+    scripts: ctx.anims ? ['assets/anim.js'] : [],
+    schema: ({ canonical, desc, org, picture, person }) => [{ '@type': 'TechArticle', headline: t.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, image: picture, educationalLevel: t.level, timeRequired: `PT${t.minutes}M`, author: person, publisher: org, ...articleDates(S, path) }] };
+}
+
+// ---------- calculators (SEO-05A, SEO-05B) ----------
+// The form and a worked result for the default inputs are rendered here from public/assets/calc-logic.js, the same
+// file that public/assets/calc.js runs in the browser, so the page reads correctly without JavaScript.
+function calculatorsIndex(S) {
+  const body = `
+<h1>AI calculators</h1>
+<p class="lede">Small calculators for questions that come up when you plan an AI system. Each one shows its formula, its assumptions and worked examples, and runs entirely in your browser: nothing you type is sent anywhere or stored.</p>
+<ul id="calculator-list" class="card-list two">${S.CALCULATORS.map((c) => `<li class="card">
+  <p class="card-kicker"><span class="badge">Calculator</span> ${S.levelBadge(c.level)}</p>
+  <h2 class="card-title"><a href="calculators/${c.id}.html">${S.esc(c.title)}</a></h2>
+  <p>${S.esc(c.description)}</p>
+</li>`).join('')}</ul>
+<p class="small muted">Every result is an estimate. Each calculator page says what it includes and what it leaves out.</p>`;
+  return { path: 'calculators.html', title: 'AI calculators', description: 'Free AI calculators for GPU memory, LoRA fine-tuning, forecast error, embedding storage and classification metrics, with formulas, assumptions and worked examples. Runs in your browser.', body, crumbs: [['Calculators', 'calculators.html']], wide: true, section: 'Practice',
+    keywords: S.CALCULATORS.map((c) => `${c.title} ${c.description}`).join(' ') };
+}
+
+function calcField(S, id, f) {
+  const fid = `c-${id}-${f.id}`, desc = [f.hint ? `${fid}-hint` : '', `${fid}-err`].filter(Boolean).join(' ');
+  const hint = f.hint ? `<p class="calc-hint small muted" id="${fid}-hint">${S.esc(f.hint)}</p>` : '';
+  const err = `<p class="calc-err" id="${fid}-err" hidden></p>`;
+  const unit = f.unit ? ` <span class="calc-unit">(${S.esc(f.unit)})</span>` : '';
+  if (f.type === 'list') return `<div class="calc-field calc-wide"><label for="${fid}">${S.esc(f.label)}${unit}</label><textarea id="${fid}" name="${f.id}" rows="3" spellcheck="false" autocomplete="off"${f.optional ? '' : ' required'} aria-describedby="${desc}">${S.esc(f.def)}</textarea>${hint}${err}</div>`;
+  if (f.type === 'range') return `<div class="calc-field calc-wide calc-range"><label for="${fid}">${S.esc(f.label)}: <output for="${fid}" class="calc-range-value">${S.esc(String(f.def.toFixed(2)))}</output></label><input type="range" id="${fid}" name="${f.id}" value="${f.def}" min="${f.min}" max="${f.max}" step="${f.step}" aria-describedby="${desc}">${hint}${err}</div>`;
+  if (f.type === 'check') return `<div class="calc-field calc-check"><input type="checkbox" id="${fid}" name="${f.id}"${f.def ? ' checked' : ''} aria-describedby="${desc}"><label for="${fid}">${S.esc(f.label)}</label>${hint}${err}</div>`;
+  if (f.type === 'select') return `<div class="calc-field"><label for="${fid}">${S.esc(f.label)}${unit}</label><select id="${fid}" name="${f.id}" aria-describedby="${desc}">${f.options.map((o) => `<option value="${S.esc(String(o[0]))}"${String(o[0]) === String(f.def) ? ' selected' : ''}>${S.esc(o[1])}</option>`).join('')}</select>${hint}${err}</div>`;
+  return `<div class="calc-field"><label for="${fid}">${S.esc(f.label)}${unit}</label><input type="number" id="${fid}" name="${f.id}" value="${f.def}" min="${f.min}" max="${f.max}" step="${f.int ? 1 : 'any'}" inputmode="${f.int ? 'numeric' : 'decimal'}" required aria-describedby="${desc}">${hint}${err}</div>`;
+}
+
+function calculatorWidget(S, c, defId = c.id) {
+  const def = S.CALC.defs[defId], fields = def.fields, cid = defId;
+  const plain = fields.filter((f) => !f.group).map((f) => calcField(S, cid, f)).join('');
+  const groupIds = [...new Set(fields.filter((f) => f.group).map((f) => f.group))];
+  const groups = groupIds.map((g) => {
+    const fs = fields.filter((f) => f.group === g);
+    const legend = def.groupLegends && def.groupLegends[g] ? def.groupLegends[g] : g === 'kv' ? 'Advanced: KV-cache estimate (from the model configuration)' : `Target matrix group ${g.slice(1)}`;
+    return `<fieldset class="calc-group${g === 'kv' ? ' calc-adv' : ''}"><legend>${S.esc(legend)}</legend><div class="calc-grid">${fs.map((f) => calcField(S, cid, f)).join('')}</div></fieldset>`;
+  }).join('');
+  const out = S.CALC.run(cid, S.CALC.defaults(def));
+  if (!out.ok) throw new Error(`calculator ${cid}: the default inputs do not validate: ${JSON.stringify(out.errors)}`);
+  // Presets may come in groups: entry [label, values, group] with def.presetLabels[group]; data-preset is the index in def.presets.
+  const labels = def.presetLabels || [def.presetLabel];
+  const presets = labels.map((label, g) => {
+    const items = def.presets.map((p, i) => [p, i]).filter(([p]) => (p[2] || 0) === g);
+    return items.length ? `<div class="calc-presets" role="group" aria-labelledby="c-${cid}-presets${g}"><p class="calc-presets-label" id="c-${cid}-presets${g}">${S.esc(label)}:</p>${items.map(([p, i]) => `<button type="button" class="btn btn-small" data-preset="${i}">${S.esc(p[0])}</button>`).join('')}</div>` : '';
+  }).join('');
+  // Result tables (one or several): rows may start with a row header (confusion matrix axes).
+  const tables = (list) => { const ts = [].concat(list || []); return `<div class="calc-table-wrap"${ts.length ? '' : ' hidden'}>${ts.map((t) => `<div class="table-wrap"><table class="calc-table${t.cls ? ' ' + t.cls : ''}"><caption>${S.esc(t.caption)}</caption><thead><tr>${t.head.map((h) => `<th scope="col">${S.esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((x, i) => (t.rowHeads && i === 0 ? `<th scope="row">${S.esc(x)}</th>` : `<td>${S.esc(x)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}</div>`; };
+  return `<section class="calc" data-calc="${cid}" aria-labelledby="calc-h-${cid}"><h2 id="calc-h-${cid}">${S.esc(def.modeTitle || 'Calculator')}</h2>
+<p class="small muted">Runs in your browser. Nothing you type is sent anywhere or saved.</p>
+<div class="calc-layout">
+<form class="calc-form" hidden novalidate aria-label="${S.esc(def.name)}: inputs">
+${presets}<div class="calc-grid">${plain}</div>${groups}
+<div class="calc-actions"><button type="button" class="btn" data-calc-reset>Reset</button><button type="button" class="btn btn-primary" data-calc-copy>Copy result</button></div>
+</form>
+<div class="calc-results" aria-labelledby="calc-res-h-${cid}">
+<h3 class="calc-result-title" id="calc-res-h-${cid}">Worked result for the default inputs</h3>
+<p class="calc-inputs small muted">${out.view.inputs.map(S.esc).join('; ')}</p>
+<p class="calc-verdict" role="status" aria-live="polite" data-status="${out.view.status}">${S.esc(out.view.verdict)}</p>
+<div class="calc-bars" hidden></div>
+<dl class="calc-rows">${out.view.rows.map((r) => `<div><dt>${S.esc(r[0])}</dt><dd>${S.esc(r[1])}</dd></div>`).join('')}</dl>
+${tables(out.view.table)}
+<p class="calc-caveat small">${S.esc(out.view.caveat)}</p>
+<p class="calc-copy-status small" role="status" aria-live="polite"></p>
+</div></div></section>`;
+}
+
+function calculatorPage(S, c) {
+  const path = `calculators/${c.id}.html`, ctx = S.ctxFor(path);
+  const parts = S.calculatorParts(c.id);
+  if (!parts.summary || !parts.body) throw new Error(`src/content/calculators/${c.id}.md: needs the parts "summary" and "body"`);
+  const rel = c.related, row = (dt, items) => (items.length ? `<dt>${dt}</dt><dd>${items.join(' · ')}</dd>` : '');
+  const others = S.CALCULATORS.filter((x) => x.id !== c.id);
+  const body = `
+<header class="lesson-head"><p class="eyebrow-line">Calculator</p><h1>${S.esc(c.title)}</h1>
+<div class="meta-row"><span class="badge">Runs in your browser</span>${S.levelBadge(c.level)}</div>
+${byline(ctx.root)}${pageDates(S, path)}</header>
+<section aria-labelledby="summary" class="case-summary"><h2 id="summary">In short</h2>${S.md(parts.summary, ctx)}</section>
+${calculatorWidget(S, c)}${(c.modes || []).map((m) => calculatorWidget(S, c, m)).join('')}
+${S.md(parts.body, ctx)}
+<section aria-labelledby="related"><h2 id="related">Related pages</h2><dl class="kv">
+${row('Lessons', rel.lessons.map((id) => S.lessonLink(id, ctx)))}
+${row('Tutorials', rel.tutorials.map((id) => `<a href="${ctx.root}tutorials/${id}.html">${S.esc(S.tutorialsById[id].title)}</a>`))}
+${row('Capstone projects', rel.projects.map((id) => `<a href="${ctx.root}projects/${id}.html">Capstone ${S.projectsById[id].n}: ${S.esc(S.projectsById[id].title)}</a>`))}
+${row('Cheat sheets', rel.cheats.map((id) => { const x = S.CHEATSHEETS.find((y) => y.id === id); return `<a href="${ctx.root}cheat-${id}.html">${S.esc(x.short)} cheat sheet</a>`; }))}
+${row('Other calculators', others.map((x) => `<a href="${ctx.root}calculators/${x.id}.html">${S.esc(x.short)}</a>`))}
+</dl></section>
+<section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">Official documentation and papers used to check the formulas. Each link opens an outside site, which is not part of this guide. The worked numbers come from the calculator's own code, which automated tests check.</p><ul class="refs-list">${c.sources.map((id) => S.sourceItem(id)).join('')}</ul></section>`;
+  return { path, title: c.title, description: c.description, body, crumbs: [['Calculators', 'calculators.html'], [c.short, path]], section: 'Calculators',
+    keywords: `${c.description} ${parts.summary.slice(0, 400)}`,
+    scripts: ['assets/calc-logic.js', 'assets/calc.js', ...(ctx.anims ? ['assets/anim.js'] : [])],
+    schema: ({ canonical, desc, org, person }) => [{ '@type': 'WebApplication', name: c.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, applicationCategory: 'EducationalApplication', operatingSystem: 'Any (runs in a web browser)', browserRequirements: 'Requires JavaScript for live results', author: person, publisher: org, ...articleDates(S, path) }] };
+}
+

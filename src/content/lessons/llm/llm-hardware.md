@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Explain what a GPU and CUDA are, check which device your code uses, load a model onto a GPU, estimate whether it fits and how fast it can write, and fix the usual out-of-memory problems.
 prereqs: s-setup, llm-how
 reviewed: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-01
 evidence: A one-page hardware note for your own machine: its processor, GPU and memory, which model sizes and precisions fit, and a measured tokens-per-second figure for one model.
 code: Python fit-check arithmetic executed 2026-11-24 (fit_check.py); PyTorch, Hugging Face and runner commands not run (no GPU in the build environment); C# fit check ran; the two GPU device samples compiled and ran on their CPU path only (no GPU in the build environment)
 ---
@@ -229,6 +229,8 @@ note: Most problems are one of these.
 - Does memory fit? | Compare weights, cache and working space with VRAM | warn
 - Is the GPU busy? | Watch use while it runs; fix the data or batch size | output
 ```
+
+To check a model of your own, the [LLM GPU memory calculator](calculator:llm-vram-calculator) adds weights, quantization metadata, KV cache and a runtime allowance, and compares the total with your GPU in GB and GiB.
 
 ## Live simulation
 Try the two sums above on your own numbers: pick a model size, the bits per weight, the length of the conversation and the GPU, and see whether it fits and how fast it could write.

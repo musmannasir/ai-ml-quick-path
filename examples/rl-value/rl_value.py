@@ -1,4 +1,5 @@
-"""Value methods on a five-state corridor: Monte Carlo and temporal-difference estimates, then Q-learning and SARSA.
+"""Value methods on a five-state corridor: Monte Carlo and temporal-difference estimates, Q-learning and SARSA,
+then value iteration and policy iteration (which need a model of the corridor).
 
 States 0 to 4, the agent starts at 0 and the only reward (+1) comes on reaching state 4. Discount 0.9.
 Exploration uses a small repeatable random generator, so the numbers repeat and match the C# version.
@@ -44,3 +45,34 @@ def run(on_policy):
 for name, flag in (("Q-learning", False), ("SARSA", True)):
     Q = run(flag)
     print("%-10s value of 'right' in states 0 to 3: %s   best action in each: %s" % (name, " ".join("%.3f" % Q[s][1] for s in range(4)), "".join("R" if Q[s][1] >= Q[s][0] else "L" for s in range(4))))
+
+# 3. With a model (we know where each move leads and what it pays), plan instead of learn.
+#    Bellman optimality update: V(s) = max over actions of (reward + gamma * V(next state)); state 4 is the end, value 0.
+def step(s, a):                                              # the model: next state and reward for action a in state s
+    s2 = max(0, s - 1) if a == 0 else s + 1
+    return s2, (1.0 if s2 == 4 else 0.0)
+def backup(V, s, a):
+    s2, r = step(s, a)
+    return r + gamma * (0.0 if s2 == 4 else V[s2])
+V = [0.0] * 5
+for sweep in range(1, 6):                                    # value iteration: every sweep uses the previous sweep's values
+    new = V[:]
+    for s in range(4):
+        new[s] = max(backup(V, s, 0), backup(V, s, 1))
+    changed = max(abs(new[s] - V[s]) for s in range(4))
+    V = new
+    print("value iteration sweep %d: %s   largest change %.3f" % (sweep, " ".join("%.3f" % v for v in V[:4]), changed))
+
+policy, history = [0, 0, 0, 0], []                           # policy iteration: start with "always left"
+while True:
+    history.append("".join("R" if a else "L" for a in policy))
+    V = [0.0] * 5
+    for _ in range(100):                                     # evaluate the current policy
+        for s in range(4):
+            V[s] = backup(V, s, policy[s])
+    # improve: in each state take the action with the best backup; on a tie keep the current action
+    better = [max((0, 1), key=lambda a: (backup(V, s, a), a == policy[s])) for s in range(4)]
+    if better == policy:
+        break
+    policy = better
+print("policy iteration: %s (stable after %d improvements); values %s" % (" -> ".join(history), len(history) - 1, " ".join("%.3f" % v for v in V[:4])))

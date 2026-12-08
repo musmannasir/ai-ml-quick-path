@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Run an open-weight model locally, understand quantization and memory needs, and call the local model from Python and .NET through the same interfaces used for hosted models.
 prereqs: llm-how
 reviewed: 2026-11-02
-updated: 2026-11-30
+updated: 2026-12-01
 evidence: A local model answering through both a Python and a C# client, with memory use and tokens per second noted for two quantization levels.
 code: Python memory arithmetic executed 2026-11-02 (memory_estimate.py); local model calls not run (no model runner in the build environment)
 ---
@@ -147,6 +147,8 @@ note: A made-up sentence.
 - New requests join the batch as others finish
 - GPU stays busy
 ```
+
+Whether running a model yourself is cheaper than paying an API per token depends on your volume, hardware and upkeep; the tutorial [Local LLM vs cloud API: a cost and break-even guide](tutorial:local-llm-vs-cloud-api-cost) works it out step by step with tested code.
 
 ## Python example
 Memory for an 8-billion-parameter model by precision:

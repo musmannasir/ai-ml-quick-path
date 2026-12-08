@@ -2,9 +2,11 @@
 //   npx playwright install chromium   (first time only)
 //   node tests/e2e.mjs                (writes qa/e2e-results.json and qa/screenshots/)
 import { createRequire } from 'node:module';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PAGE_DATES } from '../src/data/page-dates.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -15,11 +17,22 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const QA = join(ROOT, 'qa');
 mkdirSync(join(QA, 'screenshots'), { recursive: true });
-const url = (p) => { const [f, h] = p.split('#'); return pathToFileURL(join(DIST, f)).href + (h ? '#' + h : ''); };
+// The 404 page is only ever served by a host, at any depth, and uses root-absolute links (REL-01A.2), so it is opened through
+// a tiny static server rooted at dist/ that answers a missing address with 404.html and status 404, like Cloudflare and IIS.
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon', '.png': 'image/png', '.txt': 'text/plain' };
+const server = createServer((req, res) => {
+  const f = join(DIST, decodeURIComponent(req.url.split('?')[0]));
+  const found = f.startsWith(DIST) && existsSync(f) && statSync(f).isFile();
+  res.writeHead(found ? 200 : 404, { 'Content-Type': TYPES[found ? extname(f) : '.html'] || 'application/octet-stream' });
+  res.end(readFileSync(found ? f : join(DIST, '404.html')));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const HTTP = `http://127.0.0.1:${server.address().port}`;
+const url = (p) => { const [f, h] = p.split('#'); return (f === '404.html' ? `${HTTP}/404.html` : pathToFileURL(join(DIST, f)).href) + (h ? '#' + h : ''); };
 const ALL = (function walk(d, pre = '') { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p, pre + f + '/') : f.endsWith('.html') ? [pre + f] : []; }); })(DIST).sort();
 const ML_LESSONS = (readFileSync(join(DIST, 'start.html'), 'utf8').match(/data-group="ml"[\s\S]*?data-progress-ids="([^"]+)"/) || [, ''])[1].split(' ').length;   // Part 3 size, read from the built sidebar
 const LESSONS = ALL.filter((p) => /^lessons\/[^/]+\.html$/.test(p)).length;   // read from dist/, not typed
-const KEY = ['index.html', 'start.html', 'cheatsheets.html', 'cheat-ml.html', 'lessons.html', 'plan.html', 'roles.html', 'roadmaps.html', 'solve.html', 'maths.html', 'simulations.html', 'part-1-start.html', 'part-3-ml.html', 'part-5-llms.html', 'part-7-production.html', 'projects.html', 'projects/c04-rag-assistant.html', 'cases.html', 'cases/klarna.html', 'hardware.html', 'glossary.html', 'assessment.html', 'progress.html', 'about.html', 'author.html', 'editorial.html', 'lessons/app-rag.html', 'lessons/dl-transformers.html', 'lessons/llm-train-laptop.html', 'lessons/ml-classification.html', 'lessons/ops-architecture.html', 'lessons/app-agents.html', 'lessons/s-setup.html'];
+const KEY = ['index.html', 'start.html', 'cheatsheets.html', 'cheat-ml.html', 'lessons.html', 'plan.html', 'roles.html', 'roadmaps.html', 'solve.html', 'maths.html', 'simulations.html', 'part-1-start.html', 'part-3-ml.html', 'part-5-llms.html', 'part-7-production.html', 'projects.html', 'projects/c04-rag-assistant.html', 'cases.html', 'cases/klarna.html', 'hardware.html', 'glossary.html', 'assessment.html', 'progress.html', 'about.html', 'author.html', 'editorial.html', 'lessons/app-rag.html', 'lessons/dl-transformers.html', 'lessons/llm-train-laptop.html', 'lessons/ml-classification.html', 'lessons/ops-architecture.html', 'lessons/app-agents.html', 'lessons/s-setup.html', 'tutorials.html', 'tutorials/mlnet-time-series-forecasting.html', 'tutorials/local-llm-vs-cloud-api-cost.html', 'tutorials/generative-ai-project-lifecycle.html', 'tutorials/model-versioning-and-registry.html', 'tutorials/causal-inference-ab-testing.html', 'calculators.html', 'calculators/llm-vram-calculator.html', 'calculators/lora-parameter-calculator.html', 'calculators/forecast-error-calculator.html', 'calculators/embedding-storage-calculator.html', 'calculators/classification-metrics-calculator.html'];
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 
 const results = [];
@@ -31,7 +44,7 @@ const channelArg = process.argv.find((a) => a.startsWith('--channel='));
 const channel = (channelArg ? channelArg.slice('--channel='.length) : process.env.PW_CHANNEL) || '';
 const browser = await chromium.launch(channel ? { channel } : {});
 async function newPage(opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: opts.width || 1280, height: opts.height || 900 }, colorScheme: opts.scheme || 'light', reducedMotion: opts.reducedMotion || 'no-preference', acceptDownloads: true });
+  const ctx = await browser.newContext({ viewport: { width: opts.width || 1280, height: opts.height || 900 }, colorScheme: opts.scheme || 'light', reducedMotion: opts.reducedMotion || 'no-preference', acceptDownloads: true, ...(opts.permissions ? { permissions: opts.permissions } : {}) });
   if (opts.blockStorage) await ctx.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; Storage.prototype.getItem = () => { throw new Error('blocked'); }; });
   const page = await ctx.newPage();
   page.errors = [];
@@ -184,8 +197,10 @@ for (const w of [320, 390, 768]) {
     if (how === 'escape') await page.keyboard.press('Escape');
     if (how === 'scrim') await page.mouse.click(w - 5, 400);
     if (how === 'button') await page.click('#sidebar-toggle');
-    await page.waitForTimeout(260);
-    const closed = await state();
+    // The close transition takes 0.2 s; under load a fixed wait measured the drawer mid-slide (SEO-04B). Wait for the end
+    // state for up to 1.5 s instead; the closed-state condition itself is unchanged.
+    let closed = await state();
+    for (let t = 0; t < 30 && !closedOk(closed); t++) { await page.waitForTimeout(50); closed = await state(); }
     if (!closedOk(closed)) { ok = false; detail = `${how}: after close ${JSON.stringify(closed)}`; }
   }
   const focused = await page.evaluate(() => document.activeElement.id);
@@ -1183,6 +1198,276 @@ for (const w of [320, 390, 768]) {
   await page.context().close();
 }
 
+// 12y. Contextual links (SEO-02 M5): Related resources, cheat sheet "Practise and apply", case and capstone links
+{
+  const page = await newPage({ width: 1440 });
+  const opens = (hrefs) => hrefs.filter((h) => !existsSync(fileURLToPath(h.split('#')[0])));
+  await page.goto(url('lessons/llm-finetune.html')); await page.waitForTimeout(150);
+  const rel = await page.evaluate(() => {
+    const n = document.querySelector('nav[aria-labelledby="rel-h"]'); if (!n) return null;
+    const groups = Object.fromEntries([...n.querySelectorAll('h3')].map((h) => [h.textContent, [...h.nextElementSibling.querySelectorAll('a')].map((a) => a.getAttribute('href'))]));
+    return { inRail: !!n.closest('#lesson-rail'), title: n.querySelector('h2').textContent, groups, all: [...n.querySelectorAll('a')].map((a) => a.href) };
+  });
+  const g = rel ? rel.groups : {};
+  expect('Related resources: the lesson side panel lists cheat sheets, capstones and company cases within their limits (3, 2, 3), plus its calculators (SEO-05A)',
+    !!rel && rel.inRail && rel.title === 'Related resources' && Object.keys(g).join() === 'Quick reference,Capstone projects,Company cases,Calculators'
+    && g['Calculators'].every((h) => /^\.\.\/calculators\/[a-z-]+\.html$/.test(h))
+    && g['Quick reference'].length >= 1 && g['Quick reference'].length <= 3 && g['Quick reference'].every((h) => /^\.\.\/cheat-[a-z-]+\.html$/.test(h))
+    && g['Capstone projects'].length <= 2 && g['Capstone projects'].includes('../projects/c08-lora-finetune.html') && g['Company cases'].includes('../cases/indeed.html'), JSON.stringify(g));
+  expect('Related resources: every link opens a page that exists', rel && !opens(rel.all).length, rel ? opens(rel.all).join(',') : 'missing');
+  const kb = await page.evaluate(() => { const n = document.querySelector('nav[aria-labelledby="rel-h"]'); const s = n.querySelector('summary'); s.focus(); const okS = document.activeElement === s; s.click(); const closed = !n.querySelector('details').open; s.click(); const a = n.querySelector('a'); a.focus(); return okS && closed && document.activeElement === a && n.querySelector('details').open; });
+  expect('Related resources: the card opens and closes from its heading, and its links take keyboard focus', kb, String(kb));
+  await page.goto(url('cheat-deep-learning.html')); await page.waitForTimeout(150);
+  const cr = await page.evaluate(() => { const s = document.querySelector('.cheat-related'); return s && { h: s.querySelector('h2').textContent, dts: [...s.querySelectorAll('dt')].map((d) => d.textContent), live: [...s.querySelectorAll('a')].filter((a) => a.getAttribute('href').endsWith('#live-simulation')).map((a) => a.getAttribute('href')), all: [...s.querySelectorAll('a')].map((a) => a.href) }; });
+  expect('Cheat sheet "Practise and apply": part, simulations (reinforcement learning first), capstones and company cases, all existing',
+    !!cr && cr.h === 'Practise and apply' && cr.dts.join() === 'Full lessons,Try it live,Capstone projects,Company cases' && cr.live.length <= 4 && cr.live[0] === 'lessons/dl-rl.html#live-simulation' && !opens(cr.all).length, JSON.stringify(cr && { dts: cr.dts, live: cr.live }));
+  await page.goto(url('cases/indeed.html'));
+  const cl = await page.evaluate(() => [...document.querySelectorAll('#learn + ul a')].map((a) => a.getAttribute('href')));
+  await page.goto(url('projects/c04-rag-assistant.html'));
+  const pc = await page.evaluate(() => [...document.querySelectorAll('#companies-using-a-similar-pattern + ul a')].map((a) => a.getAttribute('href')));
+  expect('Case and capstone pages link each other and the lessons behind the case', cl.join() === '../lessons/llm-finetune.html,../lessons/app-evals.html,../projects/c08-lora-finetune.html' && pc.includes('../cases/morgan-stanley.html'), JSON.stringify({ cl, pc }));
+  const bad = [];
+  for (const p of ['lessons/llm-finetune.html', 'cheat-deep-learning.html', 'part-4-deep-learning.html']) for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 800 }); await page.goto(url(p)); if (!(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))) bad.push(`${p}@${w}`); }
+  expect('Contextual link blocks: no sideways scrolling at 320, 390 and 1280 px', !bad.length, bad.join(','));
+  await page.context().close();
+}
+
+// 12b. Practical tutorials (SEO-04A/04B): index, page structure, pending-publication dates, verified-code pill, links in both
+// directions, layout and keyboard.
+{
+  const TUTS = [
+    { path: 'tutorials/mlnet-time-series-forecasting.html', pill: 'C# compiled and run', back: [['lessons/ml-timeseries.html', 2], ['projects/c02-forecast.html', 1]] },
+    { path: 'tutorials/local-llm-vs-cloud-api-cost.html', pill: 'Python and C# run, same output', back: [['lessons/llm-local.html', 2], ['projects/c07-local-assistant.html', 1], ['tutorials/generative-ai-project-lifecycle.html', 1]] },
+    { path: 'tutorials/generative-ai-project-lifecycle.html', pill: 'Python and C# run, same output', back: [['lessons/s-lifecycle.html', 2], ['projects/c04-rag-assistant.html', 1], ['tutorials/local-llm-vs-cloud-api-cost.html', 1]] },
+    { path: 'tutorials/model-versioning-and-registry.html', pill: 'Python and C# run, same output', back: [['lessons/ops-mlops.html', 2], ['projects/c01-churn.html', 1], ['tutorials/causal-inference-ab-testing.html', 1]] },
+    { path: 'tutorials/causal-inference-ab-testing.html', pill: 'Python and C# run, same output', back: [['lessons/ml-causal.html', 2], ['tutorials/model-versioning-and-registry.html', 1]] },
+  ];
+  const page = await newPage({ width: 1280 });
+  await page.goto(url('tutorials.html'));
+  const idx = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, cards: [...document.querySelectorAll('#tutorial-list .card-title a')].map((a) => a.getAttribute('href')),
+    nav: [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === 'tutorials.html') }));
+  expect('Tutorials index: one h1, a card per tutorial and a sidebar link', idx.h1 === 1 && idx.cards.slice().sort().join() === TUTS.map((t) => t.path).sort().join() && idx.nav, JSON.stringify(idx));
+  const backMissing = [];
+  for (const T of TUTS) {
+    await page.goto(url(T.path));
+    const tp = await page.evaluate(() => {
+      const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => { const j = JSON.parse(s.textContent); return j['@graph'] || [j]; });
+      const art = ld.find((n) => n['@type'] === 'TechArticle') || {}, crumbs = ld.find((n) => n['@type'] === 'BreadcrumbList');
+      const steps = [...document.querySelectorAll('nav[aria-label="Steps in this tutorial"] a')].map((a) => a.getAttribute('href'));
+      return { h1: document.querySelectorAll('h1').length, h1text: document.querySelector('h1').textContent, headline: art.headline, hasLd: ld.length > 0, pub: art.datePublished, mod: art.dateModified,
+        times: [...document.querySelectorAll('header time')].map((t) => t.getAttribute('datetime')), crumbs: !!crumbs, text: document.querySelector('header time')?.closest('p, div, header')?.textContent || '',
+        steps: steps.length, missing: steps.filter((h) => !document.getElementById(h.slice(1))), summaryFirst: document.querySelector('main section h2')?.id === 'summary',
+        pill: document.querySelector('.code-status .pill')?.textContent || '', pre: [...document.querySelectorAll('figure.code pre')].every((p) => p.tabIndex === 0) };
+    });
+    // Dates follow PAGE_DATES: a pending page shows one date (last change) and has no datePublished; a published page shows
+    // "Published on this site" and the last change, equal to datePublished and dateModified (REL-01B.1).
+    const D = PAGE_DATES[T.path] || {};
+    const datesOk = D.published
+      ? tp.times.length === 2 && tp.times[0] === D.published && tp.times[1] === D.modified && /Published on this site/.test(tp.text) && (!tp.headline || (tp.pub === D.published && tp.mod === D.modified))
+      : tp.times.length === 1 && !/Published on this site/.test(tp.text) && (!tp.headline || (tp.pub === undefined && tp.mod === tp.times[0]));
+    expect(`Tutorial ${T.path}: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (${D.published ? 'published ' + D.published : 'publication pending'})`, tp.h1 === 1 && (!tp.headline || (tp.h1text === tp.headline && tp.crumbs)) && tp.summaryFirst && datesOk, JSON.stringify(tp));
+    expect(`Tutorial ${T.path}: every step link reaches its section, code blocks take keyboard focus, verified-code pill`, tp.steps >= 10 && !tp.missing.length && tp.pre && tp.pill === T.pill, JSON.stringify({ steps: tp.steps, missing: tp.missing, pill: tp.pill }));
+    for (const [from, n] of T.back) {
+      await page.goto(url(from));
+      const href = '../' + T.path;
+      const c = await page.evaluate((h) => document.querySelectorAll(`a[href="${h}"]`).length, href);
+      if (c < n) backMissing.push(`${from} -> ${T.path}: ${c}`);
+    }
+  }
+  expect('Tutorials are linked back from their lessons (text and side panel), capstones and related tutorials', !backMissing.length, backMissing.join(', '));
+  await page.context().close();
+  const wide = [];
+  for (const T of TUTS) for (const [w, sch] of [[320, 'dark'], [390, 'light'], [1920, 'light'], [1280, 'dark']]) {
+    const pg = await newPage({ width: w, scheme: sch }); await pg.goto(url(T.path));
+    const r = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth - document.documentElement.clientWidth, wide: [...document.querySelectorAll('figure.code, .table-wrap, figure.diagram')].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length }));
+    if (r.sw > 0 || r.wide) wide.push(`${T.path} ${w}${sch}:${JSON.stringify(r)}`);
+    await pg.context().close();
+  }
+  expect('Tutorial pages: no sideways page scrolling; code, tables and diagrams stay inside the screen at 320, 390, 1280 and 1920 px, light and dark', !wide.length, wide.join(','));
+}
+
+// 12c. Calculators (SEO-05A): live results, validation, presets, reset, copy, keyboard, no-JS fallback, dates, links, layout.
+{
+  const V = 'calculators/llm-vram-calculator.html', L = 'calculators/lora-parameter-calculator.html', F = 'calculators/forecast-error-calculator.html', E = 'calculators/embedding-storage-calculator.html', K = 'calculators/classification-metrics-calculator.html';
+  const page = await newPage({ width: 1280, permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(url('calculators.html'));
+  const idx = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, cards: [...document.querySelectorAll('#calculator-list .card-title a')].map((a) => a.getAttribute('href')).sort().join(), nav: [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === 'calculators.html') }));
+  expect('Calculators index: one h1, a card per calculator and a sidebar link', idx.h1 === 1 && idx.cards === [L, V, F, E, K].sort().join() && idx.nav, JSON.stringify(idx));
+  await page.goto(url(V));
+  const verdict = () => page.locator('.calc-verdict').textContent();
+  const row = (label) => page.evaluate((l) => [...document.querySelectorAll('.calc-rows > div')].find((d) => d.querySelector('dt').textContent === l)?.querySelector('dd').textContent, label);
+  const head = await page.evaluate(() => {
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => { const j = JSON.parse(s.textContent); return j['@graph'] || [j]; });
+    const app = ld.find((n) => n['@type'] === 'WebApplication') || {};
+    return { h1: document.querySelectorAll('h1').length, formShown: !document.querySelector('.calc-form').hidden, times: document.querySelectorAll('header time').length, text: document.querySelector('header time')?.closest('p, div, header')?.textContent || '', pub: app.datePublished, hasApp: !!app['@type'], faq: ld.some((n) => n['@type'] === 'FAQPage'), labels: [...document.querySelectorAll('.calc-form input, .calc-form select')].every((i) => document.querySelector(`label[for="${i.id}"]`)) };
+  });
+  const GD = PAGE_DATES['calculators/llm-vram-calculator.html'] || {};
+  const gpuDates = GD.published ? head.times === 2 && /Published on this site/.test(head.text) && (!head.hasApp || head.pub === GD.published) : head.times === 1 && !/Published on this site/.test(head.text) && head.pub === undefined;
+  expect(`GPU calculator: one h1, form shown by the script, every control labelled, dates as in PAGE_DATES (${GD.published ? 'published ' + GD.published : 'pending'}), no FAQ schema`, head.h1 === 1 && head.formShown && head.labels && gpuDates && !head.faq, JSON.stringify(head));
+  const r1 = { w: await row('Weights (idealized)'), v: await verdict() };
+  await page.selectOption('[name="bits"]', '4'); await page.fill('[name="extraBits"]', '0.5');
+  const r2 = { w: await row('Weights (idealized)'), m: await row('Quantization metadata') };
+  await page.fill('[name="params"]', '70'); await page.selectOption('[name="bits"]', '16'); await page.fill('[name="extraBits"]', '0'); await page.fill('[name="vram"]', '80');
+  const r3 = { v: await verdict(), s: await row('Shortage'), st: await page.locator('.calc-verdict').getAttribute('data-status') };
+  await page.fill('[name="vram"]', '24'); await page.selectOption('[name="vramUnit"]', 'GiB');
+  const r4 = await row('Available GPU memory');
+  await page.check('[name="kv"]'); await page.fill('[name="params"]', '8'); await page.selectOption('[name="bits"]', '4'); await page.selectOption('[name="vramUnit"]', 'GB');
+  const r5 = { kv: await row('KV cache'), t: await row('Estimated total') };
+  expect('GPU calculator: FP16 weights, 4-bit with metadata, a shortage, GiB conversion and the KV cache match the formulas', r1.w === '16.00 GB (14.90 GiB)' && /^Estimated to fit/.test(r1.v) && r2.w === '4.00 GB (3.73 GiB)' && r2.m === '500.00 MB (476.84 MiB)' &&
+    /^Does not fit/.test(r3.v) && r3.s === '61.00 GB (56.81 GiB)' && r3.st === 'bad' && r4 === '25.77 GB (24.00 GiB)' && r5.kv.startsWith('1.07 GB (1.00 GiB), 131,072 bytes per token') && r5.t === '6.07 GB (5.66 GiB)', JSON.stringify({ r1, r2, r3, r4, r5 }));
+  await page.fill('[name="params"]', '-3');
+  const bad = await page.evaluate(() => ({ inv: document.querySelector('[name="params"]').getAttribute('aria-invalid'), err: document.querySelector('#c-llm-vram-calculator-params-err').textContent, hidden: document.querySelector('#c-llm-vram-calculator-params-err').hidden, v: document.querySelector('.calc-verdict').textContent, rows: document.querySelectorAll('.calc-rows > div').length, desc: document.querySelector('[name="params"]').getAttribute('aria-describedby') }));
+  await page.fill('[name="params"]', ''); const empty = await verdict();
+  await page.fill('[name="params"]', '1e6'); const big = await verdict();
+  expect('GPU calculator: negative, empty and too-large inputs show a linked error message and no result rows', bad.inv === 'true' && !bad.hidden && /from 0.001 to 10,000/.test(bad.err) && /^Check "Model size"/.test(bad.v) && bad.rows === 0 && bad.desc.includes('params-err') && /Enter a number/.test(empty) && /from 0.001 to 10,000/.test(big), JSON.stringify({ bad, empty, big }));
+  await page.click('[data-preset="6"]'); const pre = { p: await page.inputValue('[name="params"]'), status: await page.locator('.calc-copy-status').textContent() };
+  await page.focus('[data-calc-reset]'); await page.keyboard.press('Enter');
+  const reset = { p: await page.inputValue('[name="params"]'), kv: await page.isChecked('[name="kv"]'), w: await row('Weights (idealized)'), focus: await page.evaluate(() => document.activeElement.name) };
+  await page.click('[data-calc-copy]'); await page.waitForTimeout(200);
+  const copy = { status: await page.locator('.calc-copy-status').textContent(), clip: await page.evaluate(() => navigator.clipboard.readText().catch(() => '')) };
+  expect('GPU calculator: a preset fills the model size, Reset (keyboard) restores defaults and focuses the first input, Copy puts the result on the clipboard', pre.p === '70' && /Preset applied: 70B/.test(pre.status) && reset.p === '8' && !reset.kv && reset.w === '16.00 GB (14.90 GiB)' && reset.focus === 'params' && /copied/.test(copy.status) && copy.clip.includes('Weights (idealized): 16.00 GB (14.90 GiB)') && copy.clip.includes('not a guarantee'), JSON.stringify({ pre, reset, copy }));
+  // Keyboard: Tab from the first preset reaches the inputs; arrow keys change a number input.
+  await page.focus('[name="params"]'); await page.keyboard.press('ArrowUp'); const arrow = await page.inputValue('[name="params"]');
+  expect('GPU calculator: number inputs respond to the arrow keys and the result follows', arrow === '9' && (await row('Weights (idealized)')) === '18.00 GB (16.76 GiB)', arrow);
+  // LoRA calculator.
+  await page.goto(url(L));
+  const l1 = { a: await row('Trainable adapter parameters'), m16: await row('Adapter weights at FP16/BF16'), adam: await row('Adam optimizer states (two 32-bit values per parameter)'), cav: await page.locator('.calc-caveat').textContent() };
+  await page.click('[data-preset="2"]');
+  const l2 = { a: await row('Trainable adapter parameters'), groups: await page.locator('.calc-rows dt', { hasText: 'Group' }).count() };
+  await page.fill('[name="rank"]', '4096'); const l3 = await verdict();
+  await page.fill('[name="rank"]', '2.5'); const l4 = await verdict();
+  await page.fill('[name="rank"]', '16'); await page.fill('[name="count1"]', '0'); await page.fill('[name="count2"]', '0'); await page.fill('[name="count3"]', '0'); await page.fill('[name="count4"]', '0'); const l5 = await verdict();
+  expect('LoRA calculator: lesson example (8,388,608 parameters, 16.8 MB), four groups, and rejection of a rank at the matrix size, a fractional rank and no active group', l1.a === '8,388,608' && l1.m16 === '16.78 MB (16.00 MiB)' && l1.adam === '67.11 MB (64.00 MiB)' && /not the total training memory/.test(l1.cav) &&
+    l2.a === '41,943,040' && l2.groups === 4 && /accepts only ranks below the smaller dimension/.test(l3) && /whole number/.test(l4) && /at least one group/.test(l5), JSON.stringify({ l1, l2, l3, l4, l5 }));
+  // Links back from lessons, the tutorial, capstones and cheat sheets.
+  const back = [];
+  for (const [from, to, n] of [['lessons/llm-hardware.html', V, 2], ['lessons/llm-finetune.html', L, 2], ['tutorials/local-llm-vs-cloud-api-cost.html', V, 1], ['projects/c08-lora-finetune.html', L, 1], ['projects/c07-local-assistant.html', V, 1]]) {
+    await page.goto(url(from)); const c = await page.evaluate((h) => document.querySelectorAll(`a[href="${h}"]`).length, '../' + to); if (c < n) back.push(`${from}: ${c}`);
+  }
+  await page.goto(url('cheat-hardware.html')); if (!(await page.locator(`a[href="${V}"]`).count())) back.push('cheat-hardware');
+  for (const [from, to, n] of [['lessons/ml-timeseries.html', F, 2], ['tutorials/mlnet-time-series-forecasting.html', F, 2], ['projects/c02-forecast.html', F, 1], ['lessons/app-embeddings.html', E, 2], ['lessons/app-rag.html', E, 1], ['projects/c04-rag-assistant.html', E, 1]]) {
+    await page.goto(url(from)); const c = await page.evaluate((h) => document.querySelectorAll(`a[href="${h}"]`).length, '../' + to); if (c < n) back.push(`${from}: ${c}`);
+  }
+  for (const [cheat, to] of [['cheat-metrics.html', F], ['cheat-rag-agents.html', E]]) { await page.goto(url(cheat)); if (!(await page.locator(`a[href="${to}"]`).count())) back.push(cheat); }
+  expect('Calculators are linked back from lessons (text and side panel), the cost tutorial, capstones and cheat sheets', !back.length, back.join(', '));
+  await page.context().close();
+  // Without JavaScript: the worked result for the default inputs is readable; the form stays hidden.
+  const nojs = await browser.newContext({ javaScriptEnabled: false }); const np = await nojs.newPage(); await np.goto(url(V));
+  const nj = await np.evaluate(() => ({ form: document.querySelector('.calc-form').hidden, title: document.querySelector('.calc-result-title').textContent, rows: document.querySelectorAll('.calc-rows > div').length, maths: document.querySelectorAll('.math-moment').length }));
+  expect('Calculators without JavaScript: worked default result, explanations and maths moments are readable; the inactive form is hidden', nj.form && /default inputs/.test(nj.title) && nj.rows >= 8 && nj.maths >= 4, JSON.stringify(nj));
+  await nojs.close();
+  // Layout: no sideways scrolling, light and dark, mobile and desktop; result is not shown by colour alone.
+  const wide = [];
+  for (const P of [V, L, F, E, K]) for (const [w, sch] of [[320, 'dark'], [390, 'light'], [1280, 'dark'], [1920, 'light']]) {
+    const pg = await newPage({ width: w, scheme: sch, reducedMotion: w === 320 ? 'reduce' : 'no-preference' }); await pg.goto(url(P));
+    const r = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth - document.documentElement.clientWidth, out: [...document.querySelectorAll('.calc, .calc-field, .calc-results, .calc-chart, .table-wrap, figure.diagram')].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length, status: document.querySelector('.calc-verdict').getAttribute('data-status'), mark: getComputedStyle(document.querySelector('.calc-verdict'), '::before').content }));
+    if (r.sw > 0 || r.out || (r.status !== 'info' && !/[✓✗]/.test(r.mark))) wide.push(`${P} ${w}${sch}:${JSON.stringify(r)}`);
+    if (pg.errors.length) wide.push(`${P} ${w}: ${pg.errors.join(' ')}`);
+    await pg.context().close();
+  }
+  expect('Calculator pages: no sideways scrolling and no console errors at 320 (reduced motion), 390, 1280 and 1920 px in light and dark; the verdict has a text mark, not only colour', !wide.length, wide.join(','));
+}
+
+// 12d. Forecast error and embedding storage calculators (SEO-05B).
+{
+  const F = 'calculators/forecast-error-calculator.html', E = 'calculators/embedding-storage-calculator.html';
+  const page = await newPage({ width: 1280, permissions: ['clipboard-read', 'clipboard-write'] });
+  const row = (label) => page.evaluate((l) => [...document.querySelectorAll('.calc-rows > div')].find((d) => d.querySelector('dt').textContent.startsWith(l))?.querySelector('dd').textContent, label);
+  const verdict = () => page.locator('.calc-verdict').textContent();
+  await page.goto(url(F));
+  const f1 = await page.evaluate(() => ({ chart: !!document.querySelector('.calc-chart[role="img"][aria-label]'), lines: document.querySelectorAll('.calc-chart polyline').length, dashed: getComputedStyle(document.querySelector('.calc-ln-forecast')).strokeDasharray, squares: document.querySelectorAll('.calc-pt-forecast').length, circles: document.querySelectorAll('.calc-pt-actual').length, legend: [...document.querySelectorAll('.calc-bars .calc-legend li')].map((l) => l.textContent).join('|'), table: document.querySelectorAll('.calc-table tbody tr').length, labels: [...document.querySelectorAll('.calc-form textarea, .calc-form input')].every((i) => document.querySelector(`label[for="${i.id}"]`)) }));
+  const f2 = { mae: await row('MAE'), rmse: await row('RMSE'), mape: await row('MAPE'), mase: await row('MASE'), bias: await row('Mean error'), st: await page.locator('.calc-verdict').getAttribute('data-status') };
+  expect('Forecast calculator: default MAE 1.25, RMSE 1.323, MAPE 8.38%, MASE 0.625 and bias +0.75; chart with a solid and a dashed line, round and square markers, a text legend and a per-point table', f1.chart && f1.lines === 2 && f1.dashed !== 'none' && f1.squares === 4 && f1.circles === 12 && /solid/.test(f1.legend) && /dashed/.test(f1.legend) && f1.table === 4 && f1.labels &&
+    f2.mae.startsWith('1.25 ') && f2.rmse.startsWith('1.323') && f2.mape === '8.38%' && f2.mase.startsWith('0.625') && f2.bias.startsWith('+0.75') && f2.st === 'ok', JSON.stringify({ f1, f2 }));
+  await page.fill('[name="actual"]', '14, 18, 12'); const mis = await page.evaluate(() => ({ inv: document.querySelector('[name="forecast"]').getAttribute('aria-invalid'), err: document.querySelector('#c-forecast-error-calculator-forecast-err').textContent, rows: document.querySelectorAll('.calc-rows > div').length, table: document.querySelector('.calc-table-wrap').hidden }));
+  await page.fill('[name="actual"]', '14, abc, 12, 16'); const word = await verdict();
+  expect('Forecast calculator: mismatched lists and a non-number show linked errors and no results', mis.inv === 'true' && /3 actual and 4 forecast/.test(mis.err) && mis.rows === 0 && mis.table && /Value 2 \("abc"\) is not a number/.test(word), JSON.stringify({ mis, word }));
+  await page.click('[data-preset="2"]'); const zero = { mape: await row('MAPE'), mae: await row('MAE'), cell: await page.locator('.calc-table tbody tr').first().locator('td').last().textContent() };
+  await page.click('[data-preset="4"]'); const flat = { mase: await row('MASE'), st: await page.locator('.calc-verdict').getAttribute('data-status') };
+  expect('Forecast calculator: a zero actual value makes MAPE undefined without dropping the point; a constant history makes MASE undefined', /^not defined: actual value 1 is 0/.test(zero.mape) && zero.mae.startsWith('0.75') && zero.cell === 'undefined (actual 0)' && /^not defined/.test(flat.mase) && flat.st === 'info', JSON.stringify({ zero, flat }));
+  await page.focus('[data-calc-reset]'); await page.keyboard.press('Enter');
+  const fr = { a: await page.inputValue('[name="actual"]'), focus: await page.evaluate(() => document.activeElement.name), mae: await row('MAE') };
+  await page.click('[data-calc-copy]'); await page.waitForTimeout(200); const fclip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+  await page.focus('[name="season"]'); await page.keyboard.press('ArrowDown'); const fk = { s: await page.inputValue('[name="season"]'), mase: await row('MASE') };
+  expect('Forecast calculator: Reset by keyboard restores the defaults and focuses the first list; Copy includes the measures and the table; arrow keys change the seasonal period live', fr.a === '14, 18, 12, 16' && fr.focus === 'actual' && fr.mae.startsWith('1.25') && fclip.includes('MAPE (mean absolute percentage error): 8.38%') && fclip.includes('Point | Actual') && fk.s === '3' && fk.mase.startsWith('MASE') === false && fk.mase !== f2.mase, JSON.stringify({ fr, fk, fclip: fclip.slice(0, 80) }));
+  await page.goto(url(E));
+  const e1 = { raw: await row('Raw vector bytes'), v: await verdict() };
+  await page.selectOption('[name="prec"]', '1'); const e2 = { raw: await row('Raw vector bytes'), cmp: await row('Compared with Float32') };
+  await page.click('[data-preset="3"]'); const e3 = { total: await row('Total across all copies'), one: await row('One copy'), segs: await page.locator('.calc-bars .calc-seg').count(), legend: await page.locator('.calc-bars .calc-legend li').count(), cap: await page.locator('.calc-cap').count() };
+  await page.click('[data-preset="8"]'); const e4 = await page.inputValue('[name="dims"]');
+  expect('Embedding calculator: 1,000,000 × 1,536 Float32 = 6.14 GB, Int8 quarter, preset with metadata, 20% index and 3 copies = 7.03 GB with a four-part bar and legend, dimension preset', e1.raw === '6,144,000,000 bytes = 6.14 GB (5.72 GiB)' && /^Estimated storage: 6.14 GB/.test(e1.v) && e2.raw.endsWith('1.54 GB (1.43 GiB)') && /4 times less/.test(e2.cmp) &&
+    e3.total === '7.03 GB (6.55 GiB)' && e3.one === '2.34 GB (2.18 GiB)' && e3.segs === 4 && e3.legend === 4 && e3.cap === 0 && e4 === '3072', JSON.stringify({ e1, e2, e3, e4 }));
+  await page.fill('[name="vectors"]', '0'); const ez = await verdict();
+  await page.fill('[name="vectors"]', '1000000000000'); await page.fill('[name="dims"]', '4096'); const eb = await verdict();
+  await page.fill('[name="vectors"]', '1000000'); await page.fill('[name="dims"]', '1536'); await page.selectOption('[name="prec"]', '4'); await page.fill('[name="meta"]', '0'); await page.fill('[name="overhead"]', '0'); await page.fill('[name="copies"]', '1');
+  await page.focus('[name="copies"]'); await page.keyboard.press('ArrowUp'); const ek = await row('Total across all copies');
+  await page.click('[data-calc-copy]'); await page.waitForTimeout(200); const eclip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+  expect('Embedding calculator: zero vectors and a total above 9 PB are refused; arrow keys add a copy; Copy holds the raw bytes', /Check "Number of vectors"/.test(ez) && /9,007,199,254,740,991/.test(eb) && ek === '12.29 GB (11.44 GiB)' && eclip.includes('Raw vector bytes: 6,144,000,000 bytes'), JSON.stringify({ ez, eb, ek }));
+  await page.context().close();
+  const nojs = await browser.newContext({ javaScriptEnabled: false }); const np = await nojs.newPage();
+  await np.goto(url(F)); const nf = await np.evaluate(() => ({ form: document.querySelector('.calc-form').hidden, rows: document.querySelectorAll('.calc-rows > div').length, table: document.querySelectorAll('.calc-table tbody tr').length, maths: document.querySelectorAll('.math-moment').length }));
+  await np.goto(url(E)); const ne = await np.evaluate(() => ({ form: document.querySelector('.calc-form').hidden, rows: document.querySelectorAll('.calc-rows > div').length, maths: document.querySelectorAll('.math-moment').length }));
+  expect('Forecast and embedding calculators without JavaScript: worked default results, the error table and the maths moments are readable', nf.form && nf.rows >= 9 && nf.table === 4 && nf.maths >= 3 && ne.form && ne.rows >= 8 && ne.maths >= 3, JSON.stringify({ nf, ne }));
+  await nojs.close();
+}
+
+// 12e. Classification metrics and threshold explorer (SEO-05C): two modes on one page.
+{
+  const K = 'calculators/classification-metrics-calculator.html', M1 = '[data-calc="classification-metrics-calculator"]', M2 = '[data-calc="classification-threshold-explorer"]';
+  const page = await newPage({ width: 1280, permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.goto(url(K));
+  const row = (box, l) => page.evaluate(([b, x]) => [...document.querySelectorAll(b + ' .calc-rows > div')].find((d) => d.querySelector('dt').textContent.startsWith(x))?.querySelector('dd').textContent, [box, l]);
+  const cell = (box, r, c) => page.evaluate(([b, rr, cc]) => document.querySelector(b + ' .calc-matrix tbody').rows[rr].cells[cc].textContent, [box, r, c]);
+  const modes = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, sections: [...document.querySelectorAll('section.calc h2')].map((h) => h.textContent), ids: new Set([...document.querySelectorAll('[id]')].map((e) => e.id)).size === document.querySelectorAll('[id]').length, rowHeads: document.querySelectorAll('.calc-matrix th[scope="row"]').length, range: !!document.querySelector('input[type="range"][name="threshold"]'), labels: [...document.querySelectorAll('.calc-form input, .calc-form textarea')].every((i) => document.querySelector(`label[for="${i.id}"]`)) }));
+  expect('Classification calculator: one h1, two separately headed modes, unique ids, a labelled confusion matrix with row headers, a threshold slider and labelled controls', modes.h1 === 1 && modes.sections.join('|') === 'Mode 1: metrics from a confusion matrix|Mode 2: threshold explorer (labels and probabilities)' && modes.ids && modes.rowHeads === 6 && modes.range && modes.labels, JSON.stringify(modes));
+  const k1 = { acc: await row(M1, 'Accuracy'), prec: await row(M1, 'Precision'), f1: await row(M1, 'F1'), fn: await cell(M1, 0, 2), v: await page.locator(M1 + ' .calc-verdict').textContent(), scores: await page.locator(M1 + ' .calc-bars .calc-cmp').count() };
+  await page.click(M1 + ' [data-preset="1"]'); const k2 = { prec: await row(M1, 'Precision'), rec: await row(M1, 'Recall'), empty: await page.locator(M1 + ' .calc-track-empty').count() };
+  await page.click(M1 + ' [data-preset="5"]'); const k3 = await page.locator(M1 + ' .calc-verdict').textContent();
+  await page.fill(M1 + ' [name="tp"]', '-1'); const k4 = { v: await page.locator(M1 + ' .calc-verdict').textContent(), inv: await page.getAttribute(M1 + ' [name="tp"]', 'aria-invalid') };
+  await page.fill(M1 + ' [name="tp"]', '2.5'); const k5 = await page.locator(M1 + ' .calc-verdict').textContent();
+  expect('Mode 1: lesson fraud counts give 0.965, 0.333 and 0.462 with an imbalance warning; "always not fraud" shows precision not defined and recall 0; no observations; negative and fractional counts refused', k1.acc.startsWith('0.965') && k1.prec.startsWith('0.333') && k1.f1.startsWith('0.462') && k1.fn === 'FN (false negative) = 5' && /Imbalanced classes/.test(k1.v) && k1.scores === 9 &&
+    /^not defined: no positive predictions/.test(k2.prec) && k2.rec.startsWith('0.000') && k2.empty >= 1 && /^No observations/.test(k3) && /Check "True positives/.test(k4.v) && k4.inv === 'true' && /whole number/.test(k5), JSON.stringify({ k1, k2, k3, k4, k5 }));
+  await page.focus(M1 + ' [data-calc-reset]'); await page.keyboard.press('Enter');
+  const kr = { tp: await page.inputValue(M1 + ' [name="tp"]'), focus: await page.evaluate(() => document.activeElement.name) };
+  await page.click(M1 + ' [data-calc-copy]'); await page.waitForTimeout(200); const kc = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+  expect('Mode 1: Reset by keyboard restores the counts and focuses TP; Copy holds the metrics and the matrix', kr.tp === '15' && kr.focus === 'tp' && kc.includes('Precision: 0.333') && kc.includes('Actual positive | TP (true positive) = 15'), JSON.stringify({ kr, kc: kc.slice(0, 80) }));
+  // Mode 2.
+  const t1 = { tp: await cell(M2, 0, 1), f1: await row(M2, 'F1'), out: await page.textContent(M2 + ' output'), chart: await page.evaluate((b) => { const s = document.querySelector(b + ' .calc-chart'); return s && { label: s.getAttribute('aria-label'), lines: s.querySelectorAll('.calc-ln').length, legend: document.querySelectorAll(b + ' .calc-bars .calc-legend li').length }; }, M2), cmp: await page.locator(M2 + ' .calc-table').nth(1).locator('tbody tr').count() };
+  await page.focus(M2 + ' [name="threshold"]'); for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowLeft');
+  const t2 = { out: await page.textContent(M2 + ' output'), tp: await cell(M2, 0, 1), fp: await cell(M2, 1, 1), rule: await row(M2, 'Rule') };
+  await page.keyboard.press('ArrowLeft');
+  const t3 = { tp: await cell(M2, 0, 1), fp: await cell(M2, 1, 1) };
+  expect('Mode 2: synthetic data at 0.50 (TP 6, F1 0.706) with a labelled three-line chart and a comparison table; the slider moves by keyboard to 0.30 where both tied cases count as positive, and to 0.29', t1.tp === 'TP (true positive) = 6' && t1.f1.startsWith('0.706') && t1.out === '0.50' && t1.chart && /Precision, Recall, F1/.test(t1.chart.label) && t1.chart.lines >= 3 && t1.chart.legend === 4 && t1.cmp === 9 &&
+    t2.out === '0.30' && t2.tp === 'TP (true positive) = 8' && t2.fp === 'FP (false positive) = 6' && /2 cases have exactly this probability/.test(t2.rule) && t3.tp === 'TP (true positive) = 8' && t3.fp === 'FP (false positive) = 6', JSON.stringify({ t1, t2, t3 }));
+  await page.click(M2 + ' [data-preset="2"]'); const t4 = { cost: await row(M2, 'Estimated misclassification cost'), out: await page.textContent(M2 + ' output'), costCol: await page.locator(M2 + ' .calc-table').nth(1).locator('th', { hasText: 'Cost' }).count() };
+  await page.click(M2 + ' [data-preset="3"]'); const t5 = await row(M2, 'Specificity');
+  await page.fill(M2 + ' [name="labels"]', '1, 0, 2'); const t6 = await page.locator(M2 + ' .calc-verdict').textContent();
+  await page.fill(M2 + ' [name="labels"]', '1, 0, 1'); await page.fill(M2 + ' [name="probs"]', '0.9, 1.5, 0.2'); const t7 = await page.locator(M2 + ' .calc-verdict').textContent();
+  await page.fill(M2 + ' [name="probs"]', '0.9, 0.5'); const t8 = await page.locator(M2 + ' .calc-verdict').textContent();
+  expect('Mode 2: costs (FP 1, FN 5) give 13 with a cost column; single-class data shows specificity not defined; a bad label, a probability above 1 and mismatched lists are refused by position', t4.cost.startsWith('13 = 3 × 1 + 2 × 5') && t4.out === '0.50' && t4.costCol === 1 && /^not defined: no actual negatives/.test(t5) && /Label 3 is 2/.test(t6) && /Probability 2 is 1.5/.test(t7) && /3 labels and 2 probabilities/.test(t8), JSON.stringify({ t4, t5, t6, t7, t8 }));
+  await page.click(M2 + ' [data-calc-reset]'); await page.click(M2 + ' [data-calc-copy]'); await page.waitForTimeout(200); const tc = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+  expect('Mode 2: Reset restores the synthetic example and Copy includes the comparison table; mode 1 is unaffected', tc.includes('Comparison at other thresholds') && tc.includes('At threshold 0.50') && (await row(M1, 'Accuracy')).startsWith('0.965'), tc.slice(0, 120));
+  // Links back.
+  const back = [];
+  for (const [from, n] of [['lessons/ml-evaluation.html', 2], ['lessons/ml-classification.html', 2], ['lessons/ml-model-compare.html', 1], ['projects/c01-churn.html', 1]]) { await page.goto(url(from)); const c = await page.evaluate((h) => document.querySelectorAll(`a[href="${h}"]`).length, '../' + K); if (c < n) back.push(`${from}: ${c}`); }
+  await page.goto(url('cheat-metrics.html')); if (!(await page.locator(`a[href="${K}"]`).count())) back.push('cheat-metrics');
+  expect('Classification calculator is linked back from the evaluation and classification lessons (text and side panel), model comparison, capstone 1 and the metrics cheat sheet', !back.length, back.join(', '));
+  await page.context().close();
+  const nojs = await browser.newContext({ javaScriptEnabled: false }); const np = await nojs.newPage(); await np.goto(url(K));
+  const nk = await np.evaluate(() => ({ forms: [...document.querySelectorAll('.calc-form')].every((f) => f.hidden), rows: [...document.querySelectorAll('.calc-rows')].map((d) => d.children.length), matrices: document.querySelectorAll('.calc-matrix').length, tables: document.querySelectorAll('.calc-table').length, maths: document.querySelectorAll('.math-moment').length }));
+  expect('Classification calculator without JavaScript: both modes show worked default results, two confusion matrices, the comparison table and the maths moments', nk.forms && nk.rows.join() === '11,12' && nk.matrices === 2 && nk.tables === 3 && nk.maths >= 3, JSON.stringify(nk));
+  await nojs.close();
+  // Responsive matrix and chart: no overflow at 320 (reduced motion) and 1920 in both themes.
+  const bad = [];
+  for (const [w, sch] of [[320, 'light'], [320, 'dark'], [768, 'dark'], [1920, 'light']]) {
+    const pg = await newPage({ width: w, scheme: sch, reducedMotion: w === 320 ? 'reduce' : 'no-preference' }); await pg.goto(url(K));
+    const r = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth - document.documentElement.clientWidth, out: [...document.querySelectorAll('.calc-chart, .calc-results, .calc-form, input[type="range"]')].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length, matrixScroll: [...document.querySelectorAll('.calc-matrix')].every((t) => t.closest('.table-wrap')) }));
+    if (r.sw > 0 || r.out || !r.matrixScroll || pg.errors.length) bad.push(`${w}${sch}:${JSON.stringify(r)} ${pg.errors.join(' ')}`);
+    await pg.context().close();
+  }
+  expect('Classification calculator: matrix, chart, slider and forms fit from 320 px (reduced motion) to 1920 px in light and dark, with no console errors', !bad.length, bad.join(','));
+}
+
 // 13. Screenshots
 const shots = [['lessons/ml-learning.html', 1440, 'light', 'lesson-maths-1440-light'], ['lessons/ml-learning.html', 1440, 'dark', 'lesson-maths-1440-dark'], ['lessons/ml-classification.html', 390, 'light', 'lesson-maths-390-light'], ['lessons/ml-regression.html', 768, 'dark', 'lesson-768-dark'], ['index.html', 1440, 'light', 'home-1440-light'], ['index.html', 390, 'dark', 'home-390-dark'], ['cases/klarna.html', 1280, 'light', 'case-sources-1280-light'],
 ['lessons.html', 1440, 'light', 'catalogue-1440-light'], ['solve.html', 1440, 'dark', 'solve-1440-dark'], ['maths.html', 1280, 'light', 'maths-map-1280-light'], ['lessons/llm-train-laptop.html', 1920, 'light', 'lesson-1920-light'], ['plan.html', 390, 'light', 'plan-390-light'], ['projects/c04-rag-assistant.html', 1440, 'light', 'capstone-1440-light'], ['index.html', 1440, 'light', 'home-1440-light'], ['index.html', 1440, 'dark', 'home-1440-dark'], ['index.html', 390, 'light', 'home-390-light'], ['index.html', 390, 'dark', 'home-390-dark'],
@@ -1198,7 +1483,16 @@ for (const [p, w, s, name] of shots) {
 }
 record('Screenshots written to qa/screenshots', true);
 
+// The 404 page at a missing nested address keeps its styles (REL-01A.2: relative links used to resolve under the folder).
+{
+  const page = await newPage({});
+  const r = await page.goto(`${HTTP}/calculators/no-such-page`);
+  const s = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, font: getComputedStyle(document.body).fontFamily, skip: getComputedStyle(document.querySelector('.skip-link')).position, sheets: [...document.styleSheets].map((x) => x.cssRules.length) }));
+  expect('Missing nested address: status 404, styled 404 page (CSS loaded, site font, skip link hidden)', r.status() === 404 && /Page not found/.test(s.h1) && s.sheets.length > 0 && s.sheets[0] > 100 && !/Times New Roman/.test(s.font) && s.skip === 'absolute', JSON.stringify(s));
+  await page.close();
+}
 await browser.close();
+server.close();
 const failed = results.filter((r) => !r.pass);
 writeFileSync(join(QA, 'e2e-results.json'), JSON.stringify({ date: new Date().toISOString(), browser: 'Chromium (Playwright)', pages: ALL.length, passed: results.length - failed.length, failed: failed.length, results }, null, 2));
 console.log(`\n${results.length - failed.length}/${results.length} checks passed.`);

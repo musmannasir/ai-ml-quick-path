@@ -71,7 +71,7 @@ export function navGroups(lessonsById) {
     ] });
   }
   groups.push({ id: 'practice', title: 'Practice and industry', items: [
-    { href: 'solve.html', label: 'Solve any case: decision guide' }, { href: 'cases.html', label: 'Real-world cases' },
+    { href: 'solve.html', label: 'Solve any case: decision guide' }, { href: 'cases.html', label: 'Real-world cases' }, { href: 'tutorials.html', label: 'Practical tutorials' }, { href: 'calculators.html', label: 'AI calculators' },
     { href: 'projects.html', label: 'Capstone projects' }, { href: 'assessment.html', label: 'Quick checks and readiness' } ] });
   groups.push({ id: 'reference', title: 'Reference', items: [
     { href: 'simulations.html', label: 'Simulation lab' }, { href: 'animations.html', label: 'Animation gallery' }, { href: 'cheatsheets.html', label: 'Cheat sheets' }, { href: 'maths.html', label: 'Maths map' }, { href: 'hardware.html', label: 'Hardware: laptop to cloud' },
@@ -140,12 +140,15 @@ function structuredData({ path, title, desc, crumbs, lessonMeta, canonical, sche
 
 export function page({ path, title, description, body, crumbs = [], groups, toc = '', wide = false, bodyClass = '', lessonId = '', scripts = [], lessonMeta = null, landing = false, headTitle = '', schema = null }) {
   const depth = path.split('/').length - 1;
-  const root = depth ? '../'.repeat(depth) : '';
+  // The 404 page is served for a missing address at any depth (/lessons/typo), so its links and assets start at the site
+  // root; every other page uses relative links so the site also works from a local folder (REL-01A.2).
+  const root = path === '404.html' ? '/' : depth ? '../'.repeat(depth) : '';
   // The brand is added only when the whole title fits in about 60 characters; search results cut longer titles.
   const named = headTitle || title;
   const branded = `${named} | ${SITE.short}`;
   const fullTitle = path === 'index.html' && !headTitle ? SITE.name : branded.length <= 60 ? branded : named;
-  const canonical = SITE.url ? `${SITE.url}/${publicPath(path)}` : '';
+  // The 404 page is never a canonical address: no canonical tag, and noindex in case /404 is opened directly (REL-01A).
+  const canonical = SITE.url && path !== '404.html' ? `${SITE.url}/${publicPath(path)}` : '';
   const desc = description || SITE.description;
   return `<!doctype html>
 <html lang="en" dir="ltr">
@@ -157,7 +160,7 @@ export function page({ path, title, description, body, crumbs = [], groups, toc 
 <meta name="color-scheme" content="light dark">
 <meta name="aiea-root" content="${root}">${lessonId ? `
 <meta name="aimlqp-lesson" content="${esc(lessonId)}" data-title="${esc(title)}">` : ''}
-${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">` : ''}
+${path === '404.html' ? '<meta name="robots" content="noindex">' : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">` : ''}
 <meta property="og:type" content="${path.startsWith('lessons/') ? 'article' : 'website'}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">

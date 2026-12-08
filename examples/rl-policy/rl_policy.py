@@ -1,5 +1,5 @@
-"""Policy methods in three small calculations: the policy gradient on a two-action choice, advantages with a baseline,
-and the PPO clipped objective.
+"""Policy methods in five small calculations: the policy gradient on a two-action choice, advantages with a baseline,
+the PPO clipped objective, REINFORCE from sampled episodes, and one actor-critic step.
 
 Run:  python rl_policy.py
 """
@@ -38,3 +38,26 @@ def ppo(ratio, advantage, eps=0.2):
     return min(ratio * advantage, max(min(ratio, 1 + eps), 1 - eps) * advantage)
 for ratio, adv in ((1.1, 2.0), (1.5, 2.0), (0.7, -2.0), (1.1, -2.0)):
     print("ratio %.1f  advantage %+.1f  objective %+.2f" % (ratio, adv, ppo(ratio, adv)))
+
+# 4. REINFORCE from samples: the agent only sees the action it drew and the reward it got.
+#    Action 1 pays 1 with chance 0.8, action 0 with chance 0.2. Baseline = running average reward.
+class Lcg:                                                   # small repeatable random generator (same numbers in C#)
+    def __init__(self, seed): self.x = seed
+    def next(self):
+        self.x = (1103515245 * self.x + 12345) % (2 ** 31)
+        return self.x / 2 ** 31
+rng, theta, avg = Lcg(7), [0.0, 0.0], 0.0
+for episode in range(1, 201):
+    p = probs(theta)
+    a = 1 if rng.next() < p[1] else 0
+    r = 1.0 if rng.next() < (0.8 if a == 1 else 0.2) else 0.0
+    for i in range(2):                                       # gradient of log p(a): (1 - p_i) for the action taken, -p_i otherwise
+        theta[i] += 0.1 * (r - avg) * ((1.0 if i == a else 0.0) - p[i])
+    avg += (r - avg) / episode
+    if episode in (50, 100, 200):
+        print("REINFORCE episode %3d: probability of the better action %.3f, average reward %.3f" % (episode, probs(theta)[1], avg))
+
+# 5. One actor-critic step: the critic's TD error is the advantage the actor uses.
+v_s, v_next, r, alpha_critic = 0.5, 0.6, 1.0, 0.1
+td_error = r + gamma * v_next - v_s
+print("actor-critic: TD error %.2f, critic value %.3f -> %.3f" % (td_error, v_s, v_s + alpha_critic * td_error))

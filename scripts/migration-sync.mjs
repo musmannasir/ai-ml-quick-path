@@ -7,6 +7,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { spawnSync } from 'node:child_process';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PRIVATE, isPrivate } from './private-files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -36,7 +37,9 @@ function walk(dir, out = []) {
   }
   return out;
 }
-const files = walk(ROOT);
+// Private reports (Search Console figures, audits) never leave this machine: scripts/private-files.mjs holds the list.
+const privateFile = (f) => isPrivate(relative(ROOT, f).split(sep).join('/'));
+const files = walk(ROOT).filter((f) => !privateFile(f));
 const hashes = {};
 for (const f of files) hashes[relative(ROOT, f).split(sep).join('/')] = createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 12);
 
@@ -140,6 +143,9 @@ let prev = null;
 try { prev = JSON.parse(readFileSync(statePath, 'utf8')); } catch { /* first run */ }
 const logPath = join(OUT, '10-sync-log.md');
 let log = existsSync(logPath) ? readFileSync(logPath, 'utf8') : `# 10 - Sync log\n\nEach run of UpdateMigration.exe appends one entry: what changed in the project since the previous run. Newest at the bottom. Use it on the other machine to see exactly what is new.\n`;
+// Older entries may name private reports: replace those names (never the rest of the history) on every run.
+const WITHHELD = '(private report, name withheld)';
+log = log.split('\n').map((line) => { const m = /^- (.+?)\r?$/.exec(line); return m && PRIVATE.some((re) => re.test(m[1])) ? `- ${WITHHELD}` : line; }).join('\n');
 let entry = `\n## ${stamp}${prev ? '' : ' (first sync: baseline)'}\n\n`;
 entry += `Totals: ${totals.lessons} lessons, ${totals.projects} capstones, ${totals.cases} cases, ${totals.glossary} glossary terms, ${totals.diagrams} diagrams, ${totals.mathLessons} lessons with applied maths (${totals.mathTopics} topics), ${totals.pages} pages.\n\n`;
 if (prev) {
