@@ -1,4 +1,4 @@
-// From lesson 'ml-timeseries' (ml). Code status: Python executed 2026-11-02 (gap_topics.py timeseries)
+// From lesson 'ml-timeseries' (ml). Code status: Python executed 2026-12-04 (examples/forecasting/forecast_baselines.py) and 2026-11-02 (gap_topics.py timeseries); statsmodels and scikit-learn snippets not run
 using Microsoft.ML;
 using Microsoft.ML.Transforms.TimeSeries;
 

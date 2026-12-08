@@ -2,15 +2,22 @@
 // can link to the evidence (owner decision 2026-11-13). CONTENT_SOURCES.md keeps the research notes. "confirmed" and "results" contain ONLY what the cited
 // sources state (sources checked 2026-10-30). "workflow" and "tech" are an
 // educational reference design written for this academy, NOT the company's stack.
+// SEO-03B (2026-12-04): a case may also have src/content/cases/<id>.md with the markdown parts headline, summary, evidence,
+// design and code, split by lines "=== name ===". A line "@include <path>" copies a repository file (the example programs) in.
+import { loadParts } from '../lib/parts.mjs';
 
 export const CASES = [
   {
     id: 'morgan-stanley', company: 'Morgan Stanley', industry: 'Finance', category: 'RAG / knowledge assistant',
     difficulty: 'Intermediate', tracks: ['applied', 'dotnet', 'python'], effort: '30–40 h',
-    confirmed: 'Morgan Stanley Wealth Management deployed an internal GPT-4-based assistant ("AI @ Morgan Stanley Assistant") that answers financial advisors\' questions from the firm\'s internal knowledge, and later a meeting-summary tool ("AI @ Morgan Stanley Debrief"). OpenAI\'s case study describes evaluation of use cases before rollout.',
+    confirmed: 'Morgan Stanley Wealth Management built AI @ Morgan Stanley Assistant, an internal chatbot on GPT-4 that answers financial advisors\' questions from the firm\'s knowledge base, and then AI @ Morgan Stanley Debrief, a meeting-summary tool powered by Whisper and GPT-4 that works from Zoom recordings made with client consent. OpenAI\'s case study says an evaluation framework tested every AI use case before deployment, with advisors and prompt engineers grading summaries and a daily regression suite of sample questions.',
     problem: 'Advisors needed fast, trustworthy answers from a very large body of internal research and procedures.',
     concept: 'Retrieval-augmented generation over permissioned internal documents, with expert-written evaluation questions.',
-    results: [{ text: 'InvestmentNews reports the firm\'s own statement that advisor adoption of the Assistant reached 98%.', date: 'InvestmentNews, 28 Jun 2024, read 2026-11-13', caveat: 'Vendor-published adoption figure; adoption is not the same as answer accuracy.' }],
+    results: [
+      { text: 'Over 98% of advisor teams actively use the Assistant.', date: 'OpenAI case study, read 2026-12-04; also reported by InvestmentNews, 28 Jun 2024, as the firm\'s own statement', caveat: 'Adoption is not answer accuracy; no definition of active use is published.' },
+      { text: 'Access to documents rose from 20% to 80%.', date: 'OpenAI case study, read 2026-12-04', caveat: 'How access was measured, and over what period, is not published.' },
+      { text: 'A Morgan Stanley leader is quoted: the system went from answering 7,000 questions to answering any question from a corpus of 100,000 documents.', date: 'OpenAI case study, read 2026-12-04', caveat: 'A quote, not a measured accuracy rate.' },
+    ],
     workflow: ['Collect approved policy and research documents with owners and permissions', 'Split documents into chunks and index them with metadata', 'Filter by the user\'s entitlements, then retrieve passages', 'Generate an answer that cites passages', 'Score answers against expert-written questions before release', 'Collect advisor feedback and review weak answers'],
     tech: [['API and auth', 'ASP.NET Core with Entra ID', 'FastAPI with OAuth2'], ['Search', 'PostgreSQL + pgvector with hybrid search', 'Azure AI Search, Elasticsearch'], ['Model access', 'Microsoft.Extensions.AI', 'Provider SDK or LangChain'], ['Evaluation', 'Versioned question set + scripted checks', 'MLflow or Ragas'], ['Monitoring', 'OpenTelemetry traces', 'Application Insights, Langfuse']],
     example: { input: 'What documents does a client need for a retirement-account transfer?', output: 'A cited answer listing the required forms, with links to the two procedure passages used, or "not found in your accessible documents".' },
@@ -18,7 +25,7 @@ export const CASES = [
     acceptance: ['Every answer cites at least one passage the user may read', 'Restricted documents never appear for unauthorised test users', '30-question evaluation set with recorded pass rate', 'Unanswerable questions return a no-answer response'],
     risks: ['Leaking restricted research to the wrong role', 'Outdated documents served as current', 'Advisors over-trusting uncited answers'],
     sources: [
-      { ref: 'ms-openai', title: 'Shaping the future of financial services (Morgan Stanley case study)', publisher: 'OpenAI', type: 'Vendor case study' },
+      { ref: 'ms-openai', title: 'Morgan Stanley uses AI evals to shape the future of financial services', publisher: 'OpenAI, read 4 Dec 2026', type: 'Vendor case study' },
       { ref: 'ms-investmentnews', title: 'Morgan Stanley\'s OpenAI-powered solution for advisors has expanded', publisher: 'InvestmentNews, 28 Jun 2024', type: 'Independent reporting' },
     ],
   },
@@ -121,10 +128,13 @@ export const CASES = [
   {
     id: 'intercom-fin', company: 'Intercom', industry: 'Customer support', category: 'Agents / customer support',
     difficulty: 'Intermediate', tracks: ['applied', 'python', 'dotnet'], effort: '30–40 h',
-    confirmed: 'Intercom\'s Fin is an AI agent that answers customer questions from a company\'s help content and hands off to human agents. Intercom publishes an average "resolution rate" across customers and charges per resolution.',
+    confirmed: 'Intercom\'s Fin is an AI agent that answers customer questions from a company\'s help content and hands off to human agents. Intercom publishes how it measures Fin: the resolution rate counts confirmed and assumed resolutions (closed automatically after 3 minutes with no request for a person and no negative reply), divided by the conversations Fin was involved in. Intercom publishes an average resolution rate across customers and charges per resolved outcome.',
     problem: 'Support teams receive many questions already answered in help articles.',
     concept: 'Grounded answering over help content, escalation, and outcome-based measurement.',
-    results: [{ text: 'Intercom\'s published average resolution rate has changed over time: an earlier Intercom blog post cited 41%; an Intercom comparison page read on 2026-11-13 cites 76% across 12,000+ customers (the same page said 8,000+ on 2026-10-30).', date: 'Intercom pages, read 2026-11-13', caveat: 'Vendor-defined metric that changes with product versions and customer mix; compare definitions before comparing numbers.' }],
+    results: [
+      { text: 'An Intercom comparison page reports a 76% average resolution rate across 12,000+ customers, with ecommerce brands at 70–84%, and a price of $0.99 per resolved outcome on top of seat prices.', date: 'Intercom comparison page, read 2026-12-04', caveat: 'Vendor figures; the customer count beside the rate has changed over time (8,000+ on 2026-10-30), and prices change.' },
+      { text: 'An earlier Intercom blog post reported a 41% average resolution rate, with some customers up to 50%; beta customers using answers from several sources saw rates rise by 10 percentage points.', date: 'Intercom blog, read 2026-12-04', caveat: 'Older product version and different customer mix, so 41% and 76% are not a like-for-like trend.' },
+    ],
     workflow: ['Ingest help-centre articles and keep them in sync', 'Retrieve relevant passages for each question', 'Answer with links to sources', 'Detect low confidence or requests for a person', 'Hand off with a conversation summary', 'Measure resolution with a clear definition and sample reviews'],
     tech: [['Retrieval', 'Hybrid search over help articles', 'Managed search service'], ['Answering', 'Model API with grounding prompt', 'LangChain retriever chain'], ['Handoff', 'Helpdesk API', 'Webhook to ticket queue'], ['Quality', 'Weekly human review sample', 'Automated faithfulness checks']],
     example: { input: '"How do I change the email on my account?"', output: 'Three-step answer citing the "Update your email" article; offers a person if the steps do not work.' },
@@ -133,7 +143,8 @@ export const CASES = [
     risks: ['Counting abandoned conversations as resolved', 'Stale articles', 'Hallucinated steps'],
     sources: [
       { ref: 'intercom-blog', title: 'Fin, the AI agent for customer service, keeps getting better', publisher: 'Intercom blog', type: 'Vendor blog' },
-      { ref: 'intercom-compare', title: 'Intercom vs LiveAgent comparison (states current average resolution rate)', publisher: 'Intercom', type: 'Vendor page' },
+      { ref: 'intercom-compare', title: 'Intercom vs LiveAgent comparison (states current average resolution rate)', publisher: 'Intercom, read 4 Dec 2026', type: 'Vendor page' },
+      { ref: 'intercom-metrics', title: 'Reporting metrics & attributes', publisher: 'Intercom Help Center, read 4 Dec 2026', type: 'Vendor documentation' },
     ],
   },
   {
@@ -175,10 +186,13 @@ export const CASES = [
   {
     id: 'github-copilot', company: 'GitHub', industry: 'Developer tools', category: 'Code assistants',
     difficulty: 'Intermediate', tracks: ['applied', 'dotnet'], effort: '30–40 h',
-    confirmed: 'GitHub ran a controlled experiment with 95 professional developers writing an HTTP server in JavaScript, with and without GitHub Copilot, plus a survey of more than 2,000 developers.',
+    confirmed: 'GitHub ran a randomised controlled experiment with 95 professional developers writing an HTTP server in JavaScript, with and without GitHub Copilot, plus a survey of more than 2,000 developers. In 2024 GitHub published a second randomised controlled trial run with Accenture developers.',
     problem: 'Developers spend time on repetitive code; measuring productivity is difficult.',
     concept: 'Context-aware code completion, and how to measure its effect with a controlled experiment.',
-    results: [{ text: 'The Copilot group completed the task 55% faster on average (95% confidence interval 21%–89%); completion rate was 78% versus 70%.', date: 'GitHub blog, Sep 2022', caveat: 'One task in one language; does not measure long-term code quality.' }],
+    results: [
+      { text: 'The Copilot group completed the task 55% faster on average (1 h 11 min against 2 h 41 min; 95% confidence interval 21%–89%); 78% completed it against 70%. The research paper gives the speed-up as 55.8%.', date: 'GitHub blog, 7 Sep 2022; arXiv, Feb 2023', caveat: 'One task in one language, run and published by GitHub; does not measure long-term code quality.' },
+      { text: 'With Accenture: pull requests per developer up 8.69%, merge rate up 15%, successful builds up 84%; about 30% of suggestions accepted and 88% of generated characters kept.', date: 'GitHub blog, 13 May 2024', caveat: 'No sample size or confidence intervals published; activity measures are not business value.' },
+    ],
     workflow: ['Read permitted repository context near the cursor', 'Retrieve related symbols and files', 'Generate a suggestion with a model', 'Developer accepts, edits or rejects', 'Compile and run tests in a sandbox', 'Track acceptance and test results'],
     tech: [['Context', 'Roslyn for C# symbols', 'tree-sitter'], ['Retrieval', 'Embeddings over code + docs', 'BM25 over identifiers'], ['Sandbox', 'Docker with no network', 'Ephemeral CI runner']],
     example: { input: 'Method signature `decimal CalculateVat(Order order)` and existing tests.', output: 'Suggested implementation plus two new unit tests; tests run and pass in a sandbox.' },
@@ -188,6 +202,10 @@ export const CASES = [
     sources: [
       { ref: 'copilot-research', title: 'Research: quantifying GitHub Copilot\'s impact on developer productivity and happiness', publisher: 'GitHub blog, 7 Sep 2022', type: 'Company research' },
       { ref: 'copilot-arxiv', title: 'The Impact of AI on Developer Productivity: Evidence from GitHub Copilot (Peng et al.)', publisher: 'arXiv, 2023', type: 'Research paper' },
+      { ref: 'copilot-accenture', title: 'Research: quantifying GitHub Copilot\'s impact in the enterprise with Accenture', publisher: 'GitHub blog, 13 May 2024', type: 'Company research' },
+      { ref: 'copilot-context', title: 'How GitHub Copilot is getting better at understanding your code', publisher: 'GitHub blog, 17 May 2023', type: 'Company engineering blog' },
+      { ref: 'copilot-code-ref', title: 'GitHub Copilot in IDEs (section on code referencing)', publisher: 'GitHub Docs, read 4 Dec 2026', type: 'Product documentation' },
+      { ref: 'copilot-security-paper', title: 'Asleep at the Keyboard? Assessing the Security of GitHub Copilot\'s Code Contributions (Pearce et al.)', publisher: 'arXiv, 2021; IEEE S&P 2022', type: 'Research paper' },
     ],
   },
   {
@@ -214,15 +232,18 @@ export const CASES = [
 // "Not re-opened" means the publisher's site refused an automated request, so that part rests on the earlier reading
 // (2026-10-30) and still needs a person to open the page.
 export const CASE_CHECKS = {
-  'morgan-stanley': 'The InvestmentNews article was read and supports the Assistant, the Debrief tool and the 98% adoption figure (as stated by the firm). The OpenAI case study was not re-opened, so two points rest on the earlier reading: that the Assistant is built on GPT-4, and the description of evaluation before rollout.',
+  'morgan-stanley': { date: '4 December 2026', text: 'The OpenAI case study was re-opened and read in full: it supports the Assistant on GPT-4, Debrief (Whisper and GPT-4, Zoom recordings with client consent), the evaluation practices, zero data retention, the 98% adoption, the rise in document access from 20% to 80% and the 7,000-to-100,000 quote. The page shows no publication date. The InvestmentNews article (28 Jun 2024) also reports the 98% figure as the firm\'s statement. Morgan Stanley\'s own press release could not be read, because its text is drawn by a script.' },
   klarna: 'The Entrepreneur article was read and supports the 2.3 million conversations, the 35-plus languages and the return to hiring people. It gives the share of chats as 75%, not two-thirds. Klarna\'s own press release, which carries the two-thirds figure in its title, was not re-opened.',
   indeed: 'Indeed\'s own article was read and supports the feature, the use of fine-tuning and both test results. An earlier version of this page said a smaller model was fine-tuned to use fewer tokens; that detail came from the OpenAI case study, which was not re-opened, so it has been removed.',
   duolingo: 'Both sources were read. The TechCrunch report names Explain My Answer and Roleplay as the launch features. The Duolingo blog page has since been updated and its text now names Video Call and Roleplay.',
   'john-deere': 'The University of Arkansas article was read and supports the three-year trial, the 43 to 59% reduction and the seed-bank finding. The Deere press release was not re-opened (the address returned a general page to an automated request), so the 59% average, the 1 million acres and the nozzle-level description rest on the earlier reading.',
   'deepmind-cooling': 'Both sources were read and support every statement on this page.',
-  'intercom-fin': 'Both Intercom pages were read. The 41% and 76% figures are supported. The number of customers quoted beside the 76% figure had changed from 8,000+ to 12,000+, and this page was corrected. These are the vendor\'s own figures and they change over time.',
+  'intercom-fin': { date: '4 December 2026', text: 'All three Intercom pages were read. The help article supports the definitions of involvement, resolution (confirmed plus assumed, closed after 3 minutes), automation and deflection. The comparison page supports 76% across 12,000+ customers, 70–84% for ecommerce and $0.99 per resolved outcome. The blog supports 41%, up to 50%, and the 10-point rise for beta customers. These are the vendor\'s own figures and they change over time.' },
   moderna: 'The joint press release was read and supports mChat, ChatGPT Enterprise, Dose ID, the 750 GPTs and the 80% adoption. Two phrases on this page were corrected to match it. The OpenAI case study was not re-opened.',
   lowes: 'The press release was read and supports Mylow Companion, the 1,700-plus stores and the work with OpenAI. It says Mylow launched "earlier this year" without naming a month, so the month was removed. The OpenAI case study was not re-opened.',
-  'github-copilot': 'Both sources were read and support every statement on this page. The research paper gives the speed-up as 55.8%.',
+  'github-copilot': { date: '4 December 2026', text: 'All six sources were read. The 2022 blog and the paper support the experiment (95 developers, 78% against 70%, 55% faster, 1 h 11 min against 2 h 41 min, interval 21–89%; the paper gives 55.8%) and the survey. The 2024 Accenture post supports every figure quoted from it and gives no sample size. The 2023 post supports neighbouring tabs (a relative 5% rise in acceptance) and fill-in-the-middle. The documentation supports the code referencing details, and the Pearce paper the 89 scenarios, 1,689 programs and about 40% vulnerable.' },
   toyota: 'Both sources were read (the Google Cloud post in its Japanese edition) and support every statement on this page.',
 };
+
+// Merge the optional markdown parts of each case (see the note at the top of this file).
+for (const c of CASES) Object.assign(c, loadParts('cases', c.id, ['headline', 'summary', 'evidence', 'design', 'code']));

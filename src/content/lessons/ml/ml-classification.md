@@ -101,7 +101,7 @@ answer: Recall: 11 ÷ 12 ≈ 0.92 = 92%. Precision: 11 ÷ (11 + 9) = 0.55 = 55%.
 ```
 
 ## Real-world example
-A hospital triage tool flags patients at risk. Missing a sick patient is far worse than an extra check, so the team lowers the threshold to catch more real cases (higher recall), accepting more false alarms that a nurse reviews.
+A hospital triage tool flags patients at risk. Missing a sick patient is far worse than an extra check, so the team lowers the threshold to catch more real cases (higher recall), accepting more false alarms that a nurse reviews. To try this with your own labels and scores, use the threshold mode of the [classification metrics calculator](calculator:classification-metrics-calculator).
 
 ```diagram compare Moving the threshold in triage
 note: Lowering the threshold gives higher recall and more false alarms. Raising it does the opposite.

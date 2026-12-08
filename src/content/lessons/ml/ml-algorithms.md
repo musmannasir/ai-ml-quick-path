@@ -1,31 +1,40 @@
 ---
 id: ml-algorithms
-title: The main ML algorithms and when to use each
+title: "Machine learning algorithms: types, comparison and how to choose"
 module: ml
 level: Intermediate
 minutes: 90
 maths: basic arithmetic
-goal: Explain in plain words how linear models, k-nearest neighbours, decision trees, random forests, gradient boosting, support vector machines and naive Bayes work, and choose between them.
+goal: Explain in plain words how linear models, k-nearest neighbours, decision trees, random forests, gradient boosting, support vector machines, naive Bayes and clustering work, and choose between them by problem type, data size, explainability and accuracy.
 prereqs: ml-regression, ml-classification
 reviewed: 2026-11-02
-updated: 2026-12-01
+updated: 2026-12-04
 evidence: A cross-validated comparison of at least four algorithms on one dataset, with your choice explained by accuracy, speed and explainability.
-code: Python executed 2026-11-02 (examples/ai-extras/ai_extras.py algos, gap_topics.py svm); added technique snippets (2026-11-05) not run
+code: Python executed 2026-11-02 (examples/ai-extras/ai_extras.py algos, gap_topics.py svm); technique snippets added 2026-11-05, run by npm run verify:code 2026-12-07
 ---
 ## In plain words
-A **machine learning algorithm** is a method that learns a rule from examples and then applies the rule to new data. You do not need dozens of algorithms. These cover most industry work with tables of data:
+A **machine learning algorithm** is a method that learns a rule from examples and then applies the rule to new data. **In short:** first name the kind of problem, then start with the simplest algorithm that fits it, and keep a more complex one only if it beats the simple one on the same validation folds. On tables of data, gradient-boosted trees are usually the most accurate; logistic or linear regression is the baseline and the easiest to explain. You do not need dozens of algorithms: the nine below cover most industry work with tables of data.
 
-| Algorithm | How it works in one sentence | Good at | Watch out |
-|---|---|---|---|
-| Linear / logistic regression | Adds up weighted features | Fast, explainable, strong baseline | Only straight-line patterns |
-| k-nearest neighbours | Copies the answer of the most similar past examples | Simple, no training | Slow on big data; needs scaling |
-| Decision tree | A flowchart of yes/no questions | Very explainable | Overfits easily |
-| Random forest | Averages many trees trained on random samples | Robust default | Bigger, slower to predict |
-| Gradient boosting (XGBoost, LightGBM, CatBoost) | Builds trees one by one, each fixing the last one's mistakes | Usually the most accurate on tables | Needs tuning; can overfit |
-| Support vector machine | Draws the boundary with the widest gap between classes | Small/medium data, clear structure | Slow on large data; needs scaling |
-| Naive Bayes | Counts how often words or values appear in each class | Very fast text baseline | Assumes features are independent |
+**Three kinds of learning:**
+- **Supervised learning:** every example comes with the right answer, called a **label**. **Classification** predicts a category (fraud or not fraud, which product type). **Regression** predicts a number (a price, next week's demand). Most algorithms in this lesson do both: there is a random forest classifier and a random forest regressor.
+- **Unsupervised learning:** there are no labels, and the algorithm finds structure on its own, such as groups of similar customers (**clustering**) or unusual records. See [unsupervised learning](lesson:ml-unsupervised) and [clustering in depth](lesson:ml-clustering).
+- **Reinforcement learning:** an agent learns by trial and error from rewards, such as a program learning to play a game. See [reinforcement learning](lesson:dl-rl).
 
-For images, audio and free text, **neural networks** (Part 4) usually win; for tables, **gradient boosting** usually wins.
+| Algorithm | Task | How it works in one sentence | Scale the features? | Easy to explain? | Good at | Watch out |
+|---|---|---|---|---|---|---|
+| Linear / logistic regression | Regression / classification | Adds up weighted features | Helps; needed with regularisation | Yes: one weight per feature | Fast baseline, any data size | Only straight-line patterns unless you add features |
+| k-nearest neighbours | Both | Copies the answer of the most similar stored examples | Yes | Partly: "these cases were similar" | Small data, few columns, no training | Slow predictions on big data; weak with many columns |
+| Decision tree | Both | A flowchart of yes/no questions | No | Yes, while it is shallow | Rules that people must read | Overfits; a small change in the data can change the whole tree |
+| Random forest | Both | Averages many trees, each trained on a random sample of rows and columns | No | Partly (feature importance) | Robust default with little tuning | Bigger model, slower predictions |
+| Gradient boosting (HistGradientBoosting, XGBoost, LightGBM, CatBoost) | Both | Adds trees one by one, each correcting the errors so far | No | Partly (feature importance) | Usually the most accurate on tables | Needs tuning and early stopping |
+| Support vector machine | Mostly classification | Draws the boundary with the widest gap between classes | Yes | Hard with curved (kernel) boundaries | Small and medium data | Training cost grows fast with the number of rows; no direct probabilities |
+| Naive Bayes | Classification | Combines how likely each word or value is in each class | No (it uses counts) | Partly | Very fast text baseline | Its probabilities are poorly calibrated |
+| k-means | Clustering (no labels) | Moves k centres until each point sits near its centre | Yes | Partly: each group has a centre | Round groups, large data | You must choose k |
+| DBSCAN | Clustering (no labels) | Groups dense areas and marks lonely points as noise | Yes | Partly | Odd-shaped groups and outliers | Its two settings depend on the data |
+
+The table is this guide's summary. The scikit-learn documentation supports its main warnings: decision trees can overfit and "can be unstable" ([Decision trees](source:sklearn-tree)); support vector machines are not scale invariant, their cost grows quickly with the number of training rows, and they give no direct probabilities ([Support vector machines](source:sklearn-svm)); naive Bayes is a decent classifier but its probability outputs "are not to be taken too seriously" ([Naive Bayes](source:sklearn-nb)); nearest-neighbour methods store the training data and lose power with many columns ([Nearest neighbours](source:sklearn-neighbors)); and k-means needs the number of clusters, while DBSCAN looks for dense areas ([Clustering](source:sklearn-clustering)).
+
+For images, audio and free text, **neural networks** (Part 4) usually win. For tables, a 2022 benchmark study found that tree-based models remained state of the art on medium-sized data of about 10,000 rows, ahead of deep learning ([Grinsztajn, Oyallon and Varoquaux, 2022](source:tabular-trees-paper)). "Usually" is the honest word: test on your own data. The one-page [algorithm chooser cheat sheet](page:cheat-algorithms.html) repeats the key rules, and the deeper lessons cover [linear models](lesson:ml-linear-deeper), [trees and boosting](lesson:ml-trees-more) and [comparing models fairly](lesson:ml-model-compare).
 
 ```diagram compare Linear models, nearest neighbours and naive Bayes
 ## Linear / logistic regression | process
@@ -114,6 +123,35 @@ note: Matches the paragraph above: accuracy and explainability pull in different
 - Compare fairly | Same cross-validation folds, same metric | process
 - Weigh the trade-offs | Accuracy, speed, memory, explainability | warn
 - Tune the best one or two | See the lesson on improving models | output
+```
+
+### Decision guide: which algorithm to try first
+These are this guide's rules of thumb, not laws. Each one tells you where to start; cross-validation on your own data decides. scikit-learn publishes a similar flowchart, [Choosing the right estimator](source:sklearn-map).
+
+| Your situation | Start with | Then compare with |
+|---|---|---|
+| Every decision must be explained and audited (credit, insurance, medicine) | Logistic regression, or a shallow decision tree | Gradient boosting. Keep the simple model if the gap is inside the spread across folds |
+| A table of data with thousands to millions of rows and mixed columns | Gradient boosting (HistGradientBoosting or LightGBM) | A random forest, which needs less tuning |
+| A small table (hundreds of rows) | Regularised linear or logistic regression, or a random forest | A support vector machine, which is affordable at this size. Use cross-validation, not one split |
+| Many missing values | HistGradientBoosting, which handles missing values itself | Other models after filling the gaps (imputation) |
+| Short texts with little computing power | Naive Bayes or logistic regression on word counts | A pretrained language model (Part 5) |
+| Images, audio or long free text | A neural network, usually a pretrained one (Part 4) | |
+| No labels, and you want groups | k-means if the groups are round and you can choose k | DBSCAN for odd shapes and outliers. Ask a domain expert whether the groups make sense |
+| The answer is a reward that comes after actions | Reinforcement learning | |
+| Predictions must run in microseconds on a small device | A linear model or a small tree | Measure the speed on the real device |
+
+The row on missing values comes from the scikit-learn guide, which says the histogram-based models "have built-in support for missing values" and can be orders of magnitude faster than plain gradient boosting beyond tens of thousands of rows ([Ensembles](source:sklearn-ensemble)). ML.NET gives similar advice for C#: linear trainers are fast and cheap, while tree trainers are generally more accurate but need more resources ([How to choose an ML.NET algorithm](source:mlnet-choose)).
+
+```maths Is the stronger model really better?
+situation: In the Python example below, five-fold cross-validation gives logistic regression 0.867 accuracy with a spread of 0.034 across folds, and the random forest 0.907 with a spread of 0.016. The data is made up.
+find: Is the random forest's lead larger than the fold-to-fold wobble?
+step: Gap between the two means | 0.907 − 0.867 = 0.04
+step: Compare the gap with the larger spread | 0.04 ÷ 0.034 ≈ 1.18
+step: Gap between k-nearest neighbours and the random forest | 0.908 − 0.907 = 0.001
+step: Compare that gap with the random forest's spread | 0.001 ÷ 0.016 ≈ 0.06
+result: The forest beats logistic regression by more than one full spread, a real lead on this curved data. k-nearest neighbours and the forest differ by about a twentieth of a spread: a tie.
+why: Choosing an algorithm is a comparison. A lead smaller than the spread across folds is noise, so pick the simpler, faster or easier-to-explain model.
+caution: One spread is a rough guide, not a statistical test. With few folds or a small gap, repeat the cross-validation with other random splits before deciding.
 ```
 
 ```maths Distance between two examples (k-nearest neighbours)
@@ -289,7 +327,7 @@ for name, model in models.items():
 
 ### More techniques in Python: bagging
 A tiny bagging demo with plain numpy: each "model" is just the mean of its own bootstrap sample (a stand-in for a real model, to show the idea).
-```python bagging_demo.py (not run here)
+```python bagging_demo.py (run by npm run verify:code, 2026-12-07)
 import numpy as np
 
 rng = np.random.default_rng(0)
@@ -339,7 +377,7 @@ public class Row
 
 ### More techniques in C#: bagging
 A tiny bagging demo in plain C#: the same idea as the Python snippet (each "model" is the mean of its own bootstrap sample).
-```cs BaggingDemo.cs (not compiled here)
+```cs BaggingDemo.cs (compiled and run by npm run verify:code, 2026-12-07)
 var data = new double[] { 10, 12, 11, 13, 9, 14, 8, 12, 11, 10 };  // ten made-up values
 var rng = new Random(0);
 var estimates = new List<double>();
@@ -426,11 +464,14 @@ number answer = (p1 + p2 + ... + pm) ÷ m
 - Bagging and boosting (ensemble methods)
 - Margins and kernels (support vector machines)
 - Bayes' theorem (naive Bayes)
+- Cluster centres and density (k-means, DBSCAN)
 
 ## Common mistakes
 - Comparing models on different data splits, so luck decides the winner.
 - Forgetting to scale features for kNN and SVMs.
 - Choosing the most complex model when a simpler one is within the noise.
+- Picking an algorithm before naming the problem: a category (classification), a number (regression) or no labels at all (clustering).
+- Expecting a tree model to predict beyond the range it was trained on. Tree predictions are piecewise constant, so scikit-learn notes they are "not good at extrapolation"; a rising trend needs a linear part or a different target, such as the change from last period.
 
 ## Quick check
 Q: Which algorithm family usually wins on tabular business data?
@@ -441,3 +482,9 @@ A: It is easy to explain and audit, which regulation may require.
 
 Q: How does a random forest reduce overfitting compared with one tree?
 A: It averages many trees trained on different random samples, which cancels out individual trees' quirks.
+
+Q: A shop wants to predict next month's sales in euros. Is that classification or regression, and what is a sensible first model?
+A: Regression, because the answer is a number. Start with linear regression as the baseline, then compare a gradient-boosting regressor on the same folds.
+
+Q: You have no labels and want customer groups of irregular shape, with a few odd customers who fit no group. Which algorithm fits?
+A: DBSCAN. It groups dense areas, needs no number of clusters and marks lonely points as noise. k-means assumes round groups and puts every point in a group.

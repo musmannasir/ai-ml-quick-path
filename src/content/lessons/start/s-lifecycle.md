@@ -84,6 +84,7 @@ A phone company loses customers every month. The team agrees on a goal: find cus
 7. **Monitor:** track quality, data changes and cost; retrain when needed.
 
 ```diagram lanes Lifecycle steps grouped by stage
+
 ## Before the model
 - Problem | What decision, what is good | input
 - Data | Collect, clean, split | store
@@ -108,6 +109,8 @@ caution: The baseline here finds none of the 10 customers who left, so the busin
 try: The model correctly finds 6 of the 10 customers who left. The baseline finds 0. What share of the leavers does the model find?
 answer: 6 ÷ 10 = 0.6 = 60%. This is called recall. On this measure the model is far better than the baseline (60% against 0%), even though accuracy differs by only 2 points.
 ```
+
+When the core of the project is a large language model rather than a model you train, the stages change: data access, evaluation sets and release control take most of the work. The tutorial [Generative AI project lifecycle](tutorial:generative-ai-project-lifecycle) follows one knowledge assistant through all twelve stages.
 
 ## Live simulation
 A project is a loop, not a line. A fault found late sends you a long way back.

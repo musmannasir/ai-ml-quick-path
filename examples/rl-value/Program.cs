@@ -49,3 +49,29 @@ foreach (var (name, flag) in new[] { ("Q-learning", false), ("SARSA", true) })
     string best = string.Concat(Enumerable.Range(0, 4).Select(s => Q[s][1] >= Q[s][0] ? "R" : "L"));
     Console.WriteLine($"{name,-10} value of 'right' in states 0 to 3: {values}   best action in each: {best}");
 }
+
+// 3. With a model, plan instead of learn: value iteration, then policy iteration ("always left" to start)
+(int, double) Step(int s, int a) { int s2 = a == 0 ? Math.Max(0, s - 1) : s + 1; return (s2, s2 == 4 ? 1.0 : 0.0); }
+double Backup(double[] v, int s, int a) { var (s2, r) = Step(s, a); return r + gamma * (s2 == 4 ? 0.0 : v[s2]); }
+var W = new double[5];
+for (int sweep = 1; sweep <= 5; sweep++)
+{
+    var fresh = (double[])W.Clone();
+    for (int s = 0; s < 4; s++) fresh[s] = Math.Max(Backup(W, s, 0), Backup(W, s, 1));   // Bellman optimality update
+    double changed = Enumerable.Range(0, 4).Max(s => Math.Abs(fresh[s] - W[s]));
+    W = fresh;
+    Console.WriteLine($"value iteration sweep {sweep}: {string.Join(" ", W.Take(4).Select(v => v.ToString("F3")))}   largest change {changed:F3}");
+}
+int[] policy = { 0, 0, 0, 0 };
+var history = new List<string>();
+while (true)
+{
+    history.Add(string.Concat(policy.Select(a => a == 1 ? "R" : "L")));
+    W = new double[5];
+    for (int k = 0; k < 100; k++) for (int s = 0; s < 4; s++) W[s] = Backup(W, s, policy[s]);   // evaluate the policy
+    // improve: in each state take the action with the best backup; on a tie keep the current action
+    var better = Enumerable.Range(0, 4).Select(s => Backup(W, s, 1 - policy[s]) > Backup(W, s, policy[s]) ? 1 - policy[s] : policy[s]).ToArray();
+    if (better.SequenceEqual(policy)) break;
+    policy = better;
+}
+Console.WriteLine($"policy iteration: {string.Join(" -> ", history)} (stable after {history.Count - 1} improvements); values {string.Join(" ", W.Take(4).Select(v => v.ToString("F3")))}");

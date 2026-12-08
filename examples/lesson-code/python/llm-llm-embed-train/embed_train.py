@@ -1,4 +1,4 @@
-# From lesson 'llm-embed-train' (llm). Code status: Python executed 2026-11-19 (examples/embed-train/embed_train.py, NumPy only); no embedding model was trained and no neural framework was run; the C# version prints the same output
+# From lesson 'llm-embed-train' (llm). Code status: Python executed 2026-11-19 (examples/embed-train/embed_train.py, NumPy only) and 2026-12-04 (examples/embed-train/retrieval_metrics.py, standard library); no embedding model was trained and no neural framework was run; the C# version prints the same output
 """How an embedding model is trained: mean pooling, cosine similarity and the contrastive (InfoNCE) loss.
 
 Three question and answer pairs are turned into short vectors. The loss is low when each question is closest to its own

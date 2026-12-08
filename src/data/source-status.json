@@ -2,745 +2,1133 @@
  "ms-openai": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "ms-investmentnews": {
   "result": "blocked",
   "http": 403,
-  "checked": "2026-12-02",
+  "checked": "2026-12-07",
   "lastOk": null
  },
  "klarna-press": {
   "result": "blocked",
   "http": 403,
-  "checked": "2026-12-02",
+  "checked": "2026-12-07",
   "lastOk": null
  },
  "klarna-entrepreneur": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "indeed-openai": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "indeed-lead": {
   "result": "blocked",
   "http": 403,
-  "checked": "2026-12-02",
+  "checked": "2026-12-07",
   "lastOk": null
  },
  "duolingo-max": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "duolingo-techcrunch": {
   "result": "ok",
   "http": 200,
   "final": "https://techcrunch.com/2023/03/14/duolingo-launches-new-subscription-tier-with-access-to-ai-tutor-powered-by-gpt-4/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "deere-press": {
-  "result": "moved",
+  "result": "ok",
   "http": 200,
-  "final": "https://www.deere.com/en-us/content-library",
-  "checked": "2026-12-02",
-  "lastOk": "2026-11-13"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "deere-uaex": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "deepmind-blog": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "deepmind-techcrunch": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "intercom-blog": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "intercom-compare": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "moderna-openai": {
   "result": "ok",
   "http": 200,
   "final": "https://openai.com/index/moderna/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "moderna-biospace": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "lowes-openai": {
   "result": "ok",
   "http": 200,
   "final": "https://openai.com/index/lowes/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "lowes-prnewswire": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "copilot-research": {
   "result": "ok",
   "http": 200,
   "final": "https://blog.github.com/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "copilot-arxiv": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "copilot-accenture": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://blog.github.com/news-insights/research/research-quantifying-github-copilots-impact-in-the-enterprise-with-accenture/",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "copilot-context": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-is-getting-better-at-understanding-your-code/",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "copilot-code-ref": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "copilot-security-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "intercom-metrics": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "toyota-gcloud": {
   "result": "ok",
   "http": 200,
   "final": "https://cloud.google.com/blog/ja/topics/hybrid-cloud/toyota-ai-platform-manufacturing-efficiency?hl=ja",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "toyota-logistics": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "python-tutorial": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "dotnet-ai": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/ai/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "meai": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "mlnet": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/machine-learning/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "aspnet-minimal": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-11.0",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "agent-framework": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/agent-framework/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "google-mlcc": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pandas-start": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sqlite-docs": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-guide": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-linear": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-metrics": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-cv": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-preprocessing": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-clustering": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-ensemble": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sklearn-tree": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sklearn-svm": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sklearn-nb": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sklearn-neighbors": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sklearn-map": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sklearn-tss": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "tabular-trees-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mlnet-choose": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/dotnet/machine-learning/how-to-choose-an-ml-net-algorithm",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mlnet-ssa-api": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/dotnet/api/microsoft.ml.timeseriescatalog.forecastbyssa?view=ml-dotnet-preview",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mlnet-forecast-sample": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/samples/dotnet/machinelearning-samples/mlnet-time-series-demand-forecasting/",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "nuget-mlnet-timeseries": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "openai-batch": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "anthropic-pricing": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "azure-openai-pricing": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "hf-gguf": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "openai-accuracy": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "nist-genai-profile": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "ms-genai-observability": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "ms-rag-guide": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mlnet-forecast": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/dotnet/machine-learning/tutorials/time-series-demand-forecasting",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "azure-automl-forecast": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-automl-forecasting-methods?view=azureml-api-2",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "statsmodels-sarimax": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "statsmodels-ets": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-patterns": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/graphics.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-simple": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/toolbox.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-accuracy": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/toolbox.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-tscv": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/toolbox.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-ses": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/exponential-smoothing.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-holt-winters": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/exponential-smoothing.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-arima": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "fpp3-seasonal-arima": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://otexts.com/fpp3/arima.html",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pytorch-tutorials": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "torchsharp": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "onnxruntime": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "hf-llm-course": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "hf-transformers": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "hf-peft": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "attention-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "peft-lora-ref": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "peft-quant": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "hf-transformers-peft": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "trl-sft": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "qlora-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sbert-docs": {
+  "result": "temporary",
+  "http": 0,
+  "note": "UND_ERR_CONNECT_TIMEOUT",
+  "attempts": 3,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sbert-losses": {
+  "result": "temporary",
+  "http": 0,
+  "note": "UND_ERR_CONNECT_TIMEOUT",
+  "attempts": 3,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sbert-eval": {
+  "result": "temporary",
+  "http": 0,
+  "note": "UND_ERR_CONNECT_TIMEOUT",
+  "attempts": 3,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "lora-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "lorafa-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "vera-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "deltalora-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "loraplus-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cuda-guide": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pytorch-cuda": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pytorch-hip": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pytorch-mps": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "hf-llama-docs": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "hf-kv-cache": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "gqa-paper": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "pgvector": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "qdrant-quantization": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://qdrant.tech/documentation/manage-data/quantization/",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "azure-search-vector-size": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "azure-search-vector-storage": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "pytorch-adam": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "hf-accelerate-big": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "onnxrt-eps": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "google-ads-settings": {
   "result": "ok",
   "http": 200,
   "final": "https://www.google.com/ads/preferences/html/blocked-cookies.html",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "aboutads-choices": {
   "result": "blocked",
   "http": 429,
   "final": "https://optout.aboutads.info/",
-  "checked": "2026-12-02",
+  "checked": "2026-12-07",
   "lastOk": null
  },
  "google-ad-partners": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "google-ads-cookies": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cs336": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "ollama": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "vllm": {
   "result": "ok",
   "http": 200,
   "final": "https://docs.vllm.ai/en/latest/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "langgraph": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "mcp": {
   "result": "ok",
   "http": 200,
   "final": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "fastapi": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "mlflow": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mlflow-registry": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mlflow-registry-workflow": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "azureml-models": {
+  "result": "ok",
+  "http": 200,
+  "final": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-manage-models?view=azureml-api-2",
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "opentelemetry": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "owasp-llm": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "nist-ai-rmf": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "gymnasium": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pyg": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "whisper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "docker-start": {
-  "result": "moved",
+  "result": "ok",
   "http": 200,
-  "final": "https://docs.docker.com/learn/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-11-13"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "author-github": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "repo-issues": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cloudflare-privacy": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "wcag22": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "python-datastructures": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "csharp-tour": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "csharp-linq": {
   "result": "ok",
   "http": 200,
   "final": "https://learn.microsoft.com/en-us/dotnet/csharp/linq/",
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-threshold": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-lda": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-mixture": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-decomposition": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-manifold": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "umap-docs": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-covariance": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-density": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "mlxtend-rules": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cs50ai-search": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cs50ai-knowledge": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cs50ai-optimization": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "nist-proportion-ci": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "nist-two-proportions": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "mixtape-did": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "whatif-book": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "dowhy": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pymc-intro": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pgmpy": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-calibration": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sklearn-learning-curve": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "pytorch-autograd": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "autodiff-survey": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "mixup-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "cutmix-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "facenet-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "nltk-text": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "nltk-hmm": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "bleu-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "vae-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "flows-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "ddpm-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "gymnasium-train": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "dqn-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "spinningup-policy": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "ppo-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "spinningup-kinds": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "spinningup-intro": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
+ },
+ "sb3-ppo": {
+  "result": "ok",
+  "http": 200,
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "sbert-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "simcse-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "gpt3-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "double-descent-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "model-soups-paper": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "ml-tech-debt": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  },
  "tfdv": {
   "result": "ok",
   "http": 200,
-  "checked": "2026-12-02",
-  "lastOk": "2026-12-02"
+  "checked": "2026-12-07",
+  "lastOk": "2026-12-07"
  }
 }

@@ -1,19 +1,19 @@
 ---
 id: dl-rl
-title: Reinforcement learning
+title: "Reinforcement learning: agents, rewards and Q-learning"
 module: dl
 level: Advanced
 minutes: 75
 maths: advanced optional
-goal: Explain agents, actions, rewards and policies, implement Q-learning and a policy-gradient agent, and connect reinforcement learning to how chat models are tuned.
+goal: Explain the agent, environment, state, action, reward and policy, follow Q-learning step by step, implement Q-learning and a policy-gradient agent, and connect reinforcement learning to how chat models are tuned.
 prereqs: ml-learning
 reviewed: 2026-11-02
-updated: 2026-12-01
+updated: 2026-12-04
 evidence: A Q-learning or policy-gradient agent for a small problem you design, with its learned policy explained and averaged over several seeds.
-code: Python executed 2026-11-02 (ai_extras.py qlearn, gap_topics.py pg); added technique snippets (2026-11-05) not run
+code: Python executed 2026-11-02 (ai_extras.py qlearn, gap_topics.py pg); technique snippets added 2026-11-05, run by npm run verify:code 2026-12-07
 ---
 ## In plain words
-In **reinforcement learning (RL)** an **agent** learns by trial and error. It sees a **state**, takes an **action**, gets a **reward** (good or bad), and lands in a new state. Its goal is the most total reward over time, where sooner rewards usually count more (a **discount**). **Q-learning** keeps a score for every action in every state and updates it after each try. **Policy-gradient** methods learn the probabilities of actions directly and make rewarded actions more likely; **PPO** is a stable, widely used version. The agent must balance **exploration** (trying new things) and **exploitation** (using what works). RL powers game-playing systems and robotics, and **RLHF** (reinforcement learning from human feedback) and related methods tune chat models towards answers people prefer.
+**Reinforcement learning (RL)** trains a program to make a sequence of decisions by trial and error, guided by rewards instead of labelled answers. Six words carry the idea. The **agent** is the learner that decides. The **environment** is everything it acts on: a game, a robot's surroundings, a website. A **state** is what the agent can see now. An **action** is one choice it can make. A **reward** is the number the environment sends back after each action, good or bad. A **policy** is the agent's rule for choosing an action in each state; learning means improving it. The goal is the most total reward over time, called the **return**, where sooner rewards usually count more (a **discount**). One run from start to end is an **episode**. **Q-learning** keeps a score for every action in every state and updates it after each try. **Policy-gradient** methods learn the probabilities of actions directly and make rewarded actions more likely; **PPO** is a stable, widely used version. The agent must balance **exploration** (trying new things) and **exploitation** (using what works). RL powers game-playing systems and robotics, and **RLHF** (reinforcement learning from human feedback) and related methods tune chat models towards answers people prefer.
 
 ```diagram loop The agent and environment loop
 - Agent sees a state | Where things stand now | input
@@ -91,6 +91,43 @@ try: The fifth try gives a reward of 0. What is the new average?
 answer: 3 + 0 = 3 total reward over 5 tries, so 3 ÷ 5 = 0.6. One failure moved the estimate from 0.75 to 0.6, because there are still few tries.
 ```
 
+### Reinforcement learning compared with supervised and unsupervised learning
+| | Supervised learning | Unsupervised learning | Reinforcement learning |
+|---|---|---|---|
+| Learns from | Examples with the right answer | Examples without answers | Rewards for its own actions |
+| Feedback | Exact, for every example | None | Delayed, often only at the end |
+| Produces | A prediction | Groups or structure | A policy: what to do in each state |
+| Everyday case | Spam or not spam | Groups of similar customers | The quickest route to a charging dock |
+
+### How Q-learning works, step by step
+Q-learning keeps a table with one score, called Q, for every action in every state. Q is the total discounted reward the agent expects if it takes that action and then plays well. After each step it nudges one score towards what it just saw. The method was introduced by Chris Watkins in 1989 and is explained in chapter 6 of Sutton and Barto's textbook *Reinforcement Learning: An Introduction* (2nd edition, MIT Press, 2018). [Spinning Up's overview of algorithm families](source:spinningup-kinds) shows where Q-learning and policy optimization sit.
+
+```text Q-learning in pseudocode
+set every Q(state, action) to 0
+repeat for each episode:
+    state <- the start state
+    until the episode ends:
+        with chance epsilon pick a random action,
+            otherwise the action with the highest Q(state, action)
+        take the action; observe the reward and the next state
+        target <- reward + discount * (highest Q(next state, any action), or 0 at the end)
+        Q(state, action) <- Q(state, action) + learning rate * (target - Q(state, action))
+        state <- next state
+```
+
+Every symbol here appears in the corridor programs below. The grid-world simulation further down runs the same update live, and the value methods lesson works it with numbers.
+
+### Value-based and policy-based methods
+Reinforcement learning methods fall into two families. **Value-based** methods, such as Q-learning, SARSA and value iteration, learn how good each state or action is and then act on the best one; [Reinforcement learning: value methods](lesson:dl-rl-value) covers them with worked numbers. **Policy-based** methods, such as REINFORCE, actor-critic and PPO, adjust the policy itself; [the policy optimization lesson](lesson:dl-rl-policy) covers those. Many modern systems combine both. The [deep learning cheat sheet](page:cheat-deep-learning.html) sums up the loop in one panel.
+
+### When reinforcement learning fits, and its limits
+- **It fits** when decisions come in a sequence, each action changes what happens next, the reward can be measured, and there is a simulator or another safe way to try many times.
+- **It needs many tries.** Even the small grid below takes dozens of episodes; real problems take millions of steps, which is why training usually happens in simulation.
+- **Rewards are hard to design.** An agent optimises exactly the number you give it, including shortcuts you did not intend.
+- **Simulation is not the real world.** A policy that works in a simulator can fail on real hardware, so test it under supervision.
+- **Results vary between runs.** Average several random seeds before you believe a result.
+- **If the right answer for each example is known**, supervised learning is simpler and usually better.
+
 ### Related concepts
 - **Epsilon-greedy choice**: a simple rule for balancing exploring and using what works. Everyday example: you usually go to your favourite lunch place, but one day in ten you try a new one, in case it is better. Here epsilon (the share of random tries) is 0.1: with chance 0.9 pick the best-known action, with chance 0.1 pick any action at random. The maths panel below shows the chances. The **Q-table** is the table of scores that Q-learning updates, one row per state and one column per action; the full corridor code in both languages is in the examples below.
 
@@ -155,8 +192,8 @@ Q[s, a] += alpha * (r + gamma * Q[s2].max() * (s2 != 4) - Q[s, a])
 ```
 
 ### More techniques in Python: epsilon-greedy choice
-Q-learning already has code in both languages above; this adds the choice rule on its own for the three-layout news site (not run):
-```python epsilon_greedy.py (not run here)
+Q-learning already has code in both languages above; this adds the choice rule on its own for the three-layout news site:
+```python epsilon_greedy.py (run by npm run verify:code, 2026-12-07)
 import random
 
 def choose(avg_reward, epsilon=0.1):
@@ -191,8 +228,8 @@ for (int s = 0; s < 4; s++) Console.WriteLine($"cell {s}: left {Q[s, 0]:F3} righ
 ```
 
 ### More techniques in C#: epsilon-greedy choice
-The same choice rule on its own for the three-layout news site (not compiled here):
-```cs EpsilonGreedy.cs (not compiled here)
+The same choice rule on its own for the three-layout news site:
+```cs EpsilonGreedy.cs (compiled and run by npm run verify:code, 2026-12-07)
 using System;
 using System.Linq;
 

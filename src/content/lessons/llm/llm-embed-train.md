@@ -8,9 +8,9 @@ maths: algebra
 goal: Explain how an embedding model learns to place related texts close together, work out cosine similarity and the contrastive loss for a small batch by hand, and say why the choice of negatives and the temperature matter.
 prereqs: app-embeddings, llm-how
 reviewed: 2026-11-19
-updated: 2026-12-01
+updated: 2026-12-04
 evidence: The cosine similarity table for a batch of three question and answer pairs before and after training, with the contrastive loss and top-1 accuracy for each, and a sentence on what changed.
-code: Python executed 2026-11-19 (examples/embed-train/embed_train.py, NumPy only); no embedding model was trained and no neural framework was run; the C# version prints the same output
+code: Python executed 2026-11-19 (examples/embed-train/embed_train.py, NumPy only) and 2026-12-04 (examples/embed-train/retrieval_metrics.py, standard library); no embedding model was trained and no neural framework was run; the C# version prints the same output
 ---
 ## In plain words
 An **embedding model** turns a piece of text into a short list of numbers so that texts with similar meaning get similar lists. The earlier lesson on embeddings used such a model. This lesson shows how one is made. A transformer reads the text and produces one vector per token. A **pooling** step, usually the average of the token vectors, turns them into one vector for the whole text. Training then needs examples of what should be close: a question and its answer, a title and its article, two paraphrases. In a batch of such pairs, every other answer is treated as a wrong answer, called a **negative**. The **contrastive loss** (often called InfoNCE) rewards the model when each question is closest to its own answer and far from the others. A setting called the **temperature** controls how sharply the loss punishes a wrong ranking.
@@ -112,6 +112,56 @@ result: At temperature 1 the right answer gets 30.7% of the probability. At temp
 why: A low temperature makes the model pay for every wrong ranking, so it learns fast and can become unstable. A high temperature spreads the probability and learns slowly. Typical embedding training uses a small value.
 ```
 
+### Positives, negatives and hard negatives
+A **positive** is a text that should be close to the query: the right answer, the article that solved the question, a paraphrase. A **negative** should be far away. **In-batch negatives** come for free: in a batch of pairs, every other pair's answer is a negative. They are usually easy, because a random answer is on a different topic. A **hard negative** looks similar but is wrong: the article about *changing* a password when the question is about a *forgotten* password. Hard negatives give the strongest learning signal, because the model cannot separate them by topic alone.
+
+The program below shows this with one question whose correct answer has similarity 0.80. With easy negatives at 0.10 and 0.20, the contrastive loss is almost zero (0.000007), so there is almost nothing left to learn. Adding one hard negative at 0.75 raises the loss to 0.313, and the gradient now pushes that look-alike away.
+
+> **Warning:** A "negative" that is really a correct answer (a **false negative**) teaches the model the wrong thing. This happens easily with hard negatives taken from search results, so check a sample by hand.
+
+### Training objectives
+The [Sentence Transformers losses page](source:sbert-losses) lists many objectives. Three common ones:
+
+| Objective | Training data | What it does |
+|---|---|---|
+| Multiple negatives ranking loss (InfoNCE) | (query, positive) pairs, optionally with hard negatives | Each query must pick its own positive from everything in the batch; the default scale of 20 equals a temperature of 0.05 |
+| Triplet loss | (anchor, positive, negative) triplets | Pushes the negative at least a margin further away than the positive |
+| CoSENT loss | Pairs with a similarity score | Ranks pairs so that higher-scored pairs get higher similarity |
+
+```maths The triplet loss with a margin
+situation: An anchor text is at distance 0.6 from its positive. The margin is 0.5. A hard negative is at distance 0.9, and an easy negative is at distance 1.4. Made-up distances.
+find: What does the triplet loss, max(positive distance − negative distance + margin, 0), give for each negative?
+step: Hard negative, inside the brackets | 0.6 − 0.9 + 0.5 = 0.2
+step: Easy negative, inside the brackets | 0.6 − 1.4 + 0.5 = −0.3
+result: The hard negative gives a loss of 0.2. The easy negative gives max(−0.3, 0) = 0: it is already far enough away, so it teaches nothing.
+why: The margin asks for a clear gap, not just "further away". Only triplets that break the gap produce a gradient, which is why choosing good hard negatives matters so much.
+```
+
+### Measuring retrieval: recall@k, MRR and nDCG
+Training loss says little about search quality. Evaluate on questions the model has not seen, with the right passages marked:
+- **Recall@k:** the share of the relevant passages that appear in the top k results.
+- **MRR (mean reciprocal rank):** 1 divided by the position of the first relevant passage, averaged over the questions (0 if none is found).
+- **nDCG@k:** gives more credit to relevant passages near the top, scaled so that a perfect ranking scores 1.
+
+Sentence Transformers' `InformationRetrievalEvaluator` reports these, by default at cut-offs such as 10 ([evaluation documentation](source:sbert-eval)).
+
+```maths Mean reciprocal rank for four questions
+situation: A made-up retriever answers four questions. The first relevant passage is at position 3, 3 and 2, and for the fourth question it is not in the list at all.
+find: What is the mean reciprocal rank?
+step: Reciprocal rank, question 1 | 1 ÷ 3 ≈ 0.333
+step: Reciprocal rank, question 3 | 1 ÷ 2 = 0.5
+step: Add all four (question 2 is also 1 ÷ 3; question 4 is 0) | 0.333 + 0.333 + 0.5 + 0 ≈ 1.167
+step: Average over 4 questions | 1.167 ÷ 4 ≈ 0.292
+result: MRR is about 0.292. The program below prints the same value for the model before fine-tuning, and 0.875 after.
+why: MRR rewards putting the right passage first, which is what a RAG system needs when it passes only the top few passages to the model.
+```
+
+### Practical limits
+- **Forgetting.** Fine-tuning on one domain can make other topics worse. In the program, the made-up scores on the training domain rise (MRR 0.292 to 0.875), while questions on a topic without training pairs fall (0.750 to 0.167). Always keep an evaluation set outside the training domain.
+- **Data.** You need real queries with their correct passages. A few thousand good pairs are often more useful than many noisy ones.
+- **Re-embedding.** A new or fine-tuned model produces vectors that are not comparable with the old ones, so every stored passage must be embedded again ([embeddings and vector search](lesson:app-embeddings)).
+- **Batch size.** In-batch negatives grow with the batch, and larger batches need more memory.
+
 ## Live simulation
 An embedding is a set of numbers learned so that related items sit close together. You can watch that learning happen.
 
@@ -177,6 +227,66 @@ after training : similarity of question i with answer j
 ```
 Before training, the first question is most similar to the second answer (0.97), not its own (0.57), and only one question in three finds its own answer (accuracy 0.33). The loss is 3.020. After training, every question is closest to its own answer (accuracy 1.00) and the loss is 0.005.
 
+Hard negatives, the triplet loss and retrieval metrics, before and after fine-tuning, on made-up numbers. Standard library only:
+```python retrieval_metrics.py
+"""Hard negatives, the triplet loss and retrieval metrics, on MADE-UP numbers (standard library only).
+
+1. One question's contrastive (InfoNCE) loss with easy negatives only, then with one hard negative added.
+2. The triplet loss with a margin, for a hard and an easy negative.
+3. Recall@3, MRR and nDCG@3 for a made-up retriever before and after fine-tuning, on in-domain questions
+   and on questions from a topic that was not in the training pairs.
+The C# version in metrics/Program.cs prints exactly the same lines.
+Run:  python retrieval_metrics.py
+"""
+import math
+
+# 1. InfoNCE for one question: similarities to its positive and to negatives, divided by the temperature 0.05
+#    (a scale of 20, the Sentence Transformers default for MultipleNegativesRankingLoss)
+tau = 0.05
+def info_nce(pos, negs):
+    logits = [pos / tau] + [n / tau for n in negs]
+    return -math.log(math.exp(logits[0]) / sum(math.exp(x) for x in logits))
+print("InfoNCE, easy negatives 0.10 and 0.20      : loss %.6f" % info_nce(0.80, [0.10, 0.20]))
+print("InfoNCE, plus a hard negative at 0.75     : loss %.6f" % info_nce(0.80, [0.10, 0.20, 0.75]))
+
+# 2. Triplet loss = max(distance to positive - distance to negative + margin, 0)
+margin = 0.5
+for name, d_pos, d_neg in (("hard negative", 0.6, 0.9), ("easy negative", 0.6, 1.4)):
+    print("triplet loss, %s: max(%.1f - %.1f + %.1f, 0) = %.1f" % (name, d_pos, d_neg, margin, max(d_pos - d_neg + margin, 0)))
+
+# 3. Ranked passage ids returned for each question, and the ids that are truly relevant
+def metrics(runs):
+    rec = mrr = ndcg = 0.0
+    for ranked, relevant in runs:
+        rec += len(set(ranked[:3]) & relevant) / len(relevant)
+        first = next((i for i, d in enumerate(ranked) if d in relevant), None)
+        mrr += 0 if first is None else 1 / (first + 1)
+        dcg = sum(1 / math.log2(i + 2) for i, d in enumerate(ranked[:3]) if d in relevant)
+        ideal = sum(1 / math.log2(i + 2) for i in range(min(3, len(relevant))))
+        ndcg += dcg / ideal
+    n = len(runs)
+    return rec / n, mrr / n, ndcg / n
+
+in_domain_before = [(["p7", "p2", "p1"], {"p1"}), (["p4", "p9", "p5"], {"p5"}), (["p3", "p8", "p6"], {"p8"}), (["p2", "p6", "p7"], {"p11"})]
+in_domain_after = [(["p1", "p7", "p2"], {"p1"}), (["p5", "p4", "p9"], {"p5"}), (["p8", "p3", "p6"], {"p8"}), (["p6", "p11", "p2"], {"p11"})]
+other_before = [(["x1", "x4", "x2"], {"x1"}), (["x3", "x5", "x6"], {"x5"})]
+other_after = [(["x4", "x2", "x1"], {"x1"}), (["x3", "x6", "x7"], {"x5"})]
+for name, runs in (("in-domain, before", in_domain_before), ("in-domain, after ", in_domain_after),
+                   ("other topic, before", other_before), ("other topic, after ", other_after)):
+    r, m, g = metrics(runs)
+    print("%-19s recall@3 %.3f  MRR %.3f  nDCG@3 %.3f  (%d questions)" % (name, r, m, g, len(runs)))
+```
+```text Output of retrieval_metrics.py (executed 2026-12-04)
+InfoNCE, easy negatives 0.10 and 0.20      : loss 0.000007
+InfoNCE, plus a hard negative at 0.75     : loss 0.313267
+triplet loss, hard negative: max(0.6 - 0.9 + 0.5, 0) = 0.2
+triplet loss, easy negative: max(0.6 - 1.4 + 0.5, 0) = 0.0
+in-domain, before   recall@3 0.750  MRR 0.292  nDCG@3 0.408  (4 questions)
+in-domain, after    recall@3 1.000  MRR 0.875  nDCG@3 0.908  (4 questions)
+other topic, before recall@3 1.000  MRR 0.750  nDCG@3 0.815  (2 questions)
+other topic, after  recall@3 0.500  MRR 0.167  nDCG@3 0.250  (2 questions)
+```
+
 ## .NET (C#) example
 The same pooling, similarity and loss written from scratch in C#, with no packages, printing the same output. To use an embedding model from C#, call a hosted embedding service through Microsoft.Extensions.AI, or run an exported ONNX model with ONNX Runtime. Training an embedding model is done in Python.
 
@@ -213,11 +323,66 @@ Report("before training", aBefore);
 Report("after training ", aAfter);
 ```
 
+The same hard-negative, triplet and retrieval-metric calculations in C#. It prints exactly the same lines as the Python program (compared automatically by `npm run verify:cases`).
+```cs RetrievalMetrics.cs
+// Hard negatives, the triplet loss and retrieval metrics on MADE-UP numbers (C# twin of retrieval_metrics.py; same output).
+// Run: dotnet run
+using System.Globalization;
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+// 1. InfoNCE for one question, temperature 0.05 (scale 20)
+const double tau = 0.05;
+double InfoNce(double pos, double[] negs)
+{
+    var logits = new[] { pos / tau }.Concat(negs.Select(n => n / tau)).ToArray();
+    return -Math.Log(Math.Exp(logits[0]) / logits.Sum(Math.Exp));
+}
+Console.WriteLine($"InfoNCE, easy negatives 0.10 and 0.20      : loss {InfoNce(0.80, new[] { 0.10, 0.20 }):F6}");
+Console.WriteLine($"InfoNCE, plus a hard negative at 0.75     : loss {InfoNce(0.80, new[] { 0.10, 0.20, 0.75 }):F6}");
+
+// 2. Triplet loss = max(distance to positive - distance to negative + margin, 0)
+const double margin = 0.5;
+foreach (var (name, dPos, dNeg) in new[] { ("hard negative", 0.6, 0.9), ("easy negative", 0.6, 1.4) })
+    Console.WriteLine($"triplet loss, {name}: max({dPos:F1} - {dNeg:F1} + {margin:F1}, 0) = {Math.Max(dPos - dNeg + margin, 0):F1}");
+
+// 3. Recall@3, MRR and nDCG@3
+(double, double, double) Metrics((string[] Ranked, string[] Relevant)[] runs)
+{
+    double rec = 0, mrr = 0, ndcg = 0;
+    foreach (var (ranked, relevant) in runs)
+    {
+        rec += (double)ranked.Take(3).Distinct().Count(relevant.Contains) / relevant.Length;
+        int first = Array.FindIndex(ranked, relevant.Contains);
+        mrr += first < 0 ? 0 : 1.0 / (first + 1);
+        double dcg = 0; for (int i = 0; i < Math.Min(3, ranked.Length); i++) if (relevant.Contains(ranked[i])) dcg += 1 / Math.Log2(i + 2);
+        double ideal = 0; for (int i = 0; i < Math.Min(3, relevant.Length); i++) ideal += 1 / Math.Log2(i + 2);
+        ndcg += dcg / ideal;
+    }
+    int n = runs.Length;
+    return (rec / n, mrr / n, ndcg / n);
+}
+(string[], string[]) R(string a, string b, string c, string rel) => (new[] { a, b, c }, new[] { rel });
+var sets = new (string Name, (string[], string[])[] Runs)[]
+{
+    ("in-domain, before", new[] { R("p7", "p2", "p1", "p1"), R("p4", "p9", "p5", "p5"), R("p3", "p8", "p6", "p8"), R("p2", "p6", "p7", "p11") }),
+    ("in-domain, after ", new[] { R("p1", "p7", "p2", "p1"), R("p5", "p4", "p9", "p5"), R("p8", "p3", "p6", "p8"), R("p6", "p11", "p2", "p11") }),
+    ("other topic, before", new[] { R("x1", "x4", "x2", "x1"), R("x3", "x5", "x6", "x5") }),
+    ("other topic, after ", new[] { R("x4", "x2", "x1", "x1"), R("x3", "x6", "x7", "x5") }),
+};
+foreach (var (name, runs) in sets)
+{
+    var (r, m, g) = Metrics(runs);
+    Console.WriteLine($"{name,-19} recall@3 {r:F3}  MRR {m:F3}  nDCG@3 {g:F3}  ({runs.Length} questions)");
+}
+```
+
 ## Maths behind it
 - Averages of vectors (mean pooling)
 - Dot product, vector length and cosine similarity (linear algebra)
 - Softmax and the negative logarithm of a probability (probability)
 - Exponentials with a temperature scale (algebra)
+- Triplet loss with a margin
+- Retrieval metrics: recall@k, mean reciprocal rank and nDCG
 
 ## Common mistakes
 - Using negatives that are really true matches, which teaches the model the wrong thing.
@@ -225,6 +390,8 @@ Report("after training ", aAfter);
 - Using different pooling or normalisation at search time than at training time.
 - Judging the model on the training pairs. Use questions it has not seen.
 - Forgetting to check that a fine-tuned model has not lost its general ability.
+- Mining hard negatives from search results without checking them, so some "negatives" are really correct answers.
+- Reporting only the training loss instead of recall@k, MRR or nDCG on held-out questions.
 
 ## Quick check
 Q: What does pooling do in an embedding model?
@@ -238,3 +405,6 @@ A: It sharpens the softmax, so the model is punished hard when a wrong answer ou
 
 Q: The loss fell from 3.020 to 0.005 in the example. What else changed?
 A: Top-1 accuracy rose from 0.33 to 1.00, because every question became closest to its own answer.
+
+Q: Why does a hard negative teach the model more than a random one?
+A: A random negative is usually far away already, so its loss is near zero. A look-alike that is wrong sits close to the query, so the loss is high and the gradient pushes it away.

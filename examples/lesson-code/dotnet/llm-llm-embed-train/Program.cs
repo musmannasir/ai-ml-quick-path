@@ -1,4 +1,4 @@
-// From lesson 'llm-embed-train' (llm). Code status: Python executed 2026-11-19 (examples/embed-train/embed_train.py, NumPy only); no embedding model was trained and no neural framework was run; the C# version prints the same output
+// From lesson 'llm-embed-train' (llm). Code status: Python executed 2026-11-19 (examples/embed-train/embed_train.py, NumPy only) and 2026-12-04 (examples/embed-train/retrieval_metrics.py, standard library); no embedding model was trained and no neural framework was run; the C# version prints the same output
 // Mean pooling, cosine similarity and the contrastive (InfoNCE) loss, from scratch. Same output as embed_train.py. No packages.
 using System.Globalization;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

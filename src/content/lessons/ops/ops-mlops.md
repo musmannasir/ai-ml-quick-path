@@ -127,6 +127,8 @@ try: After a day the new version has served 2,000 requests with 44 errors. What 
 answer: 44 ÷ 2,000 = 0.022 = 2.2%. With far more data the new version looks close to the old one (2%), not twice as bad. Early numbers from a small canary are a warning light, not a verdict.
 ```
 
+The tutorial [Model versioning and a model registry: a step-by-step guide](tutorial:model-versioning-and-registry) builds a small registry with lineage, checksums, a gate, aliases and rollback, and maps each step to MLflow and Azure Machine Learning.
+
 ### Related concepts
 - **Feature store**: a shared system that computes features once and serves the same values for training (history) and for live predictions (latest values). It prevents training-serving skew, where the live feature is computed differently from the training one.
 

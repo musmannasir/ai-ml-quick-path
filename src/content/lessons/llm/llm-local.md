@@ -148,6 +148,8 @@ note: A made-up sentence.
 - GPU stays busy
 ```
 
+Whether running a model yourself is cheaper than paying an API per token depends on your volume, hardware and upkeep; the tutorial [Local LLM vs cloud API: a cost and break-even guide](tutorial:local-llm-vs-cloud-api-cost) works it out step by step with tested code.
+
 ## Python example
 Memory for an 8-billion-parameter model by precision:
 ```text Output of memory_estimate.py (executed)

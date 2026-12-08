@@ -230,6 +230,8 @@ note: Most problems are one of these.
 - Is the GPU busy? | Watch use while it runs; fix the data or batch size | output
 ```
 
+To check a model of your own, the [LLM GPU memory calculator](calculator:llm-vram-calculator) adds weights, quantization metadata, KV cache and a runtime allowance, and compares the total with your GPU in GB and GiB.
+
 ## Live simulation
 Try the two sums above on your own numbers: pick a model size, the bits per weight, the length of the conversation and the GPU, and see whether it fits and how fast it could write.
 
