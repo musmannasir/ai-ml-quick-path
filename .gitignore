@@ -6,3 +6,13 @@ qa/screenshots/
 __pycache__/
 *.pyc
 qa/visuals.html
+
+# Private Search Console data (SEO-03C, 2026-12-04). These reports quote impressions, clicks, positions and queries
+# from Google Search Console and stay on the owner's machine. Public technical docs in docs/ are not ignored.
+docs/audits/SEO-*_REPORT.md
+docs/audits/GEO-AUDIT-REPORT-*.md
+docs/audits/SEO-02_TECHNICAL_GEO_AUDIT.md
+docs/audits/SEO-02_M3_PROPOSAL.md
+docs/audits/private/
+search-console/
+**/search-console/snapshots/

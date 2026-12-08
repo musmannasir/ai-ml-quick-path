@@ -37,10 +37,25 @@ foreach ($line in (Get-Content "$dist\_headers" | Select-Object -Skip 1)) {
   if ($line -notmatch '^\s') { break }   # only the first block applies to every address; later blocks are for the host
   if ($line -match '^\s+([A-Za-z-]+):\s+(.+)$') { $hdr += '        <add name="' + $Matches[1] + '" value="' + [Security.SecurityElement]::Escape($Matches[2].Trim()) + '" />' }
 }
+# Clean addresses (REL-01A.2). The public site (Cloudflare) serves /lessons/x and redirects /lessons/x.html there; this
+# deploy is the plain .html build, so IIS answers each clean address (/lessons/x, /calculators, /calculators/) with a 302
+# to its .html page, using only the built-in HTTP Redirection module (no URL Rewrite needed). Each rule is an exact address,
+# so a missing page such as /lessons/typo still gets the 404 page.
+$rules = @()
+$pages = Get-ChildItem $DeployDir -Recurse -File -Filter *.html | ForEach-Object { $_.FullName.Substring($DeployDir.Length + 1).Replace('\', '/') } |
+  Where-Object { $_ -ne 'index.html' -and $_ -ne '404.html' -and $_ -ne 'visuals-sheet.html' }
+foreach ($p in $pages) {
+  $clean = $p.Substring(0, $p.Length - 5)
+  $rules += '        <add wildcard="/' + $clean + '" destination="/' + $p + '" />'
+  if (Test-Path (Join-Path $DeployDir $clean) -PathType Container) { $rules += '        <add wildcard="/' + $clean + '/" destination="/' + $p + '" />' }
+}
 $config = @"
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
   <system.webServer>
+    <httpRedirect enabled="true" exactDestination="true" httpResponseStatus="Found">
+$($rules -join "`r`n")
+    </httpRedirect>
     <defaultDocument enabled="true"><files><clear /><add value="index.html" /></files></defaultDocument>
     <httpProtocol>
       <customHeaders>
@@ -83,4 +98,10 @@ if ($l.StatusCode -ne 200 -or $l.Content -notmatch 'class="diagram ') { throw 'S
 $code = 200
 try { Invoke-WebRequest "$base/no-such-page.html" -UseBasicParsing -ErrorAction Stop | Out-Null } catch { if ($_.Exception.Response) { $code = $_.Exception.Response.StatusCode.value__ } }
 if ($code -ne 404) { throw "Smoke test failed: missing page returned $code, expected 404" }
+# A clean address must reach the real page, not the 404 page (REL-01A.2).
+$c = Invoke-WebRequest "$base/calculators/lora-parameter-calculator" -UseBasicParsing
+if ($c.StatusCode -ne 200 -or $c.Content -notmatch '<h1[^>]*>LoRA') { throw 'Smoke test failed: the clean address /calculators/lora-parameter-calculator does not reach its page' }
+$css = Invoke-WebRequest "$base/assets/app.css" -UseBasicParsing
+if ($css.Headers['Content-Type'] -notmatch '^text/css') { throw "Smoke test failed: app.css served as $($css.Headers['Content-Type'])" }
+Write-Host 'Rendering check (computed styles at clean and nested addresses): node tests/iis-render.mjs'
 Write-Host "Deployed static site: $base/  (IIS site '$SiteName', files in $DeployDir)"

@@ -11,6 +11,8 @@ import { SEARCH } from '../src/data/seo.mjs';
 import { LEVELS, LESSON_ORDER, MODULES, REVIEWED, ROADMAPS, ROUTES, STARTS, moduleOfLesson } from '../src/data/curriculum.mjs';
 import { CASES, CASE_CHECKS } from '../src/data/cases.mjs';
 import { PROJECTS, STARTERS } from '../src/data/projects.mjs';
+import { TUTORIALS, tutorialsById, tutorialParts } from '../src/data/tutorials.mjs';
+import { CALCULATORS, calculatorsById, calculatorParts, CALC } from '../src/data/calculators.mjs';
 import { CHECKPOINTS, GLOSSARY, HARDWARE, WORKLOADS } from '../src/data/reference.mjs';
 import { CHEATSHEETS } from '../src/data/cheatsheets.mjs';
 import * as P from '../src/pages/pages.mjs';
@@ -18,10 +20,19 @@ import { tokensCss } from '../src/design/tokens.mjs';
 import { SOURCES, LESSON_REFS } from '../src/data/sources.mjs';
 import { AUTHOR } from '../src/data/author.mjs';
 import { PAGE_DATES, pageModified } from '../src/data/page-dates.mjs';
+import { cheatsForLesson, projectsForLesson, casesForLesson, checkLinkMap } from '../src/data/link-map.mjs';
 import { resetMathSeq } from '../src/lib/maths.mjs';
 import { simScripts } from '../src/lib/sim.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Publication-date release gate (REL-01A.1): the production build on Cloudflare (WORKERS_CI) stops while any page still has
+// `pending: true`, so a merge to main cannot deploy pages without their real publication date. Local checks of the Cloudflare
+// variant may set ALLOW_PENDING_DATES=1; Cloudflare's build never sets it.
+const PENDING = Object.keys(PAGE_DATES).filter((p) => PAGE_DATES[p].pending);
+if (process.env.WORKERS_CI && PENDING.length && process.env.ALLOW_PENDING_DATES !== '1') {
+  console.error(`Release gate: ${PENDING.length} page(s) have no publication date yet (pending: true in src/data/page-dates.mjs): ${PENDING.join(', ')}.\nOn the go-live day replace pending: true with published: '<that day>'.`);
+  process.exit(1);
+}
 const readJson = (p, fallback) => { try { return JSON.parse(readFileSync(join(ROOT, p), 'utf8')); } catch { return fallback; } };
 // Evidence files written by real runs: scripts/check-links.mjs and scripts/verify-code.mjs.
 const SOURCE_STATUS = readJson('src/data/source-status.json', {});
@@ -79,6 +90,12 @@ function makeCtx(fromPath) {
       } else if (scheme === 'case') {
         if (!casesById[rest]) errors.push(`${fromPath}: unknown case link ${rest}`);
         href = `cases/${rest}.html`;
+      } else if (scheme === 'tutorial') {
+        if (!tutorialsById[rest]) errors.push(`${fromPath}: unknown tutorial link ${rest}`);
+        href = `tutorials/${rest}.html`;
+      } else if (scheme === 'calculator') {
+        if (!calculatorsById[rest]) errors.push(`${fromPath}: unknown calculator link ${rest}`);
+        href = `calculators/${rest}.html`;
       } else if (scheme === 'page') {
         href = rest;
       } else if (url.startsWith('#')) {
@@ -104,6 +121,7 @@ function sourceNote(id) {
   if (st.result === 'ok') return `Link checked ${st.checked}.`;
   if (st.result === 'moved') return `Review needed: on ${st.checked} this address led to a different page, so the source may have moved.`;
   if (st.result === 'blocked') return `Review needed: on ${st.checked} the site refused an automated check, so the link was not confirmed.`;
+  if (st.result === 'temporary') return st.lastOk ? `Link last checked ${st.lastOk}. On ${st.checked} the site had a temporary error, so it will be checked again.` : `Review needed: on ${st.checked} the site had a temporary error, so the link was not confirmed.`;
   return `Review needed: the link did not open on ${st.checked}.`;
 }
 const sourceItem = (id, extra = '') => `<li><span class="ref-title">${sourceLink(id)}</span> <span class="small muted">${esc(SOURCES[id].publisher)}${extra ? '. ' + esc(extra) : ''}. Outside site. ${esc(sourceNote(id))}</span></li>`;
@@ -207,6 +225,8 @@ const usedSources = new Set();  // every outside source a page links to
 const searchText = [];          // full-text search entries, one per lesson section
 const leadsTo = {};             // lesson id -> lessons that list it as a prerequisite
 for (const id of LESSON_ORDER) for (const p of lessons[id].prereqs) (leadsTo[p] ||= []).push(id);
+const LINKS = { CHEATSHEETS, PROJECTS, CASES, lessons, MODULES };   // data for the contextual links (src/data/link-map.mjs)
+errors.push(...checkLinkMap(LINKS));
 const MATHS_LABEL = { none: 'No maths', 'basic arithmetic': 'Basic arithmetic', algebra: 'Some algebra', 'advanced optional': 'Arithmetic, with optional advanced maths' };
 // Plain text of a section for search: drop code, keep the words of diagrams and maths moments.
 const plainText = (body) => body.replace(/^```(?:python|py|cs|csharp|bash|sh|json|yaml|sql|http|powershell|js)[^\n]*\n[\s\S]*?^```/gm, ' ')
@@ -262,7 +282,11 @@ LESSON_ORDER.forEach((id, idx) => {
   for (const a of ctx.animList) animIndex.push({ ...a, lesson: id });
   const madeAnims = ctx.animList.filter((a) => a.kind !== 'auto'), autoCount = ctx.animList.length - madeAnims.length;
   const animRail = ctx.animList.length ? `<nav class="rail-card" aria-labelledby="anims-h"><details class="rail-details" open><summary><h2 id="anims-h" class="rail-title">Animations in this lesson</h2></summary>
-    <ul class="rail-list">${madeAnims.map((a) => `<li><a href="#${a.id}" data-open-anim>${esc(a.title)}</a></li>`).join('')}</ul>${autoCount ? `<p class="small muted">Plus ${autoCount} animated diagram${autoCount > 1 ? 's' : ''}: choose "Animated" above any diagram.</p>` : ''}</details></nav>` : '';
+    <ul class="rail-list">${madeAnims.map((a) => `<li><a href="#${a.id}" data-open-anim>${esc(a.title)}</a></li>`).join('')}</ul>${autoCount ? `<p class="small muted">Plus ${autoCount} animated diagram${autoCount > 1 ? 's' : ''}: choose "Animated" above any diagram.</p>` : ''}<p class="small"><a href="${ctx.root}animations.html">Animation gallery: every lesson's animations</a></p></details></nav>` : '';
+  const relCheats = cheatsForLesson(LINKS, id, mod.id), relProjects = projectsForLesson(LINKS, id), relCases = casesForLesson(LINKS, id);
+  const relList = (h, items) => (items.length ? `<h3 class="rail-sub">${h}</h3><ul class="rail-list">${items.map(([href, t]) => `<li><a href="${ctx.root}${href}">${esc(t)}</a></li>`).join('')}</ul>` : '');
+  const relRail = `<nav class="rail-card" aria-labelledby="rel-h"><details class="rail-details" open><summary><h2 id="rel-h" class="rail-title">Related resources</h2></summary>
+    ${relList('Quick reference', relCheats.map((c) => [`cheat-${c.id}.html`, c.title]))}${relList('Capstone projects', relProjects.map((p) => [`projects/${p.id}.html`, `Capstone ${p.n}: ${p.title}`]))}${relList('Company cases', relCases.map((c) => [`cases/${c.id}.html`, `${c.company}: ${c.category}`]))}${relList('Practical tutorials', TUTORIALS.filter((t) => t.related.lessons.includes(id)).map((t) => [`tutorials/${t.id}.html`, t.title]))}${relList('Calculators', CALCULATORS.filter((c) => c.related.lessons.includes(id)).map((c) => [`calculators/${c.id}.html`, c.title]))}</details></nav>`;
   const nodes = roadmapNodesForLesson[id] || [];
   const prereqLinks = l.prereqs.map((p) => { if (!lessons[p]) errors.push(`${l.file}: unknown prerequisite ${p}`); return lessons[p] ? lessonLink(p, ctx) : p; });
   const prereqHtml = l.prereqs.length ? `<ul class="rail-list">${prereqLinks.map((p) => `<li>${p}</li>`).join('')}</ul>` : '<p>None beyond general computer use.</p>';
@@ -294,10 +318,11 @@ LESSON_ORDER.forEach((id, idx) => {
 <aside class="lesson-rail" id="lesson-rail" aria-label="Lesson facts and contents">
   <nav class="rail-card toc-card" aria-labelledby="toc-h"><details class="rail-details" open><summary><h2 id="toc-h" class="rail-title">On this page</h2></summary><ol class="rail-toc">${tocItems.map((t) => `<li${langOf(t) ? ` data-lang-section="${langOf(t)}"` : ''}><a href="#${slug(t)}">${esc(t)}</a></li>`).join('')}</ol></details></nav>
   <section class="rail-card" aria-labelledby="facts-h"><details class="rail-details" open><summary><h2 id="facts-h" class="rail-title">Lesson facts</h2></summary>
-    <dl class="facts"><dt>Level</dt><dd>${levelBadge(l.level)}</dd><dt>Study time</dt><dd>About ${fmtMinutes(l.minutes)}</dd><dt>Maths</dt><dd>${esc(MATHS_LABEL[l.maths])}</dd><dt>Reviewed</dt><dd>${esc(l.reviewed)}</dd><dt>Created and maintained by</dt><dd><a href="${ctx.root}author.html">${esc(AUTHOR.name)}</a><span class="facts-detail"><a href="${ctx.root}editorial.html">How this guide is checked</a></span></dd><dt>Code</dt><dd>${evidence.map((e) => `<span class="code-status">${pill(e)}</span>`).join('')}${l.code ? `<span class="facts-detail">${esc(l.code)}</span>` : ''}</dd></dl>
+    <dl class="facts"><dt>Level</dt><dd>${levelBadge(l.level)}</dd><dt>Study time</dt><dd>About ${fmtMinutes(l.minutes)}</dd><dt>Maths</dt><dd>${esc(MATHS_LABEL[l.maths])}</dd>${l.updated ? `<dt>Content last changed</dt><dd><time datetime="${esc(l.updated)}">${new Date(l.updated + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></dd>` : ''}<dt>Reviewed</dt><dd>${esc(l.reviewed)}</dd><dt>Created and maintained by</dt><dd><a href="${ctx.root}author.html">${esc(AUTHOR.name)}</a><span class="facts-detail"><a href="${ctx.root}editorial.html">How this guide is checked</a></span></dd><dt>Code</dt><dd>${evidence.map((e) => `<span class="code-status">${pill(e)}</span>`).join('')}${l.code ? `<span class="facts-detail">${esc(l.code)}</span>` : ''}</dd></dl>
     <h3 class="rail-sub">Prerequisites</h3>${prereqHtml}
     ${nodes.length ? `<h3 class="rail-sub">Roadmap steps</h3><ul class="rail-list">${nodes.map(({ r, n }) => `<li><a href="${ctx.root}roadmaps.html#node-${r.id}-${n.n}">${esc(r.title)}: step ${n.n}</a></li>`).join('')}</ul>` : ''}
   </details></section>
+  ${relRail}
   ${animRail}
   ${adSlot('rail')}
 </aside>
@@ -330,7 +355,7 @@ ${adSlot('end')}
 });
 
 // ---------- other pages ----------
-const shared = { animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, PAGE_DATES, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
+const shared = { TUTORIALS, tutorialsById, tutorialParts, CALCULATORS, calculatorsById, calculatorParts, CALC, ROOT, animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, PAGE_DATES, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
 for (const def of P.allPages(shared)) emit(def.path, def);
 for (const c of CASES) for (const s of c.sources) if (s.ref) usedSources.add(s.ref);
 for (const path of Object.keys(SEARCH)) if (!pages.some((p) => p.path === path)) errors.push(`src/data/seo.mjs: no page ${path}`);
@@ -361,7 +386,7 @@ const HSTS = HOSTED ? { 'Strict-Transport-Security': 'max-age=86400' } : {};
 const HEADERS = { [CSP_HEADER]: CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', ...HSTS };
 // A hosted build gives every style sheet and script address a fingerprint of its content (see the end of this file), so a
 // browser may keep these files for a year: a changed file gets a new address. Pictures keep the host's normal caching.
-const LONG_CACHED = HOSTED ? ['/assets/app.css', '/assets/app.js', '/assets/sim.js', '/assets/anim.js', '/assets/search-index.js', '/assets/search-text.js', '/assets/sims/*'] : [];
+const LONG_CACHED = HOSTED ? ['/assets/app.css', '/assets/app.js', '/assets/sim.js', '/assets/anim.js', '/assets/calc-logic.js', '/assets/calc.js', '/assets/search-index.js', '/assets/search-text.js', '/assets/sims/*'] : [];
 writeFileSync(join(DIST, '_headers'), '/*\n' + Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}`).join('\n') + '\n'
   + LONG_CACHED.map((path) => `${path}\n  Cache-Control: public, max-age=31536000, immutable\n`).join(''));
 writeFileSync(join(DIST, 'staticwebapp.config.json'), JSON.stringify({ globalHeaders: HEADERS, responseOverrides: { 404: { rewrite: '/404.html' } } }, null, 2));
@@ -378,7 +403,8 @@ if (SITE.url) {
   writeFileSync(join(DIST, 'llms.txt'), [`# ${SITE.name}`, '', `> ${SITE.description}`, '', 'Every lesson explains a concept in plain words, shows how industry uses it, and has Python and .NET (C#) examples. Where a calculation matters, it is worked out by hand with small numbers. Many lessons have a live simulation.', '', '## Start here', ...main.map(([t, p, d]) => `- [${t}](${at(p)}): ${d}`),
     ...MODULES.flatMap((m) => ['', `## ${m.title}`, ...m.groups.flatMap((g) => g.lessons).map((id) => `- [${lessons[id].title}](${at(`lessons/${id}.html`)}): ${lessons[id].goal}`)]),
     '', '## Company cases', ...CASES.map((c) => entry(`${c.company} case study`, `cases/${c.id}.html`, c.problem)),
-    '', '## Capstone projects', ...PROJECTS.map((p) => entry(p.title, `projects/${p.id}.html`, p.requirement)),
+    '', '## Capstone projects', ...PROJECTS.map((p) => entry(p.title, `projects/${p.id}.html`, p.requirement)), '', '## Practical tutorials', ...TUTORIALS.map((t) => entry(t.title, `tutorials/${t.id}.html`, t.description)),
+    '', '## Calculators', ...CALCULATORS.map((c) => entry(c.title, `calculators/${c.id}.html`, c.description)),
     '', '## Optional', `- [About this guide](${at('about.html')}): Who it is for and how it was checked`, `- [About the author](${at('author.html')}): ${AUTHOR.name}, who created and maintains the guide`, `- [Editorial policy](${at('editorial.html')}): How lessons are researched, how code and maths are tested, how AI assistance is used and how to report mistakes`, `- [Privacy](${at('privacy.html')}): What the site does and does not collect`, ''].join('\n'));
 }
 // ---------- fingerprints (hosted builds only; local builds keep plain names so the site also works from a local file) ----------
@@ -388,7 +414,7 @@ if (HOSTED) {
   for (const { path } of pages) {
     const out = join(DIST, path);
     const html = readFileSync(out, 'utf8')
-      .replace(/<(?:script|link)\b[^<>]*?\s(?:src|href)="(?:\.\.\/)*assets\/[^"?]+\.(?:js|css)"/g,
+      .replace(/<(?:script|link)\b[^<>]*?\s(?:src|href)="(?:\.\.\/)*\/?assets\/[^"?]+\.(?:js|css)"/g,
         (tag) => tag.replace(/(assets\/[^"?]+\.(?:js|css))"$/, (m, file) => `${file}?v=${fingerprint(file)}"`))
       // The search text is loaded later by app.js, which reads its fingerprint from here.
       .replace(/(<script src="[^"]*assets\/search-index\.js\?v=[0-9a-f]+")/, (m) => `${m} data-text-version="${fingerprint('assets/search-text.js')}"`);
