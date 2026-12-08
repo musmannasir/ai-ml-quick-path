@@ -62,9 +62,15 @@ scripts/build.mjs        Loads lessons + data, validates, renders dist/, writes 
                          sitemap.xml (only if SITE_URL set), _headers and staticwebapp.config.json (CSP)
 scripts/serve.mjs        Local server on port 8080
 scripts/run-examples.mjs Runs the Python examples and compiles every .py file under examples/
+scripts/example-runs.mjs The ONE list of example programs both runners execute (RUNS), plus checkRuns(): the runners stop if an entry hides a second program among its arguments or names a missing file
 scripts/verify-code.mjs  Compiles every C# lesson sample (dotnet) and runs/syntax-checks every Python one; writes
                          qa/code-status.json, which the build reads for the status pills on each lesson
-scripts/check-links.mjs  Opens every address in src/data/sources.mjs; writes src/data/source-status.json
+                         It also compiles and runs every twin example and compares it with its Python program (TWIN_PAIRS)
+src/lib/parts.mjs        Loads the optional markdown parts of cases, capstones and tutorials from src/content/cases|projects|tutorials/<id>.md
+src/data/tutorials.mjs   Practical tutorials (SEO-04A): metadata (TUTORIALS), parts loader and quotedOutputs(); see 4.12
+src/data/link-map.mjs    Contextual links (SEO-02 M5): cheat sheet -> parts, case -> lessons + capstone, priority topics; helpers used by build.mjs and pages.mjs
+scripts/audit-links.mjs  Internal link audit of dist/ (npm run audit:links): broken links, orphans, repeated targets, incoming links per cheat sheet
+scripts/check-links.mjs  Opens every address in src/data/sources.mjs (3 tries); results ok, moved, blocked, temporary (5xx or timeout: kept, rechecked later) or failed; writes src/data/source-status.json
 scripts/check-maths.mjs  Parses every lesson and checks every "calculation = result" in the maths text
 scripts/check-sims.mjs   Runs each simulation's calculation in Node and compares it with its Python program (examples/sim-*)
 scripts/check-anims.mjs  Checks every ```anim block (actors, scenarios, step counts against its scene) and counts the animations (npm run check:anims)
@@ -83,14 +89,15 @@ src/data/page-dates.mjs  Sitemap lastmod and structured-data dates: PAGE_DATES (
 src/data/author.mjs      The author's public, owner-approved details (SEO-02 M3); used by author.html, editorial.html, the "Created and maintained by" row and the Person structured data
 src/data/sources.mjs     Register of vetted outside sources (SOURCES) and the references shown per lesson (LESSON_REFS)
 scripts/extract_lesson_code.py  Copies lesson code blocks into examples/lesson-code/{python,dotnet}/
-scripts/package.mjs      Release ZIPs (needs `zip`; Linux/macOS/WSL)
+scripts/package.mjs      Release ZIPs: source and dist (Windows: .NET ZipFile through PowerShell; elsewhere `zip`); file list and secret scan from scripts/private-files.mjs
+scripts/private-files.mjs The one list of private reports, credentials and local artefacts kept out of release ZIPs and the migration snapshot
 src/lib/markdown.mjs     Markdown-subset renderer, lesson parser and validator (REQUIRED_SECTIONS)
 src/lib/layout.mjs       Page shell, sidebar tree (navGroups), SITE config, INLINE_SCRIPT
 src/pages/pages.mjs      All non-lesson pages + roadmapComponent() + the cheat-sheet pages
 src/data/curriculum.mjs  MODULES (parts), ROADMAPS, ROUTES, LEVELS, REVIEWED
 src/data/cases.mjs       CASES (11), sources without URLs
 src/data/projects.mjs    PROJECTS (8 capstones, each with python and dotnet routes)
-src/data/reference.mjs   HARDWARE, WORKLOADS, GLOSSARY (166), CHECKPOINTS (7 quizzes)
+src/data/reference.mjs   HARDWARE, WORKLOADS, GLOSSARY (290), CHECKPOINTS (7 quizzes)
 src/content/lessons/<part>/<id>.md   73 lessons; part folders: start, data, ml, dl, llm, apps, ops
 public/assets/app.css    The only stylesheet
 public/assets/app.js     The main client script (sim.js and anim.js load only on pages that need them)
@@ -99,10 +106,10 @@ tests/static-checks.mjs  HTML checks on dist/ (including zero external links)
 tests/e2e.mjs            Playwright checks (the count is printed at the end of the run; includes a layout check of every drawing); writes qa/e2e-results.json and qa/screenshots/
 ```
 
-**Pages (134):** index (the landing page: title, a "Get started: free learning" button to start.html, an overview with live counts, no sidebar), start (the welcome page with the starting-point chooser and resume card), plan (12 weeks), roles, roadmaps, lessons (catalogue with filters), solve (decision guide),
+**Pages (146, including the tutorials index, 5 tutorials, the calculators index and 5 calculators):** index (the landing page: title, a "Get started: free learning" button to start.html, an overview with live counts, no sidebar), start (the welcome page with the starting-point chooser and resume card), plan (12 weeks), roles, roadmaps, lessons (catalogue with filters), solve (decision guide),
 maths (maths names map, generated from every lesson's maths section), simulations (the Simulation lab catalogue), animations (the Animation gallery, generated from every lesson's animations), 7 part pages (`part-1-start.html` …
 `part-7-production.html`), 73 lessons, projects + 8 capstones, cases + 11, hardware, glossary, cheat sheets (an index and 13 sheets), assessment,
-progress, about, author (About the author), editorial (Editorial policy), 404. Output uses **relative links** and works from `file://`.
+progress, about, author (About the author), editorial (Editorial policy), 404. Output uses **relative links** and works from `file://`; the one exception is `404.html`, which uses root-absolute links because hosts serve it at any depth (REL-01A.2).
 
 ---
 
@@ -111,30 +118,41 @@ progress, about, author (About the author), editorial (Editorial policy), 404. O
 ```bash
 npm run build          # always run after any change; fails on content, link or external-link errors
 npm run serve          # preview at http://localhost:8080
-npm run test:static    # links, anchors, one h1, heading order, unique ids, placeholders, ZERO external links
+npm run test:static    # links, anchors, one h1, heading order, unique ids, placeholders, ZERO external links; no script twice; structured dates visible as <time>; 404 noindex without canonical
 npm run test:e2e:edge  # same browser tests in installed Microsoft Edge (use this one on the owner's machine)
 npm run test:e2e       # browser tests (first time: npm install && npx playwright install chromium)
 npm run test:examples  # needs Python 3.10+ with numpy, pandas, scikit-learn
 npm run extract:code   # after editing any code block in a lesson
 npm run verify:code    # after extract:code: really compiles C# and runs Python; updates qa/code-status.json (needs .NET SDK, internet for NuGet)
+npm run verify:cases   # twin examples only: compiles and runs each C# twin and fails (exit 1) unless it prints exactly what its Python program prints
 npm run check:sims     # every simulation's JavaScript calculation equals its Python program's numbers (also part of npm test)
 npm run check:anims    # every animation block parses and matches its scene (also part of npm test)
+npm run test:calc      # calculator formulas, units, validation and presets (tests/calc.test.mjs; also part of npm test)
 npm run check:maths    # every maths moment and Applied Maths calculation adds up (also part of npm test)
 npm run test:dates     # page dates: valid, not in the future, no fallback dates (also part of npm test)
+npm run audit:links    # internal links in dist/: broken links and orphans fail (also part of npm test)
 npm run check:links    # after adding or changing a source in src/data/sources.mjs (needs internet)
-npm run package        # release ZIPs into release/
+npm run package        # release ZIPs into release/ (rebuilds dist: never run it during a browser test run)
+npm run test:package   # archive exclusion regression test; also inspects today's release ZIPs when they exist (part of npm test)
+npm run test:iis       # after deploy.ps1: Edge opens clean, .html and missing nested addresses on http://localhost:8091 and checks status, asset Content-Type and computed styles
 npm run list:visuals    # which lesson and diagram each Visual tab belongs to
 ```
 
 **Definition of done for every change:** `npm run build`, `npm run check:maths`, `npm run check:anims`, `npm run test:static` and `npm run test:e2e:edge` pass
 (the Playwright Chromium download is blocked on the owner's Windows machine, so browser tests use the installed
 Microsoft Edge via `--channel=msedge` or `PW_CHANNEL=msedge`).
+**Release policy (owner decision 2026-12-04, overrides per-change merges):** no deployment per milestone. Work continues locally on the
+current branch (`seo-02-m4-dates`; PR 26 stays open and unmerged). Do NOT create commits, push, open PRs, merge into `main` or deploy to
+Cloudflare without the owner's explicit final release approval, and do not ask for merge or production approval after each milestone.
+Local builds, tests and the local IIS deploy below are allowed. Record each milestone and its real test evidence in QA_REPORT.md. Never
+reset, discard or rewrite history; keep all existing uncommitted changes. At the final release, consolidate all approved work into one PR
+review and one production deployment.
 **Deployment (standing rule from the owner):** after every requested change, once the checks above pass, run
 `powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1` (elevated). It rebuilds the site and mirrors dist/ as plain static files into `D:\AI\GuideApp\deploy`, writes a
 `web.config` there (security headers from dist/_headers, the site 404 page) and redeploys the local IIS site "AIGuide"
-(http://localhost:8091/, pool "AIGuide"). No exe or server code is used: the deploy folder is a complete static site
+(http://localhost:8091/, pool "AIGuide"). Clean addresses (`/lessons/x`, `/calculators`) answer with a 302 to the `.html` page through IIS's built-in HTTP Redirection module (no URL Rewrite), so the addresses used in production also work locally; then run `npm run test:iis`. No exe or server code is used: the deploy folder is a complete static site
 that can be uploaded to any static host. Report the smoke test.
-**Migration pack (owner request 2026-11-05):** `D:\AI\GuideApp\migration` (beside `deploy`) holds the migration markdown files, `source-snapshot.zip` and `UpdateMigration.exe`, used to continue development on a second machine. The hand-written parts live in `migration-src/*.md`; the generator is `scripts/migration-sync.mjs` and the exe source is `scripts/migration-exe/UpdateMigration.cs`. After a change that affects context, decisions, design, environment or open items, update the matching `migration-src` file and run `D:\AI\GuideApp\migration\UpdateMigration.exe --no-pause` (or `node scripts/migration-sync.mjs`). Never put migration files in `deploy`.
+**Migration pack (owner request 2026-11-05):** `D:\AI\GuideApp\migration` (beside `deploy`) holds the migration markdown files, `source-snapshot.zip` and `UpdateMigration.exe`, used to continue development on a second machine. The hand-written parts live in `migration-src/*.md`; the generator is `scripts/migration-sync.mjs` and the exe source is `scripts/migration-exe/UpdateMigration.cs`. After a change that affects context, decisions, design, environment or open items, update the matching `migration-src` file and run `D:\AI\GuideApp\migration\UpdateMigration.exe --no-pause` (or `node scripts/migration-sync.mjs`). Never put migration files in `deploy`. The sync leaves private reports (the `.gitignore` report patterns and any `search-console/` folder) out of the snapshot and the inventory.
 If you changed an example or a quoted output, also run `npm run test:examples` and re-copy the real output.
 If you changed lesson code, run `npm run extract:code`. Report actual results; never claim a test passed
 without running it. If a test must change because behaviour intentionally changed, say why.
@@ -161,8 +179,8 @@ code: Python executed 2026-11-02 (quickpath.py chunking); C# not compiled (no .N
 ```
 Titles may be written with or without surrounding double quotes; the parser removes them.
 
-Optional front matter `updated: YYYY-MM-DD` is the date the lesson's content last changed (it feeds the sitemap `lastmod` and the lesson's structured data; not earlier than `reviewed`).
-**Page dates (SEO-02 M4):** `src/data/page-dates.mjs` is the only source of sitemap `lastmod` and structured-data dates. When you make a significant content change (text, code, maths, diagrams, simulations, animations), set the lesson's `updated:` to that day, or the page's `modified` (with `evidence`) in `PAGE_DATES`. Typos, styling, link checks and shared page furniture are not significant. Pages not listed (home, catalogues, part pages, tools) get no `lastmod`; never use the build date, file timestamps or the newest lesson date. `published` is the day the page first went live here (site launch 2026-11-20). `npm run test:dates` and `npm run test:static` enforce this. SEO and AI-search details are in `docs/SEO_AND_GEO.md`.
+Optional front matter `updated: YYYY-MM-DD` is the date the lesson's content last changed (it feeds the sitemap `lastmod` and the lesson's structured data). It is independent of `reviewed`: a later review does not change it, and a lesson without `updated:` gets no `lastmod`. The lesson facts show it as "Content last changed" (a `<time>`), so the visible date matches the structured data (REL-01A).
+**Page dates (SEO-02 M4):** `src/data/page-dates.mjs` is the only source of sitemap `lastmod` and structured-data dates. When you make a significant content change (text, code, maths, diagrams, simulations, animations), set the lesson's `updated:` to that day, or the page's `modified` (with `evidence`) in `PAGE_DATES`. Every case, capstone and cheat sheet is listed there by hand: a new one gets no date until a verified date is added. Typos, styling, link checks and shared page furniture are not significant. Pages not listed (home, catalogues, part pages, tools) get no `lastmod`; never use the build date, file timestamps or the newest lesson date. `published` is the day the page first went live here (site launch 2026-11-20). `npm run test:dates` and `npm run test:static` enforce this. SEO and AI-search details are in `docs/SEO_AND_GEO.md`.
 
 Optional front matter `maths:` is one of `none`, `basic arithmetic` (default), `algebra`, `advanced optional`; it is shown on
 the lesson and is a catalogue filter. The `code:` line is a human note about Python and about tools that were not run; it must
@@ -210,11 +228,12 @@ results[{text, date, caveat}], workflow[], tech[[layer, suggested, alternatives]
 project, acceptance[], risks[], sources[{ref, title, publisher, type}]`. `ref` is an id in `src/data/sources.mjs`, which holds
 the address; there is **no `url` field** in cases.mjs. Research notes stay in CONTENT_SOURCES.md. `confirmed` and `results` contain only what sources state; `workflow`/`tech` are the
 guide's suggested design and are labelled as such on the page.
+Optional longer parts (SEO-03B): `src/content/cases/<id>.md` with sections `=== headline ===`, `=== summary ===`, `=== evidence ===`, `=== design ===`, `=== code ===` (lesson markdown: diagrams, maths moments, code, `source:` links; a line `@include <repo path>` copies an example program in). `CASE_CHECKS` entries may be `{ date, text }`. Case example programs live in `examples/case-studies/` (Python plus C# twins).
 
 ### 4.4 Capstones (`PROJECTS`)
 Fields: `id, n, title, track (applied|ml|lm), level, effort, reuses[], requirement, prereqs[], architecture[],
 steps[], python, dotnet, io{input, output}, data, tests[], rubric[], stretch[], security, acceptance[],
-structure, evidence`.
+structure, evidence`. Optional longer parts (SEO-03C): `src/content/projects/<id>.md` with `=== summary ===` ("In short") and `=== guide ===` (step-by-step guide); loaded by `src/lib/parts.mjs`, the same loader the cases use. A `STARTERS` entry may carry `date` (the day its commands were last run).
 
 ### 4.5 Reference data
 `HARDWARE` tiers have no prices (not verified). `GLOSSARY` is `[term, definition, lessonId]`.
@@ -226,6 +245,8 @@ structure, evidence`.
 pca, bpe, bigram, sampling, llm_size, lora, chunking, hybrid, pii, fairness, cache, serving, registry, batching).
 Other folders are described in `examples/README.md`. All data is synthetic. API keys only from environment
 variables or .NET user secrets.
+**Twin examples (SEO-03C):** a Python program with a C# twin that must print exactly the same lines. They are listed in `TWIN_PAIRS` in `scripts/verify-code.mjs` (the three company case examples, `examples/lora-budget`, `examples/embed-search`, `examples/embed-train/retrieval_metrics.py`, `examples/forecasting`, `examples/llm-cost`, `examples/genai-eval`, `examples/model-registry`, `examples/causal-ab`); `npm run verify:code` and `npm run verify:cases` compile and run each twin and compare the output, and a difference fails the run. Add a new twin to that list. Example runner entries run ONE program each (`[folder, [file, ...args]]`) and live only in `scripts/example-runs.mjs`: list each program separately; `checkRuns()` fails the run otherwise.
+**Private reports:** Search Console figures never go into the repository. Reports that quote them (`docs/audits/SEO-*_REPORT.md`, `docs/audits/GEO-AUDIT-REPORT-*.md`, `docs/audits/SEO-02_TECHNICAL_GEO_AUDIT.md`, `docs/audits/private/`) and any `search-console/` folder are in `.gitignore`, and `scripts/private-files.mjs` keeps them out of the release ZIPs (`scripts/package.mjs`) and the migration snapshot (`scripts/migration-sync.mjs`, which also withholds their names in `10-sync-log.md`); `npm run test:package` checks it. Name new private reports to match those patterns.
 
 ### 4.7 Diagrams (every lesson has at least 3; one for each concept the lesson introduces)
 A fenced block `diagram <type> <title>` renders accessible HTML+CSS (src/lib/diagram.mjs, styles at the end of app.css).
@@ -286,6 +307,24 @@ The script adds the controls (Previous, Play/Pause, Next, Restart, progress, spe
 with reduced motion it jumps), never starts on its own, plays one animation at a time and pauses out of view. The chosen tab is `prefs.visualTab` (`boxes`, `visual` or `anim`).
 Stories must agree with the lesson text and hold no formulas or invented facts.
 
+### 4.12 Practical tutorials (SEO-04A, 2026-12-07)
+A tutorial builds ONE complete, tested program step by step; it must not repeat a lesson's theory (link to the lesson instead).
+Metadata in `TUTORIALS` (src/data/tutorials.mjs): `id, title, description (≤160 chars), level, minutes, language, tools[], objectives[], knowledge[], prereqs[] (lesson ids), related{lessons, projects, cheats, sims}, example{folder, project | twin: true, files{cs, python}}, sources[]`. A `twin` example is a Python program with a C# twin listed in `TWIN_PAIRS`.
+Text in `src/content/tutorials/<id>.md` with `=== summary ===` (In short, answer first) and `=== body ===` (one `##` section per step; inside, the lesson markdown subset).
+Pages: `tutorials.html` (index, no date) and `tutorials/<id>.html` (TechArticle structured data, visible and structured dates from `PAGE_DATES`, Practice nav link, llms.txt section). Link to one with `[text](tutorial:id)`; lessons in `related.lessons` and capstones in `related.projects` link back automatically.
+Guards: every ```cs and ```python line must exist in `example.files` (the build fails otherwise), except a block whose title says "not run" (for example an MLflow call that needs a server; syntax-check it and claim no run); `npm run verify:code` / `verify:cases` build and run the project (or run the Python program after its C# twin has been compared) and fail unless every quoted ```` ```text Output of examples/... ```` block appears in the real output (result in `qa/code-status.json` → `tutorialExamples`, shown as the page's pill). The tutorial splitter ignores `## ` lines inside fenced blocks (diagram groups).
+Tutorials (5): `mlnet-time-series-forecasting` (examples/mlnet-forecasting, ML.NET 6.0.0), `local-llm-vs-cloud-api-cost` (examples/llm-cost twin; made-up prices, pricing mechanisms checked on provider pages 2026-12-07) `generative-ai-project-lifecycle` (examples/genai-eval twin, release gate), `model-versioning-and-registry` (examples/model-registry twin; a simplified educational registry, not a replacement for MLflow; MLflow aliases and tags, not deprecated stages) and `causal-inference-ab-testing` (examples/causal-ab twin; normal-approximation intervals with stated assumptions, difference-in-differences, placebo check).
+**Publication dates (SEO-04B):** a page written but not yet live has `created`, `modified` and `pending: true` in `PAGE_DATES` and NO `published`. It shows only "Content last changed" and its structured data has `dateModified` but no `datePublished`. Release gate: on the day it goes live replace `pending: true` with `published: '<that day>'`; `RELEASE=1 npm run test:dates` fails while any page is pending. This applies to every new dated page. The Cloudflare production build (`WORKERS_CI`) also stops while any page is pending (REL-01A.1), so a merge to `main` cannot deploy undated pages; to check the Cloudflare variant locally before go-live, add `ALLOW_PENDING_DATES=1` (Cloudflare never sets it).
+
+### 4.13 Calculators (SEO-05A, SEO-05B and SEO-05C, 2026-12-07)
+Standalone interactive calculators at `calculators.html` (index) and `calculators/<id>.html`: `llm-vram-calculator` (inference GPU memory: weights = parameters × bits ÷ 8, quantization metadata as extra bits per weight, optional KV cache = 2 × layers × KV heads × head dimension × tokens × sequences × cache bits ÷ 8, runtime allowance; GB and GiB) and `lora-parameter-calculator` (r × (d + k) per targeted matrix, up to 4 shape groups, adapter weights at FP16 and FP32, optional gradients and two 32-bit Adam states per parameter, full fine-tuning rule of thumb 16 bytes per parameter, labelled as depending on the setup; the rank limit is a calculator scope, not a mathematical rule), `forecast-error-calculator` (SEO-05B; error = actual − forecast; MAE, MSE, RMSE, MAPE, MASE and mean error (bias) as in FPP3 section 5.8; MASE is scaled by the training history at seasonal lag m, never by the test values; a zero actual value makes MAPE "not defined" and no point is dropped; a constant history or a history of m values or fewer leaves MASE undefined or not calculated) and `embedding-storage-calculator` (SEO-05B; raw bytes = vectors × dimensions × bytes per dimension for Float32, Float16 or Int8; metadata, index overhead percent and stored copies are the user's assumptions; totals above Number.MAX_SAFE_INTEGER bytes are refused; no model-specific dimensions).
+- **One copy of every formula:** `public/assets/calc-logic.js` holds fields, validation, formulas and result text (`AIQPCalc.defs`). The build imports it (via `src/data/calculators.mjs`) to render the form and a worked result for the default inputs (readable without JavaScript), `public/assets/calc.js` runs it in the browser (textContent only, nothing sent or stored), and `tests/calc.test.mjs` checks it (`npm run test:calc`). Never duplicate a formula in another file.
+- Metadata in `CALCULATORS` (`src/data/calculators.mjs`): `id, title, short, description, level, related{lessons, tutorials, projects, cheats}, sources`. Text in `src/content/calculators/<id>.md` (`=== summary ===`, `=== body ===`); its maths moments are evaluated by the build. Link with `[text](calculator:id)`. Related lessons (side panel), capstones and cheat sheets ("Practise and apply") link back automatically.
+- Structured data: `WebApplication` (factual, no FAQ or rating markup) with `dateModified` from `PAGE_DATES`; new calculators are `pending: true` until they go live.
+- `classification-metrics-calculator` (SEO-05C) has two modes on one page: `CALCULATORS` entry `modes: ['classification-threshold-explorer']` renders a second widget from that definition. Both modes share `AIQPCalc.clsMetrics(tp, tn, fp, fn)` (accuracy, precision, recall, specificity, F1 = 2TP ÷ (2TP + FP + FN), balanced accuracy, FPR, FNR, NPV, MCC); a zero denominator gives `null`, shown as "not defined" with the reason, never 0. Confusion matrix rows are the actual class and columns the predicted class (scikit-learn). Threshold rule: predicted positive when probability ≥ threshold; labels must be 0 or 1 and probabilities 0 to 1, and nothing is skipped. Widget headings and ids carry the definition id, so several widgets fit on one page.
+- Field types: `number`, `select`, `check`, `range` (a slider with a live `<output>`; `step`) and `list` (a textarea of numbers separated by commas, semicolons, spaces or new lines; strict number syntax, values within ±1e12, a maximum count, `optional` allowed). Presets may be grouped: an entry `[label, values, group]` with `presetLabels[group]`. Field groups get their fieldset legend from `groupLegends[group]`. A result view may add `table` (one or an array; caption, head, rows, optional `rowHeads` and `cls`; rendered by the build and the script) and `bars` of five kinds: stacked (optional `capacity` marker), `compare`, `scores` (0 to 1 bars, an undefined score in words), `lines` (metric curves against a threshold with dash patterns, marker shapes and a threshold line) or `series` (actual-versus-forecast SVG line chart: solid line with round markers against dashed line with square markers, never colour alone). Verdict `data-status` is `ok`, `bad` (both with a text mark) or `info`. A metric that is undefined is shown as words, never NaN or Infinity, and any non-finite number turns into a form error.
+- Results are estimates: every result states what it leaves out. Do not invent model architecture values or benchmarks; presets are parameter counts or labelled illustrative shapes.
+
 ## 5. Design system and UI rules
 - Theme tokens live ONLY in `src/design/tokens.mjs` (each colour once, as [light, dark]); the build writes them at the top of
   `dist/assets/app.css`. Never hard-code colours in `app.css`; text contrast ≥ 4.5:1 in both themes (e2e measures it).
@@ -331,7 +370,7 @@ claim untested code works, use root-absolute `/` links, or add inline styles/scr
 - The lesson text has had no independent subject review. The older Applied Maths topics are verified numerically but not yet
   rewritten step by step. Open work is listed in `IMPLEMENTATION_PROGRESS.md`.
 - Browser tests run in Microsoft Edge and Google Chrome (e2e); Firefox was checked by screenshots only (no automated run, Playwright cannot drive stock Firefox); Safari/WebKit is untested. Every simulation passes automated structural accessibility checks in light and dark themes (labelled pictures, buttons and controls, an announcing status line, text status for goals, keyboard order), but no real screen-reader session has been run and there is no independent subject-matter review.
-- Search is simple term matching. The 404 page uses relative links.
+- Search is simple term matching.
 
 ---
 

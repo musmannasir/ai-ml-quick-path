@@ -5,7 +5,7 @@ describe. Nobody can promise rankings or citations; links from other sites, ment
 
 ## What the build does (needs `SITE_URL`; Cloudflare builds also set clean addresses)
 - Canonical tag and `og:url` on every page; clean addresses (no `.html`) on Cloudflare (`WORKERS_CI`, `CF_PAGES` or `CLEAN_URLS=on`).
-- `sitemap.xml` with a real `lastmod` per page: a lesson uses its `updated` front matter date, otherwise `reviewed`; other pages use the newest lesson date.
+- `sitemap.xml`: `lastmod` only where a verified date exists (a lesson's `updated:`, or a hand-listed entry in `src/data/page-dates.mjs`); other pages have none. `reviewed:` is never used as a lastmod.
 - Structured data (JSON-LD, schema.org, a data block that the strict CSP does not touch): the full `Organization`
   (logo `public/assets/logo.png`, topics, and `CONTACT_EMAIL` when set) and `WebSite` on the home page, referred to by `@id`
   elsewhere; `BreadcrumbList` on pages with breadcrumbs; `LearningResource` on every lesson (with what it teaches) and every
@@ -42,18 +42,21 @@ address, so no click or crawl goes through a redirect. Other builds keep `.html`
 `npm run serve` serves both forms. A few links that the script creates for returning learners ("Continue learning") still
 use `.html` and are redirected by the host; search crawlers do not see them.
 
+## Contextual links (SEO-02 M5)
+`src/data/link-map.mjs` decides which cheat sheets, capstones, company cases and simulations a page links to. The lesson side panel has "Related resources", part pages have "Quick reference", cheat sheets have "Practise and apply", case pages have "Learn the concepts behind it", and capstones have "Companies using a similar pattern". Lists are short and use the target's own title as the anchor text. `npm run audit:links` fails on broken links or orphan pages.
+
 ## Featured lessons
 The home page links six lessons chosen by hand (`FEATURED` in `src/pages/pages.mjs`). They are not called popular, because
 the site does not measure what is read.
 
 ## Front matter
-`updated: YYYY-MM-DD` (optional) is the date a lesson's content last changed in a real way. It must not be earlier than `reviewed`.
-Set it when you change a lesson; do not use it for a subject review (that is `reviewed`).
+`updated: YYYY-MM-DD` (optional) is the date a lesson's content last changed in a real way. It is independent of `reviewed`
+(a later review does not move it). Set it when you change a lesson; do not use it for a subject review (that is `reviewed`).
 
 ## Owner checks in the dashboards (not code)
 - Cloudflare, AI Crawl Control: make sure the AI crawlers you want citations from are allowed. Cloudflare can block them by default.
 - Google Search Console: sitemap status, then the Pages report after a week.
-- Sitemap dates: `lastmod` only where a real date exists (lesson `updated:`/`reviewed:`, or `PAGE_DATES` in src/data/page-dates.mjs); catalogue and hub pages have none. Case pages show and mark up `datePublished`/`dateModified`.
+- Sitemap dates: `lastmod` only where a real date exists (lesson `updated:`/`reviewed:`, or `PAGE_DATES` in src/data/page-dates.mjs); catalogue and hub pages have none. Case pages show and mark up `datePublished`/`dateModified`; capstone pages mark them up in their `LearningResource` node from the same `PAGE_DATES` entry (SEO-03E), so sitemap and structured data agree.
 - Traffic: Cloudflare Web Analytics (cookieless beacon added by Cloudflare, allowed in the CSP on the Cloudflare build only), Search Console and Cloudflare's own traffic charts. No other analytics script.
 
 ## Left out on purpose

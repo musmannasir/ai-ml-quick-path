@@ -276,3 +276,350 @@ Not done: a screen-reader session, Firefox and Safari runs, an independent subje
 - Checks run:
   - `npm run test:dates`: passed. It checks valid ISO dates, no future dates, evidence for each date, no fallback dates, and that changing one lesson moves only that lesson's date.
   - `test:static`: passed. Every sitemap lastmod must equal the expected value; lesson and case structured data and visible case dates must match it. Tested by tampering: a fallback date added to /lessons was rejected.
+
+## M4 refinements and contextual internal links (SEO-02 M5), 2026-12-04 (local only, not committed or deployed)
+
+Under the owner's release policy of 2026-12-04, this work stays in the local working tree on `seo-02-m4-dates`. PR 26 stays open, and nothing is committed, pushed or deployed to production.
+
+**M4 refinements**
+- `src/data/page-dates.mjs` lists every case, capstone and cheat sheet by hand, so a new one gets no date until a verified date is added.
+- `pageModified()` no longer falls back to `reviewed:`; a lesson without `updated:` has no lastmod.
+- `updated:` may now be earlier than `reviewed:` (the build check in `markdown.mjs` only rejects bad or future dates).
+- `tests/dates.test.mjs` checks four things: a later review leaves lastmod unchanged; there is no reviewed fallback; new pages inherit no date; no stale entries remain. The 108 verified dates stay as they were (19 at 2026-11-20, 13 at 2026-11-24, 74 at 2026-12-01 = 73 lessons + animations, 2 at 2026-12-02). No document claimed 74 lessons.
+
+**M5: contextual links**
+- `src/data/link-map.mjs` is one reusable map. It has the parts each cheat sheet covers, the lessons and capstone behind each company case, and the topics that already have search visibility, which are listed first.
+- Everything else is derived from existing data: cheat-sheet panels, capstone prerequisites and lesson simulations. The build fails on an unknown or missing id.
+- Lesson side panel: a compact "Related resources" card with up to 3 cheat sheets, 2 capstones and 3 company cases, plus a link to the Animation gallery.
+- Part pages: "Quick reference" (that part's cheat sheets) in the "At a glance" box.
+- Cheat sheets: "Practise and apply" with part pages, up to 4 simulations, capstones and company cases.
+- Case pages: "Learn the concepts behind it", with the lessons and the capstone that rebuilds the pattern.
+- Capstones: "Companies using a similar pattern".
+- The roadmaps page links to roles, and the simulation lab links to the Animation gallery.
+- Three panels now also cite lessons they summarise: reinforcement learning value and policy methods, clustering, and how embedding models are trained.
+- No page dates were changed: these are navigation links, not content changes.
+- `npm run audit:links` (`scripts/audit-links.mjs`, also in `npm test`) counts links inside `<main>`. It fails on broken links and orphans (pages with no link from another page's main text) and reports targets repeated more than 3 times on one page.
+
+| Measure (default build) | Before | After |
+|---|---|---|
+| Internal links, whole pages | 16,740 | 17,163 |
+| Internal links in main text | 2,767 | 3,190 |
+| Broken links | 0 | 0 |
+| Orphans (main text) | 2 (animations, roles) | 0 |
+| Pages linking each cheat sheet (main text) | 1 each (cheatsheets.html only) | 6 to 22 (ml 22, deep-learning 17, apps 15, llm 15, checklist 13, metrics 11, llm-maths 9, rag-agents 9, algorithms 8, production 8, big-picture 7, data 6, hardware 6) |
+
+- Repeated targets: 70 before, 72 after. All of them are existing patterns: glossary terms, maths map rows, part-page term links, roadmap checkpoints, and per-panel "Learn more" links on cheat sheets. The 2 new ones are cheat-sheet simulation links to a lesson that the panels already cite.
+
+**Checks run**
+- Default build, `test:static`, `audit:links`: passed.
+- Cloudflare-mode build (`WORKERS_CI=1 SITE_URL=…`), `test:static`, `audit:links`: passed (133 sitemap URLs, 108 with lastmod).
+- `test:dates`, `check:maths`, `check:anims`: passed.
+- Mobile (375 px) and desktop checks in the preview: no sideways scroll on a lesson, cheat sheet, capstone or part page.
+- `test:e2e:edge`: 170/170.
+
+## SEO-03A: reinforcement learning lessons, 2026-12-04 (local only, not committed or deployed)
+
+The full report, with Search Console evidence, is in `docs/audits/SEO-03A_RL_REPORT.md`. It is untracked on purpose, because it quotes search figures.
+
+- **dl-rl:**
+  - Answer-first definition, with agent, environment, state, action, reward, policy, return and episode defined.
+  - A table comparing reinforcement learning with supervised and unsupervised learning.
+  - Q-learning step by step, with pseudocode.
+  - The two method families, with links to the follow-up lessons and the cheat sheet.
+  - When reinforcement learning fits, and its limits.
+- **dl-rl-value:**
+  - The Bellman equation, value iteration and policy iteration.
+  - A new maths moment and a new diagram.
+  - A table comparing four value methods.
+  - Python and C# programs extended with value iteration and policy iteration.
+- **dl-rl-policy:**
+  - An actor-critic maths moment.
+  - REINFORCE from sampled episodes.
+  - A table comparing policy-based and value-based methods.
+  - PPO in practice: the Stable-Baselines3 defaults and a CartPole sketch, labelled as not run.
+  - Python and C# programs extended with sampled REINFORCE and an actor-critic step.
+- **Metadata:**
+  - New H1 for all three lessons.
+  - New search title for dl-rl-value.
+  - New descriptions for all three.
+  - URLs unchanged.
+  - `updated: 2026-12-04` on all three; `reviewed` unchanged.
+- **Other changes:**
+  - Glossary: Bellman equation, Value iteration, Policy iteration, REINFORCE (290 terms).
+  - Sources: `spinningup-intro`, `spinningup-kinds`, `sb3-ppo`.
+- **New regression tests for the M5 blocks:**
+  - `tests/static-checks.mjs`, for every lesson, case and cheat sheet: a "Related resources" card with 1 to 3 cheat sheets, at most 2 capstones and 3 cases; "Learn the concepts behind it" on each case; "Practise and apply" on each cheat sheet.
+  - `tests/e2e.mjs` block 12y: card content and limits, links open, keyboard toggle and focus, the cheat sheet block with reinforcement learning first, case and capstone cross-links, and no sideways scroll at 320, 390 and 1280 px.
+
+**Checks run**
+- Python: `rl_value.py` and `rl_policy.py` executed. The quoted outputs are copied from those runs.
+- C#: compiled and ran with the .NET SDK. The output matches the Python output line by line.
+- `npm run verify:code`: C# 83 compiled, 0 failed; Python 33 ran, 44 syntax only, 0 syntax errors; example programs 47/47 ran.
+- `npm run check:links`: 118 ok, 2 moved, 4 blocked, 0 failed. The new sources returned 200.
+- `check:maths`: 121 maths moments, 1,028 calculations, 0 problems. `check:anims` and `check-diagrams dl`: passed.
+- `test:dates`: passed. There are still 108 dated pages: 3 at 2026-12-04 and 71 at 2026-12-01.
+- Default build plus `test:static` plus `audit:links`: passed (0 broken links, 0 orphans).
+- Cloudflare-mode build plus `test:static`: passed.
+- Mobile at 375 px in dark mode and desktop in light mode: checked in the preview, no sideways scroll. The contrast check in the e2e run covers every page in both themes.
+- `test:e2e:edge`: 176/176 (170 before, plus the 6 new contextual-link checks).
+
+## SEO-03B: AI company case studies, 2026-12-04 (local only, not committed or deployed)
+
+The full report, with Search Console evidence, is in `docs/audits/SEO-03B_CASE_STUDIES_REPORT.md`. It is untracked on purpose, because it quotes search figures.
+
+- **Pages:** /cases/github-copilot, /cases/morgan-stanley and /cases/intercom-fin. No new pages.
+- **New sections on each:**
+  - "In short", an answer-first summary.
+  - "How the results were measured, and their limits".
+  - "Educational architecture, explained", with a diagram labelled as written for this guide and notes on security, IP or privacy, and cost.
+  - "Try it in Python and C#".
+- **Rewritten from the sources (read 2026-12-04):** the facts box, the results (each with source, date and caveat) and the source check (now dated).
+- **Maths moments:**
+  - Copilot: time saved from the published averages.
+  - Intercom: involvement, resolution and automation rates on a made-up month.
+  - Every step is checked by the build.
+- **Metadata:**
+  - New H1, search titles (53 to 55 characters) and descriptions.
+  - The structured data headline equals the H1.
+  - URLs and canonical tags unchanged.
+  - `modified: 2026-12-04` in page-dates.mjs; `published` stays 2026-11-20.
+- **Sources:** `copilot-accenture`, `copilot-context`, `copilot-code-ref` (the final address after a redirect), `copilot-security-paper` and `intercom-metrics`. The `ms-openai` title was updated to the page's current title.
+- **Code:**
+  - `src/content/cases/<id>.md` holds the markdown parts, loaded by `src/data/cases.mjs`; an `@include` line copies in the example program.
+  - `casePage` renders the optional parts; `CASE_CHECKS` accepts `{ date, text }`.
+  - The examples are in `examples/case-studies/`: `copilot_study.py`, `ms_permission_rag.py` and `fin_metrics.py`, with C# twins in `copilot/`, `permission-rag/` and `fin-metrics/`.
+  - All three Python programs were added to `run-examples.mjs` and `verify-code.mjs`.
+
+**Checks run**
+- Python: all three programs executed, and the quoted outputs are copied from those runs. `ms_permission_rag.py` fails one of its six evaluation items on purpose. Word overlap cites a permitted but wrong document; there is no leak. The page explains this.
+- C#: all three compiled and ran (net10.0, by hand, because `verify:code` covers only lesson code). Each prints exactly the same lines as its Python program (checked with `diff`).
+- `npm run check:links`: 129 sources: 123 ok, 2 moved, 4 blocked, 0 failed. The new sources returned 200.
+- `check:maths`: 0 problems. `check:anims` passed. `test:dates`: passed with 108 dated pages.
+- Default build plus `test:static` plus `audit:links`: passed (0 broken links, 0 orphans).
+- Cloudflare-mode build (`WORKERS_CI=1`, `SITE_URL` set) plus `test:static`: passed. The sitemap lastmod and dateModified are 2026-12-04.
+- Preview at 375 px in dark mode and at desktop width in light mode: no sideways scroll on the three pages.
+- `test:e2e:edge`: 176/176 passed.
+- Local IIS deploy (`scripts/deploy.ps1`): the three case pages returned 200 with the new H1 at http://localhost:8091/.
+
+## SEO-03C: LoRA, fine-tuning and embeddings, 2026-12-04 (local only, not committed or deployed)
+
+The full report, with Search Console evidence, is in `docs/audits/SEO-03C_LORA_EMBEDDINGS_REPORT.md`. It is private and Git-ignored.
+
+- **Pages:** /lessons/llm-finetune, /projects/c08-lora-finetune, /lessons/app-embeddings and /lessons/llm-embed-train. No new pages; URLs and canonical tags unchanged.
+- **llm-finetune:**
+  - New sections: full fine-tuning against PEFT; rank, `lora_alpha` and target modules (PEFT defaults); training memory against inference memory; data checks; evaluation and overfitting.
+  - Two new maths moments.
+  - `examples/lora-budget/lora_budget.py` and its C# twin, with the executed output.
+  - The TRL and PEFT training code is labelled not run, with the versions it was checked against.
+  - New H1: "LoRA and QLoRA fine-tuning explained: from SFT to preference tuning".
+- **c08-lora-finetune:**
+  - "In short" and an eight-part step-by-step guide: prerequisites, model and data, configuration and pinned versions (not tested together), workflow, executed base-against-tuned scoring, adapter save and load (not run), hardware limits and troubleshooting.
+  - The starter now runs `lora_budget.py` (dated 2026-12-04).
+- **app-embeddings:**
+  - A table and a maths moment comparing cosine similarity, dot product and Euclidean distance.
+  - New sections on normalising, the limits of vector search, and the link to RAG.
+  - `examples/embed-search/semantic_search.py` and its C# twin, which run with no model.
+- **llm-embed-train:**
+  - New sections: hard negatives, training objectives (InfoNCE, triplet, CoSENT), retrieval metrics (recall@k, MRR, nDCG) and practical limits.
+  - Two maths moments.
+  - `examples/embed-train/retrieval_metrics.py` and its C# twin.
+- **Metadata:**
+  - New search titles for c08 and app-embeddings.
+  - New descriptions for all four pages.
+  - `updated: 2026-12-04` on the three lessons; `modified: 2026-12-04` for c08. Still 108 dated pages.
+- **Sources:** `peft-lora-ref`, `peft-quant`, `hf-transformers-peft`, `trl-sft`, `qlora-paper`, `sbert-docs`, `sbert-losses` and `sbert-eval`.
+- **Safeguards:**
+  - `verify-code.mjs` compiles and runs every C# twin in `TWIN_PAIRS` (the three cases and the three new programs) and fails unless it prints exactly what its Python program prints.
+  - `npm run verify:cases` runs only the twins.
+  - The example runners now list each program separately. A multi-file entry had been running only its first file.
+  - `.gitignore` and `scripts/package.mjs` exclude the private Search Console reports.
+  - Shared `src/lib/parts.mjs` loads the case and capstone markdown parts.
+
+**Checks run**
+- Python: the three new programs were executed. Every quoted output was copied in from a real run.
+- `npm run verify:cases`: 6/6 twins compiled, ran and printed identical output. In a negative test, a changed C# line gave "output DIFFERENT" and exit code 1.
+- `npm run extract:code`, then `npm run verify:code`: C# 86 compiled, 0 failed; Python 36 ran, 44 syntax only, 0 syntax errors; example programs 53/53 ran.
+- `npm run check:links`: 137 sources: 130 ok, 2 moved, 4 blocked, 1 failed. The failure is the existing `whisper` source (HTTP 504, a server error). All new sources returned 200.
+- `check:maths`: 126 maths moments, 1,052 calculations, 0 problems. `check:anims` passed. `test:dates`: passed with 108 dated pages.
+- Default build plus `test:static` plus `audit:links`: passed (0 broken links, 0 orphans).
+- Cloudflare-mode build plus `test:static`: passed. The sitemap lastmod is 2026-12-04 for the four pages.
+- Git ignore: all five private reports are ignored, no tracked file matches the new rules, and `git add -A --dry-run` lists no private report.
+- Preview at 375 px in dark mode and at 1024 px in light mode: no sideways scroll on the four pages.
+- `test:e2e:edge`: 176/176 passed.
+- Local IIS deploy: the four pages and a case page returned 200 with the new titles at http://localhost:8091/.
+- Not run: training, QLoRA loading and adapter loading (no GPU or PyTorch; no model downloads without approval).
+
+## SEO-03D: machine learning algorithms and time-series forecasting, 2026-12-04 to 2026-12-07 (local only, not committed or deployed)
+Pages: lessons/ml-algorithms and lessons/ml-timeseries. They were chosen from Search Console evidence; the figures are in the private report.
+- **Refinements:**
+  - Both example runners now read one list, `scripts/example-runs.mjs`. `checkRuns()` stops a run when a program is hidden among the arguments; it was negative-tested.
+  - refreshers and sim-tokens each had a second program that never ran. Both are fixed.
+  - check-links: 3 tries per address, and a new `temporary` result for 5xx answers and timeouts.
+  - The LoRA lesson and the c08 capstone now say plainly that the output is weights-only and not a benchmark.
+  - The ZIP exclusions were emulated, because zip is missing on this machine (release gate).
+- **Content:**
+  - ml-algorithms: types of learning, a 9-algorithm table, a decision guide and a maths moment.
+  - ml-timeseries: cycles, a methods table with ARIMA, SARIMA and Holt-Winters, leak-free lag features, and error measures with a maths moment.
+  - New twin: `examples/forecasting` (Python standard library and C#, identical output).
+  - 20 new registered sources.
+- **Interrupted run:** the first `npm run verify:code` (2026-12-04) stopped after 28 of 87 C# compiles when the previous session ended. It recorded no failure, and it is **not** counted as passed. It was rerun in full on 2026-12-07.
+- **verify:code:**
+  - C# 87 compiled, 0 failed.
+  - Python blocks: 37 ran, 46 syntax only, 1 fragment, 0 syntax errors.
+  - Example programs: 56/56 ran.
+  - Twins: 7/7 identical, including the new forecasting twin.
+  - Lesson C# that is compiled but not run, because it needs data or a model, is unchanged in kind. For example, ml-timeseries Program.cs (ML.NET SSA) has no data in the snippet.
+- **test:examples:** 56 programs ran, exit 0 (was 53 before the refreshers and sim-tokens split, plus the forecasting program).
+- **Content checks:**
+  - check:maths: 128 maths moments, 1,063 calculations, 0 problems.
+  - check:anims passed.
+  - test:dates: 108 dated pages, no fallback dates.
+- **check:links (2026-12-04):** 157 sources: 148 ok, 2 moved (old), 4 blocked (old), 3 temporary (sbert.net timeouts), 0 failed. All 20 new sources are ok.
+- **Cloudflare build** (`WORKERS_CI=1`, `SITE_URL` set): built, and test:static passed (151 registered sources, 0 unregistered). The sitemap lastmod is 2026-12-04 for both lessons.
+- **Default build:** test:static passed. audit:links: 0 broken, 0 orphans.
+- **Preview** (2026-12-04): no horizontal scroll at 375 px on both pages, light and dark themes checked; desktop dark checked.
+- **test:e2e:edge** (2026-12-07): 176/176 passed.
+- **Local IIS:** `scripts/deploy.ps1` exit 0. http://localhost:8091/, /lessons/ml-algorithms.html and /lessons/ml-timeseries.html returned 200 with the new H1s.
+- **Not run:** the statsmodels and scikit-learn sketches (statsmodels not installed), and a real `zip` package run (no zip on this machine; release gate).
+
+## SEO-03E: consolidated content quality review, 2026-12-07 (local only, not committed or deployed)
+
+An automated and author-side review of the 12 pages optimised in SEO-03A to SEO-03D. It is not an independent subject-expert review.
+
+**Corrections**
+- Six stale code labels: the technique snippets in dl-rl (epsilon_greedy.py, EpsilonGreedy.cs), llm-finetune (qlora_dpo_rlhf.py, TuningIdeas.cs) and ml-algorithms (bagging_demo.py, BaggingDemo.cs) said "not run", but `npm run verify:code` on 2026-12-07 ran them. Titles and `code:` lines now say so. `npm run extract:code` changed only the header comments of the extracted files.
+- Capstone pages: the `LearningResource` node now carries `datePublished` and `dateModified` from `PAGE_DATES`, and the page shows the same dates visibly (the line used on case pages), so sitemap, structured data and visible text agree.
+- Sources: John Deere press release moved (address updated); Docker "Get started" is now "Docker Learn" (address and title updated). `npm run check:links`: 157 sources, 153 ok, 4 blocked (bot protection; check by hand, not broken), 0 temporary, 0 failed.
+
+**Checked, no change needed:** all 19 quoted output blocks on the 12 pages match fresh runs; GPU memory, forecasting leakage and company-fact wording; no duplicate titles or descriptions; canonicals; private reports git-ignored; no credentials in the working tree (only the documented placeholder publisher id); no horizontal scroll at 320 px (dark) and 1920 px (light).
+
+**Validation (actual):** extract:code, build, check:maths (1,063 calculations, 0 problems), check:anims, test:dates (108 dated pages), test:static and audit:links (0 broken, 0 orphans) passed; Cloudflare build (`WORKERS_CI=1`, `SITE_URL`) plus test:static passed after the capstone visible-date fix; test:e2e:edge 176/176. No executable code changed, so the 2026-12-07 verify:code result is reused (C# 87 compiled, 0 failed; 7/7 twins; 56/56 example programs). Local IIS redeployed; smoke test 200 for home, a capstone and a lesson, 404 for a missing page.
+
+**Release gate:** `zip` is not installed on this machine, so `npm run package` was not run; the exclusion list was only emulated. A real package run remains a mandatory release step.
+
+## SEO-04A: practical tutorials and the ML.NET forecasting tutorial, 2026-12-07 (local only, not committed or deployed)
+
+**What changed**
+- New tutorial category: `tutorials.html` (index) and `tutorials/mlnet-time-series-forecasting.html`. Metadata in `src/data/tutorials.mjs`, text in `src/content/tutorials/`, rendered by `tutorialsIndex()` and `tutorialPage()` in `src/pages/pages.mjs`. Practice sidebar link, `tutorial:` link scheme, llms.txt section, TechArticle structured data with visible dates (PAGE_DATES), breadcrumbs, search title and description.
+- Links back: ml-timeseries lesson text and side panel ("Practical tutorials"), capstone c02-forecast ("Practical tutorials for this project").
+- Program: `examples/mlnet-forecasting` (net10.0, Microsoft.ML 6.0.0, Microsoft.ML.TimeSeries 6.0.0), made-up 112-day series, chronological split, two baselines, window chosen on validation days, MAE and RMSE, 95% bounds, save and load, 7-day forecast.
+- Verification: `verify:code` and `verify:cases` build and run the project and fail unless the 7 quoted output blocks appear in the real output; the build fails if a C# line on the page is not in the program.
+- Sources added: ForecastBySsa API reference, the ML.NET forecasting code sample, the Microsoft.ML.TimeSeries NuGet page (all ok in check:links).
+- Tests: `tests/dates.test.mjs` now knows tutorial pages and expects 109 dated pages (was 108; the tutorial is the new one). `tests/e2e.mjs` has 6 tutorial checks and two tutorial pages in the key page list.
+
+**Measured results (made-up data, one test fortnight):** seasonal naive MAE 6.50; ML.NET SSA with window 21 (chosen on validation, MAE 4.21) MAE 3.91, RMSE 4.75; window 7 does worse than the baseline on validation (11.42 vs 8.07); 11 of 14 actual values inside the 95% bounds; reloaded model gives the same forecast. Output identical across repeated runs.
+
+**Validation (actual):** verify:cases: tutorial compiled, ran, quoted output identical; 7/7 twins identical (C# 87 compiled, 0 failed; 56/56 programs from the last full run). Default build 136 pages; check:maths 1,063 lesson calculations, 0 problems (the tutorial's maths moment is evaluated by the build); check:anims passed; test:dates 109 pages; test:static passed; audit:links 0 broken, 0 orphans; Cloudflare build + test:static passed; test:e2e:edge 182/182. check:links: 160 sources, 153 ok, 4 blocked, 3 temporary (sbert.net timeouts), 0 failed.
+
+**Open:** the tutorial's `published` date is the day it was written (2026-12-07); set it to the production release date at the final release. `npm run package` still not run (zip missing).
+
+## SEO-04B: local LLM vs API cost and the generative AI lifecycle tutorials, 2026-12-07 (local only, not committed or deployed)
+
+**Publication-date safeguard:** pages written but not yet live carry `created`, `modified` and `pending: true` in `PAGE_DATES`, and no `published`. They show only "Content last changed" and their TechArticle has `dateModified` but no `datePublished`. The three tutorials are pending. `RELEASE=1 npm run test:dates` fails until each gets its real publication date (checked: fails as intended); a normal run reports "Pending publication (release gate): 3 pages". The verified dates of all other pages are unchanged.
+
+**New pages:** `tutorials/local-llm-vs-cloud-api-cost` and `tutorials/generative-ai-project-lifecycle` (138 pages in total). Each has an answer-first summary, objectives, prerequisites, level, steps, diagrams, a maths moment checked by the build, related pages, sources and a verified-code pill. Links back: llm-local and s-lifecycle (text and side panel), llm-hardware, ops-scale, app-rag, app-evals, ops-mlops and ops-monitoring (side panel), capstones c07 and c04, and the two tutorials link each other.
+
+**Code:** `examples/llm-cost` (cost per request, memory fit, monthly cost, break-even, payback, cumulative cost; made-up prices) and `examples/genai-eval` (release gate on 12 made-up evaluation cases), each a Python program with a C# twin in `TWIN_PAIRS` and in `scripts/example-runs.mjs`. Tutorial examples may now be twins (`example.twin`, `example.files`). Every Python and C# line on a tutorial page must exist in its program. The tutorial splitter now ignores `## ` inside fenced blocks.
+
+**Sources:** 8 added (OpenAI Batch API, Anthropic pricing, Azure OpenAI pricing, Hugging Face GGUF, OpenAI accuracy guide, NIST AI 600-1, Microsoft Foundry observability, Microsoft RAG design guide). Pricing mechanisms (separate input and output prices, cached input, 50% batch discounts) were checked on the providers' pages on 2026-12-07. No provider per-token price is quoted; all worked prices are labelled as made up. The Azure pricing page moved and its address was updated.
+
+**Validation (actual):** verify:cases: 9/9 twins identical, all 3 tutorial outputs identical (C# 87 compiled, 0 failed); test:examples: 58 runs, 148 files compiled, 0 failures; build 138 pages; check:maths 1,063 lesson calculations, 0 problems (tutorial maths moments evaluated by the build); check:anims passed; test:dates 111 dated pages, 3 pending; test:static passed; audit:links 0 broken, 0 orphans; check:links 168 sources: 164 ok, 4 blocked, 0 failed. Intended test changes: dated-page count 109 to 111, and the tutorial browser checks now cover all three tutorials (pending dates instead of two visible dates). test:e2e:edge 185/185 on the final run. Two earlier runs had 184/185, because the mobile drawer check read the drawer mid-slide (a fixed 260 ms wait after a 0.2 s transition). The test now polls every 50 ms, for up to 1.5 s, until the unchanged closed-state condition holds; no assertion was loosened. The Cloudflare build and test:static passed: the 3 tutorials are in the sitemap and llms.txt, with `dateModified` and no `datePublished`. No private files are in dist. Local IIS was deployed; smoke test 200 for the home page, the tutorials index, both new tutorials and llm-local, and 404 for a missing page.
+
+## SEO-04C: model registry and causal inference tutorials, 2026-12-07 (local only, not committed or deployed)
+
+**New pages:** `tutorials/model-versioning-and-registry` and `tutorials/causal-inference-ab-testing` (140 pages in total). Both are pending publication: `created` and `modified` 2026-12-07, no `published`, no `datePublished`. Links back: ops-mlops and ml-causal (text and side panel), ops-serving, ops-monitoring, ops-data-debt, ml-evaluation and ml-bayes (side panel), capstone c01-churn, and the two tutorials link each other.
+
+**Code:** `examples/model-registry` (a simplified educational registry: immutable versions, lineage, SHA-256 checksums, a multi-criteria gate, champion and candidate aliases, rollback, tamper detection, audit trail; not a replacement for MLflow) and `examples/causal-ab` (sample size, A/B test with a 95% interval and z-test, a too-small test, difference-in-differences, misleading before/after and after-only comparisons, pre-trends and a placebo check). Both are Python programs with C# twins in `TWIN_PAIRS` and `scripts/example-runs.mjs`. The MLflow snippet is syntax-checked and labelled not run; the tutorial line guard now skips only blocks titled "not run".
+
+**Sources:** 6 added and read on 2026-12-07 (MLflow Model Registry and its workflow page, Azure Machine Learning model management, NIST e-Handbook 7.2.4.1 and 7.3.3, Cunningham's difference-in-differences chapter). MLflow stages are deprecated since 2.9.0, so the tutorial uses aliases and tags. The World Bank DIME page returned 403 to automated fetching and was not registered.
+
+**Validation (actual):** verify:cases 11/11 twins identical, 5/5 tutorial outputs identical (C# 87 compiled, 0 failed); test:examples 60 runs, 150 files compiled, 0 failures; build 140 pages; check:maths 1,063 lesson calculations, 0 problems (tutorial maths evaluated by the build); check:anims passed; test:dates 113 dated pages, 5 pending, `RELEASE=1` fails as intended; test:static passed; audit:links 0 broken, 0 orphans; check:links 174 sources: 170 ok, 4 blocked, 0 failed; Cloudflare build and test:static passed (sitemap, llms.txt, `dateModified` without `datePublished`); no private files in dist; test:e2e:edge 189/189 on the first run. Intended test changes: dated-page count 111 to 113; tutorial browser checks cover 5 tutorials. Drawer assertions are unchanged. Local IIS deployed; smoke test 200 for the home page, the tutorials index, both new tutorials, ops-mlops and ml-causal, and 404 for a missing page.
+
+**Release gates:** set the real publication date of all 5 tutorials at go-live; run `npm run package` (zip missing).
+
+## REL-01B.1: final release preparation, 2026-12-08 (local commits only, not pushed or deployed)
+
+**Owner manual QA:** passed (corrected IIS layouts and the Narrator accessibility checklist), confirmed by the owner on 2026-12-08.
+**Publication dates:** the 5 tutorials and 5 calculators now have `published: '2026-12-08'` in `PAGE_DATES`; `created` and `modified` (2026-12-07) are unchanged and `pending` is removed. Intended test change: `tests/dates.test.mjs` allows a page that has `created` to be published after its last content change (written 2026-12-07, live 2026-12-08), but never before `created`. The tutorial and GPU-calculator browser checks now compare the visible dates with `PAGE_DATES` and read the wording from the date line, not the site top bar.
+**Source checks (7):** none blocks the release; no content changed and nothing was marked verified by hand. Reachable and supporting: sbert losses and evaluation pages, InvestmentNews (2024-06-28), Indeed Lead (2024-08-14). Not reachable from this machine: sbert home (timeout; the GitHub repository is an alternative), Klarna press (403; OpenAI's Klarna page states the same company-reported figures), aboutads.info (429 after a redirect; used only in the ads-build privacy wording).
+**Validation (actual):** test:dates and `RELEASE=1 npm run test:dates` passed (118 dated pages, 0 pending); Cloudflare build without `ALLOW_PENDING_DATES` exit 0, 146 pages, sitemap 145 URLs with 118 `lastmod`; test:static passed (Cloudflare and default builds); audit:links 0 broken, 0 orphans; test:calc 259 checks; check:maths 1,063 calculations, 0 problems; check:anims passed; test:e2e:edge 216/216; `npm run package` source ZIP 648 files and dist ZIP 226 files; test:package 57 checks with both of today's archives inspected (the earlier 50 was the same suite before today's archives existed: 7 checks inspect archives); local IIS deployed, smoke test passed, test:iis 223 checks on 22 addresses including a styled nested 404 page. No AdSense loader in any page.
+
+## REL-01A.2: unstyled pages at clean addresses on local IIS, 2026-12-08 (local only, not committed or deployed)
+
+**Defect (P1, found in manual QA):** http://localhost:8091/calculators/lora-parameter-calculator showed raw HTML.
+**Root cause:** two faults together.
+1. The local IIS deploy had no support for clean addresses (no URL Rewrite module; the public site serves `/x` and redirects `/x.html` there). Every clean address returned 404, for old and new pages alike.
+2. IIS then served `404.html`, whose links were relative (`assets/app.css`). At a nested address they resolved to `/calculators/assets/app.css` and failed, so the 404 page itself had no CSS or JS. Fault 2 also exists on the live site for any missing nested address (for example `/lessons/typo`).
+
+**Why the tests missed it:** e2e and the static checks open `dist/` through `.html` addresses only. No test requested a clean address, a missing nested address, or the IIS deployment, and the deploy smoke test only checked status codes and markup, not rendering.
+
+**Fix:**
+- `404.html` uses root-absolute links and assets. The hosted build's fingerprint pattern now accepts a leading `/`.
+- `scripts/deploy.ps1` writes exact-match `httpRedirect` rules (302) from every clean address to its `.html` page, using IIS's built-in HTTP Redirection module. A missing page still returns 404.
+- No CSP, design, SEO or canonical change.
+
+**Regression protection:**
+- New `tests/iis-render.mjs` (`npm run test:iis`) opens 22 addresses on the running IIS site in Edge (clean, `.html`, one at 390 px, and a missing nested address). It checks the final status, that every stylesheet and script loaded with the right Content-Type, the site font instead of the browser default, the hidden skip link, the sidebar layout, the calculator result and no sideways scroll. It failed with 119 problems on the old deployment and passes with 223 checks on the fixed one.
+- `tests/static-checks.mjs` fails if `404.html` has any relative link.
+- `deploy.ps1` checks that a clean calculator address reaches its page and that `app.css` is served as `text/css`.
+
+**Validation (actual):**
+- Default and Cloudflare builds: test:static passed.
+- audit:links, test:dates, test:calc 259, check:maths, check:anims, check:sims and test:package passed.
+- IIS redeployed; test:iis 223/223.
+- Screenshots of the 5 tutorials, the 5 calculators, the indexes, a lesson, the home page and the 404 page at desktop and mobile, light and dark, are in `qa/screenshots/rel01a2/` (before and after). The calculator recomputes on input at the clean address.
+- e2e: 216/216 on a complete run. Earlier runs were not counted: one had 3 failures because `404.html` was opened from `file://`, which the test now fixes by serving it over HTTP; one stopped at a bug in the test server. The new check covers a missing nested address.
+
+## REL-01A: consolidated QA and release readiness, 2026-12-07 (local only, not committed or deployed)
+
+Feature freeze. Full verification of the accumulated local work (M5, SEO-03A to 05C) as one release candidate. Three defects found and fixed:
+- Lessons with several simulations loaded the same shared script more than once (dl-transformers loaded `attn-model.js` and `attn.js` four times). `simScripts()` in `src/lib/sim.mjs` now lists each file once, in first-use order.
+- Lessons had a `dateModified` in their structured data but no matching date on the page. The lesson facts now show "Content last changed" with a `<time>` when the lesson has `updated:`.
+- `404.html` had a canonical tag to `/404`. It now has `noindex` and no canonical.
+
+New static checks: no script loaded twice on a page; every structured-data date appears as a visible `<time>`; the 404 page is noindex without a canonical, and no other page is noindex. One intended test change: the canonical check no longer expects a canonical on the 404 page.
+
+**Validation (actual):**
+- verify:code: C# 87 compiled, 0 failed; Python blocks 37 ran, 46 syntax only, 0 syntax errors; 60/60 example programmes ran; 11 twins and 5 tutorial outputs identical.
+- test:examples: 60 runs, 0 failures. test:calc: 259 checks. test:package: 55 checks, with both archives inspected.
+- check:maths: 1,063 calculations. check:diagrams: 531 diagrams. check:sims: 13 sets. check:anims passed.
+- test:dates: 118 dated, 10 pending; `RELEASE=1` fails as intended. test:static and audit:links passed (0 broken, 0 orphans).
+- test:e2e:edge: 215/215 after the fixes. One earlier run was stopped on purpose when a defect was found, and is not counted.
+- Cloudflare variant: sitemap has 145 URLs, 118 with lastmod, and no 404. Titles and descriptions are unique, and canonicals and structured data are consistent.
+- The source ZIP (666 files) was extracted and rebuilt: 146 pages.
+- Local IIS deploy smoke test passed.
+
+**Release gates (owner):** real publication dates for the 10 pending pages on go-live day, a manual Narrator session, approvals for commit, push, PR and merge, a decision on untracked files, and a manual check of the 3 sbert.net and 4 blocked sources.
+
+## SEO-05C: classification metrics and threshold explorer, release packaging, 2026-12-07 (local only, not committed or deployed)
+
+**New page:** `calculators/classification-metrics-calculator` (146 pages, 145 in the sitemap), pending publication. Mode 1 turns TP, FN, FP and TN into accuracy, precision, recall, specificity, F1 (2TP ÷ (2TP + FP + FN)), balanced accuracy, FPR, FNR, NPV and MCC. A zero denominator shows "not defined" with the reason, never 0. It has a labelled confusion matrix (rows actual, columns predicted) and an imbalance warning with the majority-class baseline. Mode 2 takes labels and probabilities, a threshold slider (positive when probability ≥ threshold, ties positive), optional costs, a comparison table and a precision, recall and F1 chart. Both modes share one metric function. Verified: lesson fraud model 0.965, 0.333, 0.75 and 0.462; synthetic data at 0.50 gives TP 6, FP 3, FN 2, TN 9 and F1 0.706; at 0.30 the two tied scores both count as positive.
+
+**Packaging and privacy:** `scripts/private-files.mjs` is the one list of private reports, credentials and local artefacts. `scripts/package.mjs` now works without `zip` on Windows (.NET ZipFile through PowerShell, forward-slash names), excludes `.git` (the old script did not) and scans for secret-looking text. `npm run test:package` (new, in `npm test`) checks the rules and inspects the real archives. The migration sync withholds private file names in `10-sync-log.md`.
+
+**Validation (actual):** test:calc 259 checks passed; test:package 55 checks passed, with both of today's archives inspected (source 666 files, dist 226). The extracted source archive built 146 pages and passed test:calc. Build 146 pages. check:maths 1,063 calculations, 0 problems; check:anims passed. test:dates 118 dated pages, 10 pending, and `RELEASE=1` fails as intended. test:static and audit:links passed (0 broken, 0 orphans). check:links: 182 sources, 175 ok, 4 blocked, 0 failed, 3 temporary (sbert.net connect timeouts, unresolved, run once). test:e2e:edge 215/215 on one complete run (9 new checks; the index now expects 5 cards). Cloudflare build and test:static passed. No private files in dist. Local IIS deployed and smoke-tested. No screen-reader session: it stays a release gate.
+
+## SEO-05B: forecast error and embedding storage calculators, 2026-12-07 (local only, not committed or deployed)
+
+**New pages:** `calculators/forecast-error-calculator` and `calculators/embedding-storage-calculator` (145 pages in total), both pending publication (no `published`, `dateModified` only, no FAQ markup).
+
+**Forecast error:** error = actual − forecast (FPP3 section 5.8). The page shows MAE, MSE, RMSE, MAPE, MASE (scaled by the training history at seasonal lag m) and the mean error (bias). A zero actual value makes MAPE "not defined" without dropping the point; MASE is "not calculated" without enough history and "not defined" when the scale is 0. It has an actual-versus-forecast chart (solid against dashed lines, round against square markers, a text legend) and a per-point error table. **Embedding storage:** vectors × dimensions × bytes (Float32, Float16, Int8); metadata, index overhead and copies are user assumptions; a total above Number.MAX_SAFE_INTEGER bytes is refused. Sources added: pgvector, Qdrant quantization, and two Azure AI Search vector storage pages. The infrastructure gained a `list` field type, grouped presets, result tables, a `series` chart and an `info` verdict status.
+
+**SEO-05A refinements:** the LoRA rank limit is worded as a calculator scope; the 16 bytes per parameter rule is labelled as depending on the setup; the KV-cache text states the equal-full-length and uniform-layer assumptions.
+
+**Validation (actual):** test:calc 174 checks passed. Build 145 pages. check:maths 1,063 calculations, 0 problems; check:anims passed. test:dates 117 dated pages, 9 pending, and `RELEASE=1` fails as intended. test:static and audit:links passed (0 broken, 0 orphans). check:links: 182 sources, 175 ok, 4 blocked, 0 failed; 3 temporary, the sbert.net connect timeouts, which are **unresolved** and need a recheck from another network. test:e2e:edge 206/206 on the complete run; an earlier run stopped by a command timeout is not counted. Cloudflare build, test:static, sitemap (144 addresses, 117 with lastmod), llms.txt and structured data all checked. No private files in dist. Local IIS deployed and smoke-tested (200 for the new pages and scripts, 404 for a missing page). Intended test changes: one byte-unit expectation (KB instead of MB under 1 MB), the LoRA rank wording, and four calculator cards on the index. verify:code, verify:cases and test:examples were not rerun because no executable code changed. Owner follow-up: `scripts/migration-sync.mjs` now leaves private reports out of the migration snapshot (795 entries, none private).
+
+**Release gates:** the real publication dates of 4 calculators and 5 tutorials; `npm run package` (zip missing); a manual screen-reader session; a recheck of the sbert.net sources.
+
+## SEO-05A: calculator infrastructure, GPU memory and LoRA calculators, 2026-12-07 (local only, not committed or deployed)
+
+**New pages:** `calculators.html`, `calculators/llm-vram-calculator` and `calculators/lora-parameter-calculator` (143 pages in total). The two calculators are pending publication: `created` and `modified` 2026-12-07, no `published`, `WebApplication` structured data with `dateModified` only, no FAQ markup.
+
+**Architecture:** one logic file, `public/assets/calc-logic.js`, holds fields, validation, formulas and result text. The build uses it to render the form and a worked default result (readable without JavaScript), `public/assets/calc.js` runs it in the browser (textContent only; nothing sent, stored or tracked), and `tests/calc.test.mjs` checks it. Shared components: number, select and check fields with units, hints and linked errors; presets; reset; copy result; a polite live verdict with a text mark; bars with a text legend. Links: `calculator:` scheme, lesson side panels, capstones c07 and c08, cheat sheets hardware, llm and llm-maths, lessons llm-hardware and llm-finetune (text), the cost tutorial, one Practice sidebar link and an llms.txt section.
+
+**Formulas (verified examples equal the lessons):** weights = parameters × bits ÷ 8 (8B FP16 = 16 GB = 14.90 GiB), metadata as extra bits per weight (4.5 bits per weight gives 4.5 GB for 8B), KV cache = 2 × layers × KV heads × head dimension × tokens × sequences × bits ÷ 8 (131,072 bytes per token and 1 GiB for the lesson example), 24 GiB = 25.77 GB; LoRA r × (d + k) per matrix (65,536, 81,920, and 8,388,608 for the default, 16.8 MB at 16 bits). Sources added: Hugging Face Llama configuration, Transformers cache strategies, the GQA paper and PyTorch Adam.
+
+**Validation (actual):** test:calc 69 checks passed; build 143 pages; check:maths 1,063 lesson calculations, 0 problems (calculator maths moments evaluated by the build); check:anims passed; test:dates 115 dated pages, 7 pending, `RELEASE=1` fails as intended; test:static passed; audit:links 0 broken, 0 orphans; check:links 178 sources: 171 ok, 4 blocked, 3 temporary (sbert.net timeouts), 0 failed; Cloudflare build and test:static passed after adding the two scripts to the long-cache list; no private files in dist; test:e2e:edge 199/199 on the final run. Intended test changes: dated-page count 113 to 115; 10 calculator browser checks and 3 key pages added; the llm-finetune side-panel check now expects the new "Calculators" group (first run 198/199 until updated); `npm test` includes test:calc. Drawer assertions are unchanged. Local IIS deployed; smoke test 200 for the home page, the calculators index, both calculators, both scripts and llm-finetune, and 404 for a missing page.
+
+**Release gates:** set the real publication date of the 2 calculators and 5 tutorials at go-live; run `npm run package` (zip missing). No screen-reader session yet.
+

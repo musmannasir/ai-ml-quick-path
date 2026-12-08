@@ -90,3 +90,51 @@ full use of wide screens, and every pending phase finished before one consolidat
 animation (129 scenarios); a scene toolkit (`src/lib/scenes/kit.mjs`); the Animation gallery page (`animations.html`); an "Animations in this lesson"
 list in each lesson's side panel; deep links that open an animation's tab; `npm run check:anims`; and a lesson column that fills the screen at 1200 px and wider.
 Nothing is committed yet; the owner reviews first.
+
+## 2026-12-07: practical tutorials (SEO-04A)
+
+A new "Practical tutorials" category (`tutorials.html`, `tutorials/<id>.html`; metadata in `src/data/tutorials.mjs`, text in `src/content/tutorials/`)
+for step-by-step builds of one complete, tested program, separate from the concept lessons. First tutorial: time-series forecasting in C# with ML.NET
+(`examples/mlnet-forecasting`, compiled and run by `npm run verify:code`, which also checks the quoted output). Local only, not committed or deployed.
+Next candidates (not started): see the SEO-04 list in the private SEO-03E report. Calculators (SEO-05) are not started.
+
+## 2026-12-08: final release preparation (REL-01B.1)
+
+Owner manual QA passed. The 5 tutorials and 5 calculators are dated for publication on 2026-12-08, all release gates pass, and the work is committed locally in milestone commits. Not pushed, merged or deployed: that needs the owner's final release approval.
+
+## 2026-12-08: clean addresses on local IIS and the 404 page (REL-01A.2)
+
+Manual QA found unstyled pages at clean addresses on the local IIS site. Two causes: IIS did not serve clean addresses, and the 404 page used relative asset links that fail at nested addresses (also true on the live site). Fixed with root-absolute links in `404.html` and exact clean-address redirects in `deploy.ps1`. A new IIS rendering test checks computed styles (`npm run test:iis`). Local only; not committed or deployed.
+
+## 2026-12-07: consolidated QA and release readiness (REL-01A)
+
+Feature freeze and a full verification of the local release candidate. Three defects were fixed: duplicate simulation script tags, lesson structured-data dates not shown on the page, and a canonical tag on the 404 page (now noindex). Three static guards were added to stop them coming back. All checks pass, including e2e 215/215. The release, rollback and owner QA plans are written; the private copies are kept out of Git. Status: ready for owner review, not deployed. Nothing is committed, and PR 26 is unchanged.
+
+## 2026-12-07: classification metrics and threshold explorer, release packaging (SEO-05C)
+
+The fifth calculator completes the plan. One page has two modes: metrics from a confusion matrix, and a threshold explorer with a slider, costs and a metric chart. Release packaging now works on this machine without extra software, shares one private-file list with the migration snapshot, and has an archive regression test. The page is pending publication. Local only, not committed or deployed. The consolidated release is not started.
+
+## 2026-12-07: forecast error and embedding storage calculators (SEO-05B)
+
+Two more calculators on the shared infrastructure. The forecast error calculator gives MAE, MSE, RMSE, MAPE, training-scaled MASE and bias, with a chart and an error table. The embedding storage calculator turns vectors, dimensions and Float32, Float16 or Int8 into storage, with metadata, index overhead and copies as assumptions. SEO-05A wording was refined: the LoRA rank scope, the 16 bytes per parameter rule and the KV-cache assumptions. Both pages are pending publication. Local only, not committed or deployed. SEO-05C is not started.
+
+## 2026-12-07: calculator infrastructure and two calculators (SEO-05A)
+
+A reusable calculator category (`calculators.html`, `calculators/<id>.html`) with one shared logic file (`public/assets/calc-logic.js`, used by the
+build, the browser and `tests/calc.test.mjs`): an LLM GPU memory calculator (weights, quantization metadata, KV cache, runtime allowance, GB and GiB)
+and a LoRA parameter and memory calculator (r × (d + k) over up to four shape groups, adapter memory, optional gradients and Adam states). Both pages
+are pending publication. Local only, not committed or deployed. SEO-05B and SEO-05C are not started.
+
+## 2026-12-07: model registry and causal inference tutorials (SEO-04C)
+
+Two more tutorials complete the five-tutorial plan: model versioning and a model registry (`examples/model-registry`, a simplified
+educational registry with a C# twin; MLflow aliases and tags, Azure Machine Learning model versions) and causal inference with A/B tests and
+difference-in-differences (`examples/causal-ab`, twin; normal-approximation intervals, sample size, placebo check). Both pages are pending
+publication. Local only, not committed or deployed. SEO-05 is not started.
+
+## 2026-12-07: two more tutorials and the publication-date gate (SEO-04B)
+
+Two tutorials on the existing tutorial infrastructure: a local LLM vs cloud API cost and break-even guide (`examples/llm-cost`, Python and C# twin)
+and a generative AI project lifecycle guide with a knowledge assistant example and a tested release gate (`examples/genai-eval`, twin). Pages not yet
+live now carry `pending: true` and no publication date; `RELEASE=1 npm run test:dates` is the release gate. Local only, not committed or deployed.
+SEO-04C and SEO-05 are not started.
