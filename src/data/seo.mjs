@@ -45,13 +45,13 @@ export const SEARCH = {
   'cases/intercom-fin.html': T('Intercom Fin case study: AI support agent and metrics', 'Intercom Fin AI agent: what resolution rate really counts, published figures with dates, a support agent design and metric code in Python and C#.'),
   'cases/moderna.html': T('Moderna case study: enterprise AI assistants', 'How Moderna uses ChatGPT Enterprise and custom GPTs: what published sources confirm, a suggested design, risks and a practice project.'),
   'cases/lowes.html': T('Lowe\'s Mylow case study: AI assistant built with OpenAI', 'The Mylow assistants at Lowe\'s, built with OpenAI for shoppers and store staff: what sources confirm, a suggested design, risks and a project.'),
-  'cases/github-copilot.html': T('GitHub Copilot case study: AI coding assistant research', 'GitHub Copilot research explained: the 55% faster experiment, the Accenture trial, their limits, a code assistant design and measurement code.'),
+  'cases/github-copilot.html': T('GitHub Copilot case study: what the 55% study shows', 'GitHub Copilot case study: the 95-developer "55% faster" experiment, the Accenture study, what they do not prove, and how to measure an AI coding assistant.'),
   'cases/toyota.html': T('Toyota AI Platform case study: ML for factory staff', 'The Toyota AI Platform lets factory staff build machine learning models: what sources confirm, a suggested design, risks and a project.'),
 
   // ---------- capstones ----------
   'projects/c01-churn.html': page('Build a customer churn prediction service in Python or C#: a daily list of customers likely to cancel and a live score for the support team.'),
   'projects/c04-rag-assistant.html': page('Build a company knowledge assistant with RAG that answers only from approved documents, cites the passage and says when it does not know.'),
-  'projects/c08-lora-finetune.html': T('LoRA fine-tuning example project: tune a small model', 'A LoRA fine-tuning example project: setup, a reproducible configuration, data checks, base-versus-tuned evaluation, adapter loading and troubleshooting.'),
+  'projects/c08-lora-finetune.html': T('LoRA fine-tuning example: a step-by-step project', 'A LoRA fine-tuning example: train a small adapter that answers in JSON, check data and memory first, then prove it beats a good prompt.'),
 
   // ---------- lessons: search titles ----------
   'lessons/s-what-is-ai.html': T('What is AI, machine learning, deep learning and GenAI?'),
@@ -70,8 +70,8 @@ export const SEARCH = {
   'tutorials/causal-inference-ab-testing.html': T('Causal inference: A/B testing and difference-in-differences'),
   'lessons/ml-timeseries.html': T('Time-series forecasting in machine learning', 'Time-series forecasting explained: baselines, exponential smoothing, ARIMA, leak-free lag features, walk-forward tests, MAE vs RMSE vs MAPE, Python and C#.'),
   'lessons/dl-rl.html': T('Reinforcement learning: Q-learning and policy gradient', 'Reinforcement learning in plain words: agent, environment, state, action, reward and policy, Q-learning step by step with pseudocode, in Python and C#.'),
-  'lessons/dl-rl-value.html': T('Value iteration, Q-learning and SARSA explained', 'Value-based reinforcement learning: the Bellman equation, value iteration, policy iteration, Q-learning and SARSA, worked with small numbers in Python and C#.'),
-  'lessons/dl-rl-policy.html': T('Policy optimization in reinforcement learning: PPO', 'Policy optimization in reinforcement learning: policy gradient, REINFORCE, actor-critic and PPO clipping, worked with small numbers in Python and C#.'),
+  'lessons/dl-rl-value.html': T('Value iteration and Q-learning in reinforcement learning', 'Value iteration and Q-learning step by step: the Bellman equation, one sweep by hand, policy iteration, SARSA and deep Q-networks, with Python and C#.'),
+  'lessons/dl-rl-policy.html': T('Policy optimization in reinforcement learning, step by step', 'Policy optimization in reinforcement learning with small worked numbers: policy gradient, REINFORCE, actor-critic, PPO clipping, and when to use it.'),
   'lessons/llm-finetune.html': T('LoRA and QLoRA fine-tuning explained, with examples', 'LoRA and QLoRA fine-tuning explained: rank, alpha and target modules, trainable parameters, training memory, data checks and a fair evaluation.'),
   'lessons/app-rag.html': T('RAG in Python and C#: answer from your own documents', 'Build retrieval-augmented generation (RAG) with Python and C# examples: permission checks, retrieval, citations and how to measure it.'),
   'lessons/app-rag-advanced.html': T('Advanced RAG: chunking, hybrid search and re-ranking', 'Improve RAG with better chunking, hybrid keyword and vector search, re-ranking, query rewriting and filters, and measure each change.'),

@@ -537,6 +537,19 @@ An automated and author-side review of the 12 pages optimised in SEO-03A to SEO-
 
 **Release gates:** set the real publication date of all 5 tutorials at go-live; run `npm run package` (zip missing).
 
+## SEO-06A: search titles and descriptions for four high-ranking pages, 2026-12-15
+
+Reason: Search Console (28 days to 2026-12-14) shows four pages at positions 5 to 20 with impressions but no clicks. Their search titles and descriptions in `src/data/seo.mjs` were rewritten to lead with the words people search for and to say what the page really contains. Page headings, content and page dates are unchanged (a search title is not a significant content change).
+
+| Page | Main search (position) | New title |
+|---|---|---|
+| lessons/dl-rl-policy | "policy optimization reinforcement learning" (5.8) | Policy optimization in reinforcement learning, step by step |
+| lessons/dl-rl-value | "value iteration reinforcement learning" (1.5) | Value iteration and Q-learning in reinforcement learning |
+| cases/github-copilot | case page at position 8.5 | GitHub Copilot case study: what the 55% study shows |
+| projects/c08-lora-finetune | "lora finetune" (19.6) | LoRA fine-tuning example: a step-by-step project |
+
+Tests run 2026-12-15: `npm run build` passed (146 pages); `npm run check:maths` 1063 calculations, 0 problems; `npm run check:anims` passed; `npm run test:static` passed (146 pages, titles and descriptions within length limits); `npm run test:e2e:edge` 216/216; `scripts/deploy.ps1` then `npm run test:iis` 223 checks on 22 addresses passed. Effect on clicks can only be judged after several weekly Search Console snapshots.
+
 ## REL-01B.1: final release preparation, 2026-12-08 (local commits only, not pushed or deployed)
 
 **Owner manual QA:** passed (corrected IIS layouts and the Narrator accessibility checklist), confirmed by the owner on 2026-12-08.
