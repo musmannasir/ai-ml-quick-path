@@ -184,7 +184,7 @@ if (doCs) {
 // Each C# twin is compiled and run, its Python program is run, and the outputs are compared. A mismatch exits with 1.
 // [folder under examples/, C# sub-folder, Python file]. The company case examples and the SEO-03C lesson examples.
 const TWIN_PAIRS = [['case-studies', 'copilot', 'copilot_study.py'], ['case-studies', 'permission-rag', 'ms_permission_rag.py'], ['case-studies', 'fin-metrics', 'fin_metrics.py'],
-  ['lora-budget', 'dotnet', 'lora_budget.py'], ['embed-search', 'dotnet', 'semantic_search.py'], ['embed-train', 'metrics', 'retrieval_metrics.py'], ['forecasting', 'dotnet', 'forecast_baselines.py'],
+  ['lora-budget', 'dotnet', 'lora_budget.py'], ['lora-train', 'dotnet', 'lora_train.py'], ['embed-search', 'dotnet', 'semantic_search.py'], ['embed-train', 'metrics', 'retrieval_metrics.py'], ['forecasting', 'dotnet', 'forecast_baselines.py'],
   ['llm-cost', 'dotnet', 'llm_cost.py'], ['genai-eval', 'dotnet', 'eval_gate.py'],
   ['model-registry', 'dotnet', 'registry.py'], ['causal-ab', 'dotnet', 'causal_ab.py']];
 if (doCs && status.tools.dotnet && !only.length) {

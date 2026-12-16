@@ -153,6 +153,26 @@ def blobs3(n, seed):
     return X
 
 
+def curves2(n, seed):
+    """Two interlocking curves with a clear gap; y is the curve each point came from."""
+    r = lcg(seed)
+    X, y = [], []
+    for i in range(n):
+        c = i % 2
+        d = -1 if c else 1
+        t = r() * math.pi
+        x = d * (math.cos(t) - 0.5) / 1.75 + 0.05 * gauss(r)
+        v = d * (math.sin(t) - 0.25) / 1.05 + 0.05 * gauss(r)
+        X.append([x, v])
+        y.append(c)
+    return X, y
+
+
+def same_curve(lab, y, k):
+    """How many points sit in a cluster together with the majority of their own curve."""
+    return sum(max(sum(1 for l, c in zip(lab, y) if l == g and c == s) for s in (0, 1)) for g in range(k))
+
+
 def d2(a, b):
     return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
 
@@ -178,7 +198,7 @@ def kmeans(X, k, seed, max_iter=30):
             if m:
                 C[c] = [sum(p[0] for p in m) / len(m), sum(p[1] for p in m) / len(m)]
         hist.append(("move", sum(d2(p, C[l]) for p, l in zip(X, lab))))
-    return hist[-1][1], len(hist)
+    return hist[-1][1], len(hist), lab
 
 
 def dbscan(X, eps, min_pts):
@@ -279,10 +299,16 @@ if __name__ == "__main__":
     B = blobs3(60, 5)
     print("k-means on three blobs, k=3, seeds 1-6: inertia " + " ".join("%.3f" % kmeans(B, 3, s)[0] for s in range(1, 7)))
     print("elbow, seed 1, k=1..8: " + " ".join("%.2f" % kmeans(B, k, 1)[0] for k in range(1, 9)))
-    mx, _ = make_data("moons", 200, 3)
-    lab = dbscan(mx, 0.2, 4)
-    print("DBSCAN on moons, eps 0.2, min points 4: clusters %d, noise %d" % (max([l for l in lab if l is not None], default=-1) + 1, sum(1 for l in lab if l is None)))
-    print("k-means on moons, k=2: inertia %.3f" % kmeans(mx, 2, 1)[0])
+    print("k-means on three blobs, k=3: snapshots for seeds 1-6: " + " ".join("%d" % kmeans(B, 3, s)[1] for s in range(1, 7)))
+    mx, my = curves2(200, 3)
+    inertia, _, lab = kmeans(mx, 2, 1)
+    print("k-means on two curves, k=2: inertia %.3f, points grouped with their own curve %d of 200" % (inertia, same_curve(lab, my, 2)))
+    for name, data, dists in (("two curves", mx, (0.08, 0.1, 0.2, 0.25, 0.28, 0.3)), ("three blobs", B, (0.1, 0.2, 0.3))):
+        for eps in dists:
+            lab = dbscan(data, eps, 4)
+            k = max([l for l in lab if l is not None], default=-1) + 1
+            own = ", own curve %d" % same_curve(lab, my, k) if data is mx else ""
+            print("DBSCAN on %s, distance %.2f, core points 4: clusters %d, noise %d%s" % (name, eps, k, sum(1 for l in lab if l is None), own))
     P = pca_data(8, 40)
     s = pca_stats(P)
     best = (0.5 * math.degrees(math.atan2(2 * s[2], s[0] - s[1]))) % 180

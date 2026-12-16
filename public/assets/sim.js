@@ -42,7 +42,8 @@
     var id = fig.getAttribute('data-sim'), fn = mods[id];
     if (!fn) return;
     var lessonMeta = document.querySelector('meta[name="aimlqp-lesson"]');
-    var lessonId = lessonMeta ? lessonMeta.getAttribute('content') : 'page';
+    // A simulation shown on its own page shares its goal ticks with the lesson it comes from (data-goals).
+    var lessonId = fig.getAttribute('data-goals') || (lessonMeta ? lessonMeta.getAttribute('content') : 'page');
     var stage = fig.querySelector('.sim-stage');
     var controls = el('div', { class: 'sim-controls', role: 'group', 'aria-label': 'Simulation controls' });
     var view = el('div', { class: 'sim-view' });

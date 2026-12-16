@@ -95,6 +95,7 @@ export const SOURCES = {
   'hf-llm-course': { url: 'https://huggingface.co/learn/llm-course/chapter1/1', title: 'Hugging Face LLM Course', publisher: 'Hugging Face', kind: 'docs' },
   'hf-transformers': { url: 'https://huggingface.co/docs/transformers/index', title: 'Transformers documentation', publisher: 'Hugging Face', kind: 'docs' },
   'hf-peft': { url: 'https://huggingface.co/docs/peft/index', title: 'PEFT documentation (LoRA and other adapters)', publisher: 'Hugging Face', kind: 'docs' },
+  'nucleus-paper': { url: 'https://arxiv.org/abs/1904.09751', title: 'The Curious Case of Neural Text Degeneration (Holtzman et al., 2019; introduces top-p sampling)', publisher: 'arXiv', kind: 'docs' },
   'attention-paper': { url: 'https://arxiv.org/abs/1706.03762', title: 'Attention Is All You Need (Vaswani et al., 2017)', publisher: 'arXiv', kind: 'docs' },
   'peft-lora-ref': { url: 'https://huggingface.co/docs/peft/en/package_reference/lora', title: 'LoRA (PEFT package reference: LoraConfig)', publisher: 'Hugging Face', kind: 'docs' },
   'peft-quant': { url: 'https://huggingface.co/docs/peft/en/developer_guides/quantization', title: 'Quantization (PEFT developer guide: QLoRA-style training)', publisher: 'Hugging Face', kind: 'docs' },

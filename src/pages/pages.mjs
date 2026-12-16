@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { CASE_LINKS, cheatsForPart, casesForProject, relatedForCheat } from '../data/link-map.mjs';
 import { inlineVisual } from '../lib/visual.mjs';
 import { SEARCH } from '../data/seo.mjs';
+import { simScripts } from '../lib/sim.mjs';
 import { AUTHOR, ISSUES_SOURCE } from '../data/author.mjs';
 
 const TRACK_LABEL = { applied: 'AI application', ml: 'Machine learning', lm: 'Language models' };
@@ -19,6 +20,7 @@ export function allPages(S) {
     projectsIndex(S), ...S.PROJECTS.map((p) => projectPage(S, p)),
     casesIndex(S), ...S.CASES.map((c) => casePage(S, c)),
     tutorialsIndex(S), ...S.TUTORIALS.map((t) => tutorialPage(S, t)),
+    ...S.SIM_PAGES.map((p) => simulationPage(S, p)),
     calculatorsIndex(S), ...S.CALCULATORS.map((c) => calculatorPage(S, c)),
     hardware(S), glossary(S), assessment(S), progress(S), about(S), authorPage(S), editorial(S), privacy(S), notFound(S),
     cheatIndex(S), ...S.CHEATSHEETS.map((c) => cheatSheet(S, c)),
@@ -370,9 +372,42 @@ function simulations(S) {
 <h1>Simulation lab</h1>
 <p class="lead">${total} live simulations, one or more in most lessons. Each lets you change a setting and watch the calculation respond. Every simulation asks you to guess first, offers small goals to try, and says what it leaves out. The numbers are made up, and each one is checked against a Python program.</p>
 <p class="small muted">A simulation needs JavaScript. Without it, the lesson still shows what the simulation is about and what to watch. For step-by-step animated diagrams, open the <a href="animations.html">Animation gallery</a>.</p>
+<section aria-labelledby="simlab-own"><h2 id="simlab-own">Open on their own page</h2>
+<ul class="sim-lab" id="simulator-list">${S.SIM_PAGES.map((p) => `<li><a class="sim-lab-t" href="simulations/${p.id}.html">${S.esc(p.title)}</a><p>${S.esc(p.description)}</p></li>`).join('')}</ul></section>
 ${groups.map((g) => `<section aria-labelledby="simlab-${S.esc(g.m.id)}"><h2 id="simlab-${S.esc(g.m.id)}">${S.esc(g.m.title)} <span class="small muted">(${g.items.length})</span></h2>
 <ul class="sim-lab">${g.items.map((i) => `<li><a class="sim-lab-t" href="lessons/${i.id}.html#live-simulation">${strip(i.title)}</a><p>${strip(i.q)}</p><p class="small muted">In the lesson: ${S.esc(S.lessons[i.id].title)}${i.tries ? ` · ${i.tries} goal${i.tries > 1 ? 's' : ''} to try` : ''}</p></li>`).join('')}</ul></section>`).join('\n')}`;
   return { path: 'simulations.html', title: 'Simulation lab', body, crumbs: [['Simulation lab', 'simulations.html']], wide: true, section: 'Reference', keywords: 'simulation simulations interactive lab try watch explore live' };
+}
+
+// ---------- A simulation on its own page (SEO-07A). The simulation block is the lesson's own (src/data/sim-pages.mjs). ----------
+function simulationPage(S, p) {
+  const path = `simulations/${p.id}.html`, ctx = S.ctxFor(path);
+  ctx.simGoals = p.lesson;
+  const parts = S.simPageParts(p.id);
+  if (!parts.summary || !parts.body) throw new Error(`src/content/simulations/${p.id}.md: needs the parts "summary" and "body"`);
+  const sim = S.md(S.simBlock(p, S.lessons), ctx);
+  const rel = p.related, row = (dt, items) => (items.length ? `<dt>${dt}</dt><dd>${items.join(' · ')}</dd>` : '');
+  const body = `
+<header class="lesson-head"><p class="eyebrow-line"><a href="${ctx.root}simulations.html">Simulation</a></p><h1>${S.esc(p.title)}</h1>
+<div class="meta-row"><span class="badge">Runs in your browser</span>${S.levelBadge(p.level)}</div>
+${byline(ctx.root)}${pageDates(S, path)}</header>
+<section aria-labelledby="summary" class="case-summary"><h2 id="summary">In short</h2>${S.md(parts.summary, ctx)}</section>
+<section aria-labelledby="simulator"><h2 id="simulator">The simulator</h2>${sim}</section>
+${sectionsHtml(S, parts.body, ctx)}
+<section aria-labelledby="related"><h2 id="related">Related pages</h2><dl class="kv">
+${row('Lessons', rel.lessons.map((id) => S.lessonLink(id, ctx)))}
+${row('Tutorials', rel.tutorials.map((id) => `<a href="${ctx.root}tutorials/${id}.html">${S.esc(S.tutorialsById[id].title)}</a>`))}
+${row('Calculators', rel.calculators.map((id) => `<a href="${ctx.root}calculators/${id}.html">${S.esc(S.calculatorsById[id].title)}</a>`))}
+${row('Capstone projects', rel.projects.map((id) => `<a href="${ctx.root}projects/${id}.html">Capstone ${S.projectsById[id].n}: ${S.esc(S.projectsById[id].title)}</a>`))}
+${row('Cheat sheets', rel.cheats.map((id) => `<a href="${ctx.root}cheat-${id}.html">${S.esc(S.CHEATSHEETS.find((y) => y.id === id).short)} cheat sheet</a>`))}
+${row('Other simulators', S.SIM_PAGES.filter((x) => x.id !== p.id).map((x) => `<a href="${ctx.root}simulations/${x.id}.html">${S.esc(x.short)}</a>`))}
+${row('More', [`<a href="${ctx.root}simulations.html">Simulation lab: every simulation</a>`])}
+</dl></section>
+<section aria-labelledby="sources"><h2 id="sources">Sources</h2><p class="small muted">Each link opens an outside site, which is not part of this guide. The numbers on this page come from the simulator's own calculation, which is compared with a Python program in an automated check.</p><ul class="refs-list">${p.sources.map((id) => S.sourceItem(id)).join('')}</ul></section>`;
+  return { path, title: p.title, description: p.description, body, crumbs: [['Simulation lab', 'simulations.html'], [p.short, path]], section: 'Simulations',
+    keywords: `${p.description} ${parts.summary.slice(0, 400)}`,
+    scripts: [...simScripts(ctx.sims), ...(ctx.anims ? ['assets/anim.js'] : [])],
+    schema: ({ canonical, desc, org, person }) => [{ '@type': 'WebApplication', name: p.title, description: desc, url: canonical, inLanguage: 'en', isAccessibleForFree: true, applicationCategory: 'EducationalApplication', operatingSystem: 'Any (runs in a web browser)', browserRequirements: 'Requires JavaScript for the live simulation', author: person, publisher: org, ...articleDates(S, path) }] };
 }
 
 // ---------- Maths names map (built from each lesson's "Maths behind it" section) ----------
@@ -514,7 +549,7 @@ ${sec('Lessons to finish first', `<ul>${p.prereqs.map((id) => `<li>${S.lessonLin
 ${casesForProject(S, p.id).length ? sec('Companies using a similar pattern', `<ul>${casesForProject(S, p.id).map((c) => `<li><a href="../cases/${c.id}.html">${S.esc(c.company)}: ${S.esc(c.category)}</a></li>`).join('')}</ul><p class="small muted">Each case states only what its published sources confirm; its workflow is a suggestion written for this guide.</p>`) : ''}
 ${sec('Architecture', `<ol class="hflow vertical-sm">${p.architecture.map((a) => `<li><span>${S.esc(a)}</span></li>`).join('')}</ol>`)}
 ${sec('Build steps', `<ol>${p.steps.map((s) => `<li>${S.esc(s)}</li>`).join('')}</ol>`)}
-${p.guide ? sec('Step-by-step guide: setup, configuration and troubleshooting', S.md(p.guide, ctx)) : ''}
+${p.guide ? sec('Step-by-step guide: setup, configuration and troubleshooting', S.md(p.guide, ctx)).replace('<section ', '<section class="span-all" ') : ''}
 ${S.CALCULATORS.some((c) => c.related.projects.includes(p.id)) ? sec('Calculators for this project', `<ul>${S.CALCULATORS.filter((c) => c.related.projects.includes(p.id)).map((c) => `<li><a href="../calculators/${c.id}.html">${S.esc(c.title)}</a>: ${S.esc(c.description)}</li>`).join('')}</ul>`) : ''}
 ${S.TUTORIALS.some((t) => t.related.projects.includes(p.id)) ? sec('Practical tutorials for this project', `<ul>${S.TUTORIALS.filter((t) => t.related.projects.includes(p.id)).map((t) => `<li><a href="../tutorials/${t.id}.html">${S.esc(t.title)}</a>: ${S.esc(t.description)}</li>`).join('')}</ul>`) : ''}
 ${sec('Python route and .NET route', `<dl class="kv"><dt>Python</dt><dd>${S.esc(p.python)}</dd><dt>.NET (C#)</dt><dd>${S.esc(p.dotnet)}</dd></dl>`)}
@@ -981,6 +1016,22 @@ function tutorialsIndex(S) {
     keywords: S.TUTORIALS.map((t) => `${t.title} ${t.language}`).join(' ') };
 }
 
+// Splits page text at "## " lines outside fenced blocks (diagram groups inside a fence also start with "## "). The markdown
+// renderer itself only knows ### and ####, so text with "## " sections must go through here.
+function splitSections(S, text) {
+  const sections = [];
+  let fenced = false;
+  for (const line of text.split('\n')) {
+    if (line.startsWith('```')) fenced = !fenced;
+    const h = !fenced && line.match(/^## (.+)$/);
+    if (h) sections.push({ title: h[1].trim(), id: S.slug(h[1].trim()), md: '' });
+    else if (sections.length) sections[sections.length - 1].md += line + '\n';
+    else if (line.trim()) throw new Error(`text before the first "## " heading would be lost: ${line.slice(0, 60)}`);
+  }
+  return sections;
+}
+const sectionsHtml = (S, text, ctx) => splitSections(S, text).map((s) => `<section aria-labelledby="${s.id}"><h2 id="${s.id}">${S.esc(s.title)}</h2>\n${S.md(s.md, ctx)}</section>`).join('\n');
+
 function tutorialPage(S, t) {
   const path = `tutorials/${t.id}.html`, ctx = S.ctxFor(path);
   const parts = S.tutorialParts(t.id);
@@ -994,15 +1045,7 @@ function tutorialPage(S, t) {
       if (!program.has(l)) throw new Error(`src/content/tutorials/${t.id}.md: ${lang} line not found in ${t.example.folder}/${file}: ${l}`);
     }
   }
-  // Split into steps at "## " lines outside fenced blocks (diagram groups inside a fence also start with "## ").
-  const sections = [];
-  let fenced = false;
-  for (const line of parts.body.split('\n')) {
-    if (line.startsWith('```')) fenced = !fenced;
-    const h = !fenced && line.match(/^## (.+)$/);
-    if (h) sections.push({ title: h[1].trim(), id: S.slug(h[1].trim()), md: '' });
-    else if (sections.length) sections[sections.length - 1].md += line + '\n';
-  }
+  const sections = splitSections(S, parts.body);
   const run = (S.CODE_STATUS.tutorialExamples || []).find((r) => r.tutorial === t.id);
   const status = run && run.kind === 'twin'
     ? (run.run === 'ran' && run.twinIdentical
@@ -1118,7 +1161,7 @@ function calculatorPage(S, c) {
 ${byline(ctx.root)}${pageDates(S, path)}</header>
 <section aria-labelledby="summary" class="case-summary"><h2 id="summary">In short</h2>${S.md(parts.summary, ctx)}</section>
 ${calculatorWidget(S, c)}${(c.modes || []).map((m) => calculatorWidget(S, c, m)).join('')}
-${S.md(parts.body, ctx)}
+${sectionsHtml(S, parts.body, ctx)}
 <section aria-labelledby="related"><h2 id="related">Related pages</h2><dl class="kv">
 ${row('Lessons', rel.lessons.map((id) => S.lessonLink(id, ctx)))}
 ${row('Tutorials', rel.tutorials.map((id) => `<a href="${ctx.root}tutorials/${id}.html">${S.esc(S.tutorialsById[id].title)}</a>`))}

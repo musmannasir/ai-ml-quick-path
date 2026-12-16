@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-16",
  "machine": "win32",
  "tools": {
   "dotnet": "10.0.400",
@@ -2736,7 +2736,7 @@
  "twinExamples": [
   {
    "file": "examples/case-studies/copilot/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2754,7 +2754,7 @@
   },
   {
    "file": "examples/case-studies/permission-rag/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2772,7 +2772,7 @@
   },
   {
    "file": "examples/case-studies/fin-metrics/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2790,7 +2790,7 @@
   },
   {
    "file": "examples/lora-budget/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2807,8 +2807,26 @@
    "lines": 21
   },
   {
+   "file": "examples/lora-train/dotnet/Program.cs",
+   "date": "2026-12-16",
+   "result": "compiled",
+   "kind": "console programme",
+   "sdk": "Microsoft.NET.Sdk",
+   "packages": {},
+   "wanted": [],
+   "errors": [],
+   "errorCount": 0,
+   "run": "ran",
+   "runDetail": "",
+   "output": "Base layer: 96 weights, frozen. Training examples: 24, test examples: 200\r\nTraining LoRA with rank 2, alpha 2:\r\n  step    0  training loss 1.1687  test loss 1.0833\r\n  step   50  training loss 0.0464  test loss 0.1333\r\n  step  100  training loss 0.0125  test loss 0.0214\r\n  step  200  training loss 0.0121  test loss 0.0172\r\n  step  500  training loss 0.0121  test loss 0.0170\r\n  step 1000  training loss 0.0121  test loss 0.0170\r\nmethod              trained  training loss  test loss\r\nbase, no tuning           0         1.1687     1.0833\r\nLoRA rank 1              20         0.2726     0.4844\r\nLoRA rank 2              40         0.0121     0.0170\r",
+   "python": "examples/lora-train/lora_train.py",
+   "pythonResult": "ran",
+   "sameOutput": true,
+   "lines": 15
+  },
+  {
    "file": "examples/embed-search/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2826,7 +2844,7 @@
   },
   {
    "file": "examples/embed-train/metrics/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2844,7 +2862,7 @@
   },
   {
    "file": "examples/forecasting/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2862,7 +2880,7 @@
   },
   {
    "file": "examples/llm-cost/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2880,7 +2898,7 @@
   },
   {
    "file": "examples/genai-eval/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2898,7 +2916,7 @@
   },
   {
    "file": "examples/model-registry/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2916,7 +2934,7 @@
   },
   {
    "file": "examples/causal-ab/dotnet/Program.cs",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "kind": "console programme",
    "sdk": "Microsoft.NET.Sdk",
@@ -2937,7 +2955,7 @@
   {
    "tutorial": "mlnet-time-series-forecasting",
    "folder": "examples/mlnet-forecasting",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "run": "ran",
    "packages": {
@@ -2952,7 +2970,7 @@
    "tutorial": "local-llm-vs-cloud-api-cost",
    "folder": "examples/llm-cost",
    "kind": "twin",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -2965,7 +2983,7 @@
    "tutorial": "generative-ai-project-lifecycle",
    "folder": "examples/genai-eval",
    "kind": "twin",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -2978,7 +2996,7 @@
    "tutorial": "model-versioning-and-registry",
    "folder": "examples/model-registry",
    "kind": "twin",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -2991,7 +3009,7 @@
    "tutorial": "causal-inference-ab-testing",
    "folder": "examples/causal-ab",
    "kind": "twin",
-   "date": "2026-12-07",
+   "date": "2026-12-16",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,

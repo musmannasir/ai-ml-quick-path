@@ -113,5 +113,10 @@ if __name__ == "__main__":
         cand = distribution(model, ["the", "cat"], temp, 0, 1)
         print("temperature %.1f after 'the cat': %s" % (temp, " ".join("%s:%.3f" % (e["t"], e["p"]) for e in cand[:4])))
     print("greedy:", " ".join(generate(model, "the cat", 10, 1, 0, 1, "greedy", 7)))
+    for temp, k, p in ((0.2, 0, 1), (0.5, 0, 1), (1, 0, 1), (2, 0, 1), (1, 2, 1), (1, 0, 0.8), (1, 0, 0.5), (0.2, 0, 0.8), (2, 0, 0.8)):
+        cand = distribution(model, ["the", "cat"], temp, k, p)
+        print("all candidates, temperature %.1f, top-k %d, top-p %.1f: %s" % (temp, k, p, " ".join("%s:%.3f" % (e["t"], e["p"]) for e in cand)))
+    for temp, seed in ((0.1, 7), (0.1, 8), (1, 7), (1, 8), (2, 7), (2, 8)):
+        print("12 tokens, temperature %.1f, seed %d: %s" % (temp, seed, " ".join(generate(model, "the cat", 12, temp, 0, 1, "sample", seed))))
     print("sample, seed 7:", " ".join(generate(model, "the cat", 10, 1, 0, 1, "sample", 7)))
     print("top-k 3, top-p 0.8, seed 7:", " ".join(generate(model, "the cat", 10, 1, 3, 0.8, "sample", 7)))

@@ -302,6 +302,10 @@ if __name__ == "__main__":
         Q = q_learn(0.2, 0.5, 0.9, ep, 5)
         path = greedy_path(Q)
         print("grid world, %d episodes: greedy path %s (%s)" % (ep, ">".join(str(s) for s in path), "reaches the goal" if path[-1] == GOAL else "does not reach the goal"))
+    for e, g, ep in ((0.2, 0.9, 10), (0.2, 0.9, 20), (0.2, 0.9, 30), (0.2, 0.9, 50), (0.0, 0.9, 50), (1.0, 0.9, 50), (0.2, 0.5, 50), (0.2, 0.7, 50), (0.2, 0.99, 50)):
+        Q = q_learn(e, 0.5, g, ep, 5)
+        path = greedy_path(Q)
+        print("grid world, epsilon %.1f, discount %.2f, %d episodes: start square value %.2f, best path %s" % (e, g, ep, max(Q[0]), "%d moves" % (len(path) - 1) if path[-1] == GOAL else "misses the goal"))
     for e in (0.0, 0.1, 0.5):
         n, est, reg = bandit(e, 500)
         print("bandit, epsilon %.1f, 500 pulls: pulls %s estimates %s regret %.1f" % (e, n, " ".join("%.2f" % v for v in est), reg))

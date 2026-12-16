@@ -17,7 +17,7 @@ export const RUNS = [
   ['backprop', ['autograd.py']], ['nlp-classic', ['text_basics.py']], ['vision-more', ['vision_more.py']], ['gen-more', ['gen_more.py']],
   ['rl-value', ['rl_value.py']], ['rl-policy', ['rl_policy.py']],
   ['case-studies', ['copilot_study.py']], ['case-studies', ['ms_permission_rag.py']], ['case-studies', ['fin_metrics.py']],
-  ['lora-budget', ['lora_budget.py']], ['embed-search', ['semantic_search.py']], ['embed-train', ['retrieval_metrics.py']], ['forecasting', ['forecast_baselines.py']], ['llm-cost', ['llm_cost.py']], ['genai-eval', ['eval_gate.py']], ['model-registry', ['registry.py']], ['causal-ab', ['causal_ab.py']],
+  ['lora-budget', ['lora_budget.py']], ['lora-train', ['lora_train.py']], ['embed-search', ['semantic_search.py']], ['embed-train', ['retrieval_metrics.py']], ['forecasting', ['forecast_baselines.py']], ['llm-cost', ['llm_cost.py']], ['genai-eval', ['eval_gate.py']], ['model-registry', ['registry.py']], ['causal-ab', ['causal_ab.py']],
   ['search-games', ['search.py']], ['logic-planning', ['logic.py']], ['causal', ['causal.py']], ['bayes', ['bayes.py']],
   ['data-validation', ['validate.py']], ['embed-train', ['embed_train.py']], ['paradigms', ['paradigms.py']],
   ['refreshers', ['refresher_python.py']], ['refreshers', ['refresher_csharp.py']],

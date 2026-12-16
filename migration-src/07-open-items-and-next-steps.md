@@ -57,3 +57,10 @@ See 06-testing-and-quality.md and CLAUDE.md section 8.
 - 72 lessons, 62 live simulations; the new-topics plan (docs/NEW_TOPICS_PLAN.md) is done except the optional Batch E (SQL validation), which the owner skipped.
 - Open owner items: Search Console reports in a week, AdSense later, optional Bing and workers.dev switch-off, design mock-up decision (qa/mockups, untracked).
 - Not done: real screen-reader test, C# versions of simulation maths, simulation goal ticks in the progress export, some preset blocks.
+
+## Release of 2026-12-16 (SEO-06B and SEO-07A)
+
+- Five simulation pages are part of the site (151 pages). Rules: CLAUDE.md 4.14; plan: `docs/SIMULATION_PAGES_PLAN.md`.
+- Owner step: request indexing for the five `/simulations/...` addresses in Search Console.
+- Open: the source `intercom-compare` returns 404 (used by the Intercom case) and needs a replacement or a check of the claim it supports.
+- Open: review the results after at least four weekly reports before more simulation pages are built.

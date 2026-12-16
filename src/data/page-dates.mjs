@@ -52,7 +52,7 @@ export const PAGE_DATES = {
   'projects/c05-agent.html': LAUNCHED,
   'projects/c06-tiny-llm.html': LAUNCHED,
   'projects/c07-local-assistant.html': LAUNCHED,
-  'projects/c08-lora-finetune.html': { published: SITE_LAUNCH, modified: '2026-12-04', evidence: 'SEO-03C: summary, step-by-step guide (configuration, versions, evaluation, adapter loading, hardware, troubleshooting) and a new executed starter' },
+  'projects/c08-lora-finetune.html': { published: SITE_LAUNCH, modified: '2026-12-16', evidence: 'SEO-06B: a small LoRA training program (Python and C#) with its real output added (2026-12-16); before that, SEO-03C: summary, step-by-step guide (configuration, versions, evaluation, adapter loading, hardware, troubleshooting) and a new executed starter' },
   // Practical tutorials (SEO-04A/04B) and calculators (SEO-05A-C): published with the 2026-12-08 release (REL-01B.1; change the date
   // before merging if the deployment happens on a later day). Before release they carried NO `published` date: `created` is the day the page was
   // written (internal only, never output), `modified` the last content change (sitemap lastmod and dateModified), and
@@ -69,6 +69,12 @@ export const PAGE_DATES = {
   'calculators/classification-metrics-calculator.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-05C: calculator written and its formulas checked by tests/calc.test.mjs on 2026-12-07; published with the 2026-12-08 release' },
   'calculators/embedding-storage-calculator.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-05B: calculator written and its formulas checked by tests/calc.test.mjs on 2026-12-07; published with the 2026-12-08 release' },
   'tutorials/causal-inference-ab-testing.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-04C: tutorial written and its Python and C# programs run on 2026-12-07; published with the 2026-12-08 release' },
+  // Simulations on their own page (SEO-07A). Published with the 2026-12-16 release (change the date before merging if the deployment happens on a later day).
+  'simulations/k-means-dbscan.html': { created: '2026-12-16', modified: '2026-12-16', published: '2026-12-16', evidence: 'SEO-07A: page written on 2026-12-16; its numbers are printed by examples/sim-core/core.py and compared by scripts/check-sims.mjs; published with the 2026-12-16 release' },
+  'simulations/q-learning-grid-world.html': { created: '2026-12-16', modified: '2026-12-16', published: '2026-12-16', evidence: 'SEO-07A: page written on 2026-12-16; its numbers are printed by examples/sim-dl/dl.py and compared by scripts/check-sims.mjs; published with the 2026-12-16 release' },
+  'simulations/rag-chunking.html': { created: '2026-12-16', modified: '2026-12-16', published: '2026-12-16', evidence: 'SEO-07A: page written on 2026-12-16; its numbers are printed by examples/sim-llm/llm.py and compared by scripts/check-sims.mjs; published with the 2026-12-16 release' },
+  'simulations/attention.html': { created: '2026-12-16', modified: '2026-12-16', published: '2026-12-16', evidence: 'SEO-07A: page written on 2026-12-16; its numbers are printed by examples/sim-attention/attention_forward.py and compared by scripts/check-sims.mjs; published with the 2026-12-16 release' },
+  'simulations/temperature-top-p.html': { created: '2026-12-16', modified: '2026-12-16', published: '2026-12-16', evidence: 'SEO-07A: page written on 2026-12-16; its numbers are printed by examples/sim-tokens/gen_tokens.py and compared by scripts/check-sims.mjs; published with the 2026-12-16 release' },
   // 13 cheat sheets: created 2026-11-24 (PR 13 / PR 15), no content change since.
   'cheat-big-picture.html': CHEAT_2026_11_24,
   'cheat-data.html': CHEAT_2026_11_24,

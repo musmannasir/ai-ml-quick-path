@@ -1,9 +1,9 @@
 === summary ===
 **What you build:** a LoRA adapter for a small open language model that answers support emails in a fixed JSON shape, plus the evidence that it beats the same model with a good prompt. LoRA freezes the model and trains small added matrices, so the result is an adapter file of megabytes, not a new copy of the model.
 
-**What runs on any computer:** the parameter and memory budget, the training-data checks and the scoring code. They are in `examples/lora-budget/` in Python and C#, and they were executed on 2026-12-04. **What needs a GPU:** the training itself, which uses PyTorch with the Hugging Face transformers, peft and trl packages. That code was **not run** for this guide, and it is labelled as such below.
+**What runs on any computer:** the parameter and memory budget, the training-data checks and the scoring code. They are in `examples/lora-budget/` in Python and C#. A second program, `examples/lora-train/`, really trains a LoRA adapter, but on one tiny layer of 96 weights and not on a language model. Both were executed on 2026-12-16. **What needs a GPU:** training the language model itself, which uses PyTorch with the Hugging Face transformers, peft and trl packages. That code was **not run** for this guide, and it is labelled as such below.
 === guide ===
-> **Note:** Executed here: `lora_budget.py` and its C# twin (the budget, data checks and scoring; all data made up). Not run here: the training, adapter loading and QLoRA code. Those blocks follow the official documentation read on 2026-12-04 and are marked "not run".
+> **Note:** Executed here: `lora_budget.py` (the budget, data checks and scoring) and `lora_train.py` (LoRA training on one tiny layer), each with a C# twin; all data is made up. Not run here: the language-model training, adapter loading and QLoRA code. Those blocks follow the official documentation read on 2026-12-04 and are marked "not run".
 
 ### 1. Prerequisites
 - Finish [Fine-tuning: LoRA and QLoRA](lesson:llm-finetune) and [evaluating language models](lesson:llm-eval). You should be able to explain rank, `lora_alpha` and why the test set is split off first.
@@ -39,7 +39,58 @@ datasets==5.2.0
 bitsandbytes==0.50.2   # only for the QLoRA route
 ```
 
-### 4. Train and evaluate
+### 4. Train a tiny LoRA adapter first
+Before you rent a GPU, watch LoRA work on something small enough to understand. This program takes one layer with 12 inputs and 8 outputs, freezes its 96 weights, and adapts it to a new task from 24 made-up examples. It needs no packages. It is a real training run, but the layer is **not a language model**.
+
+```maths How many numbers does the adapter train?
+situation: The layer has 12 inputs and 8 outputs. LoRA with rank 2 adds two small matrices: A with 2 × 12 numbers and B with 8 × 2 numbers.
+find: How many numbers are trained, and what share of the layer is that?
+step: Matrix A | 2 × 12 = 24
+step: Matrix B | 8 × 2 = 16
+step: Together | 24 + 16 = 40
+step: The frozen layer | 12 × 8 = 96
+step: The adapter as a share of the layer | 40 ÷ 96 ≈ 0.417
+result: The adapter trains 40 numbers instead of 96, about 42%.
+why: The saving is modest here because the layer is tiny. The adapter grows with inputs plus outputs, while the layer grows with inputs times outputs, so on a layer of 2,048 by 2,048 the same rank trains only about 0.2%.
+```
+
+```text Output of lora_train.py (executed 2026-12-16; one tiny layer, made-up data)
+Base layer: 96 weights, frozen. Training examples: 24, test examples: 200
+Training LoRA with rank 2, alpha 2:
+  step    0  training loss 1.1687  test loss 1.0833
+  step   50  training loss 0.0464  test loss 0.1333
+  step  100  training loss 0.0125  test loss 0.0214
+  step  200  training loss 0.0121  test loss 0.0172
+  step  500  training loss 0.0121  test loss 0.0170
+  step 1000  training loss 0.0121  test loss 0.0170
+method              trained  training loss  test loss
+base, no tuning           0         1.1687     1.0833
+LoRA rank 1              20         0.2726     0.4844
+LoRA rank 2              40         0.0121     0.0170
+LoRA rank 4              80         0.0098     0.0201
+full fine-tuning         96         0.0082     0.0270
+Merged layer gives the same outputs as base + adapter: yes
+```
+
+What to notice:
+- **Step 0 equals the base layer.** Matrix B starts at zero, so the adapter changes nothing until training begins. Both losses are the same as in the "base, no tuning" row.
+- **Rank 1 is too small.** It cannot express the change that this task needs, so its loss stays high however long it trains.
+- **Rank 2 has the lowest test loss.** Rank 4 and full fine-tuning fit the 24 training examples more closely, but do slightly worse on new ones. That is mild overfitting.
+- **Merging is exact.** Folding the adapter into the weights gives the same outputs, so serving needs no extra step.
+
+> **Warning:** Do not conclude that rank 2 is best or that LoRA beats full fine-tuning. The task was built so that a rank-2 change solves it. In a real project you do not know the right rank: try several and choose on the **validation** set, not on the test set.
+
+```python lora_train.py
+@include examples/lora-train/lora_train.py
+```
+
+```cs Program.cs (C# twin of lora_train.py; prints the same lines)
+@include examples/lora-train/dotnet/Program.cs
+```
+
+To count the numbers for your own layer sizes, use the [LoRA parameter calculator](calculator:lora-parameter-calculator).
+
+### 5. Train and evaluate the language model
 ```diagram flow Training and evaluation workflow
 - Check the data | Format, duplicates, test overlap | input
 - Baseline | The same model with your best prompt on the test set | process
@@ -51,7 +102,7 @@ bitsandbytes==0.50.2   # only for the QLoRA route
 
 The training script is in the lesson ([LoRA fine-tune with TRL and PEFT](lesson:llm-finetune)): `SFTTrainer` with a `LoraConfig`, evaluation every epoch and `load_best_model_at_end=True` ([TRL SFT Trainer](source:trl-sft)). For QLoRA, load the model with a 4-bit `BitsAndBytesConfig` (NF4) and call `prepare_model_for_kbit_training` first ([PEFT quantization guide](source:peft-quant)).
 
-### 5. Compare the base model with the fine-tuned model
+### 6. Compare the base model with the fine-tuned model
 Score both with the same code: the share of answers that are valid JSON, and the share of fields that are correct. Report the number of test examples. The budget program shows the scoring on five answers per model that are **typed in by hand**. No model was trained or run, so these lines show how the comparison works; they are not a benchmark and say nothing about how well LoRA works:
 
 ```text Output of lora_budget.py, section 6 (executed 2026-12-04; hand-written answers, not a training result)
@@ -61,7 +112,7 @@ LoRA fine-tuned           valid JSON 100%, field accuracy  93% (5 test examples)
 
 Five examples are far too few for a real decision. Use your whole test set, and say how many examples it has. If the tuned model is not clearly better than the prompted base model, the honest conclusion is that fine-tuning was not worth it.
 
-### 6. Save and load the adapter
+### 7. Save and load the adapter
 ```python adapter.py (not run here: requires transformers, peft and the base model)
 from peft import PeftModel
 from transformers import AutoModelForCausalLM
@@ -73,7 +124,7 @@ merged.save_pretrained("merged-model")
 ```
 Saving a PEFT model writes only the adapter weights and `adapter_config.json`, not the base model ([Transformers PEFT guide](source:hf-transformers-peft)); loading reads `base_model_name_or_path` from that file. Store the base model name and revision with the adapter, because an adapter only works on the base model it was trained on.
 
-### 7. Hardware limits
+### 8. Hardware limits
 The budget program gives the memory of the **weights only**, for a made-up model of about 1 billion parameters:
 
 ```text Output of lora_budget.py, section 3 (executed 2026-12-04)
@@ -86,7 +137,7 @@ QLoRA: 4-bit frozen base + adapter at 16 bytes     0.72 GB
 
 These are not the total memory of training or inference. Activations (which grow with the sequence length and the batch size), the attention cache when generating, and framework overhead come on top, so these are lower bounds and not a promise that a given GPU will fit. 4-bit loading through bitsandbytes needs hardware that the library supports, so check its documentation for your machine. See [running models on GPUs](lesson:llm-hardware) and the [hardware guide](page:hardware.html).
 
-### 8. Troubleshooting
+### 9. Troubleshooting
 | Symptom | Likely cause | Try |
 |---|---|---|
 | Out of memory | Batch or sequence too long for the GPU | Smaller batch with gradient accumulation, shorter maximum length, gradient checkpointing, or QLoRA |

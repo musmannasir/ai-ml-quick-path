@@ -215,7 +215,7 @@ STOP = set("the a an of at is are how much many can i do does when on for to and
 
 
 def words_of(text):
-    return text.lower().replace(".", " ").replace(",", " ").split()
+    return text.lower().replace(".", " ").replace(",", " ").replace("?", " ").split()
 
 
 def chunk(size, overlap):
@@ -294,4 +294,10 @@ if __name__ == "__main__":
     print("chunks of 10, 30, 60 words (no overlap): %d %d %d" % tuple(len(chunk(s, 0)) for s in (10, 30, 60)))
     for s in (10, 20, 30, 60, 80):
         print("size %d, no overlap, top 1: answer found for questions %s" % (s, "".join("yes " if rag_hit(s, 0, 1, q) else "no  " for q in range(4)).strip()))
+    for name, q, size, ov, k in (("Saturday", 2, 10, 0, 1), ("Saturday", 2, 15, 0, 1), ("Saturday", 2, 20, 0, 1), ("Saturday", 2, 35, 0, 1), ("Saturday", 2, 40, 0, 1), ("late fee", 1, 40, 0, 1), ("late fee", 1, 40, 5, 1), ("late fee", 1, 40, 0, 2)):
+        ch = chunk(size, ov)
+        order, _ = tfidf_rank(ch, QUESTIONS[q][0])
+        print("%s question, size %d, overlap %d, top %d: %s, %d chunks, %d words sent" % (name, size, ov, k, "found" if rag_hit(size, ov, k, q) else "not found", len(ch), sum(len(ch[i]) for i in order[:k])))
+    for size, ov in ((40, 0), (25, 0), (15, 5)):
+        print("all questions, size %d, overlap %d, top 1: %d of 4 found" % (size, ov, sum(rag_hit(size, ov, 1, q) for q in range(4))))
     print("size 20, overlap 10, top 2: " + " ".join("yes" if rag_hit(20, 10, 2, q) else "no" for q in range(4)))

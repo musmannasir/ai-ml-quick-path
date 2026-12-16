@@ -480,7 +480,7 @@ Pages: lessons/ml-algorithms and lessons/ml-timeseries. They were chosen from Se
 - **Preview** (2026-12-04): no horizontal scroll at 375 px on both pages, light and dark themes checked; desktop dark checked.
 - **test:e2e:edge** (2026-12-07): 176/176 passed.
 - **Local IIS:** `scripts/deploy.ps1` exit 0. http://localhost:8091/, /lessons/ml-algorithms.html and /lessons/ml-timeseries.html returned 200 with the new H1s.
-- **Not run:** the statsmodels and scikit-learn sketches (statsmodels not installed), and a real `zip` package run (no zip on this machine; release gate).
+- **Not run:** the statsmodels and scikit-learn sketches (statsmodels not installed), and a real `zip` package run (no zip on this machine; release gate).
 
 ## SEO-03E: consolidated content quality review, 2026-12-07 (local only, not committed or deployed)
 
@@ -536,6 +536,42 @@ An automated and author-side review of the 12 pages optimised in SEO-03A to SEO-
 **Validation (actual):** verify:cases 11/11 twins identical, 5/5 tutorial outputs identical (C# 87 compiled, 0 failed); test:examples 60 runs, 150 files compiled, 0 failures; build 140 pages; check:maths 1,063 lesson calculations, 0 problems (tutorial maths evaluated by the build); check:anims passed; test:dates 113 dated pages, 5 pending, `RELEASE=1` fails as intended; test:static passed; audit:links 0 broken, 0 orphans; check:links 174 sources: 170 ok, 4 blocked, 0 failed; Cloudflare build and test:static passed (sitemap, llms.txt, `dateModified` without `datePublished`); no private files in dist; test:e2e:edge 189/189 on the first run. Intended test changes: dated-page count 111 to 113; tutorial browser checks cover 5 tutorials. Drawer assertions are unchanged. Local IIS deployed; smoke test 200 for the home page, the tutorials index, both new tutorials, ops-mlops and ml-causal, and 404 for a missing page.
 
 **Release gates:** set the real publication date of all 5 tutorials at go-live; run `npm run package` (zip missing).
+
+## SEO-07A step 2: four more simulation pages, 2026-12-16
+
+Approved by the owner for release on 2026-12-16, with the page dates set to that day. The site has 151 pages.
+
+- New pages: `q-learning-grid-world`, `rag-chunking`, `attention`, `temperature-top-p`. Every experiment number is printed by the simulation's Python program and compared by check:sims; the browser test also compares each experiment table with the running simulator.
+- **Error corrected in the RAG simulation (app-rag):** the question mark stayed attached to the last word, so "Saturdays?" never matched "Saturdays". Fixed in llm.js and llm.py, and the lesson's answer text was rewritten from the new results. The chunk-size row now has tick and cross marks; the lesson had called the blue cells green.
+- **Text corrected in the attention simulation (dl-transformers):** head 2 looks back at singular subjects too (86% to 95%), not only plural ones.
+- New source registered: the top-p paper (link checked, ok). The same link check found `intercom-compare` failing (404) and `moderna-biospace` not confirmed (202). Neither was changed.
+
+Tests run 2026-12-16 on the final build: check:maths, check:sims (13 of 13), check:anims, test:calc (259), test:dates (123 dated pages, also with RELEASE=1), test:static, audit:links (0 broken, 0 orphans), test:package (50) and test:examples (61 runs, 0 failures) passed; test:e2e:edge 224/224; local IIS deploy and test:iis passed.
+
+## SEO-07A step 1: a page for the clustering simulation, 2026-12-16
+
+Released together with step 2.
+
+- New page `simulations/k-means-dbscan.html` and the framework for more (CLAUDE.md 4.14). The site has 147 pages.
+- **Error corrected in the lesson simulation (ml-unsupervised):** on the old curved points DBSCAN reported 2 clusters at its default distance, but one of them held points of both curves, so "DBSCAN follows the curves" was not true. No setting separated the curves. New points (`curves2` in core.js and core.py) have a clear gap: 3 clusters at distance 0.20, the two real curves at 0.25, one cluster at 0.30. K-means groups 167 of 200 points with their own curve.
+- The k-means step buttons are hidden in DBSCAN mode, where they did nothing.
+- **Error corrected on the five calculator pages (live since 2026-12-08):** section titles were printed as text with the ## marks, so the pages had no section headings there. `test:static` now fails on this; it failed on the old build and passes on the new one.
+
+Tests run 2026-12-16: build 147 pages; check:maths 1063 lesson calculations, 0 problems; check:sims 13 of 13 agree; check:anims, test:calc (259), test:dates (119 dated pages, 1 pending), test:static and audit:links (0 broken, 0 orphans) passed; test:examples 61 runs, 0 failures; test:e2e:edge 222/222 (first run 220/222: the Simulation lab check was changed because the page now has a second list, and the other failure was the missing headings); local IIS deploy and test:iis 245 checks passed.
+
+## SEO-06B: deeper content on three search pages, 2026-12-16
+
+Released together with SEO-07A. Titles and descriptions were left as SEO-06A set them.
+
+| Page | Change |
+|---|---|
+| lessons/dl-rl-policy | New section "What is policy optimization in reinforcement learning?" with a table of four methods |
+| lessons/dl-rl-value | New section "Value iteration worked by hand": the steps, the existing maths moment, a sweep table and reading off the policy |
+| projects/c08-lora-finetune | New step 4 with a real LoRA training run on one tiny layer (96 weights, made-up data, not a language model), a maths moment, and the Python and C# programs; starter commands updated |
+
+New example: `examples/lora-train/` (Python, with a C# twin in `TWIN_PAIRS`). No language model was trained.
+
+Results: `npm run verify:cases` all twins identical; `npm run test:examples` 61 runs, 151 files compiled, 0 failures; `npm run check:maths` 1,063 calculations, 0 problems; `npm test` 216/216; `npm run test:e2e:edge` 216/216. The three new sections were also viewed in Edge at 1400 px in the light theme. A long capstone guide now uses the full content width (`section.span-all` in app.css) instead of one of the two columns; the Edge tests were run again after that change.
 
 ## SEO-06A: search titles and descriptions for four high-ranking pages, 2026-12-15
 

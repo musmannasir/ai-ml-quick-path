@@ -8,7 +8,7 @@ maths: algebra
 goal: Explain how a policy gradient nudges action probabilities towards rewarding actions, why subtracting a baseline gives a clearer signal, how REINFORCE and actor-critic estimate that signal, how PPO's clipping keeps each update small, and when to choose a policy method over a value method.
 prereqs: dl-rl-value
 reviewed: 2026-11-18
-updated: 2026-12-04
+updated: 2026-12-16
 evidence: One policy-gradient step worked by hand with the new probability, a table of advantages for a short trajectory, and a PPO objective for one ratio with and without clipping.
 code: Python executed 2026-12-04 (examples/rl-policy/rl_policy.py, standard library only; sampled REINFORCE and an actor-critic step added that day); the Stable-Baselines3 PPO sketch was not run; no neural policy was trained and Stable-Baselines3 was not run; the C# version prints the same output
 ---
@@ -68,6 +68,21 @@ note: The clip stops one lucky batch from pushing the policy far in a single ste
 A team trains a simulated robot arm to reach a target. The arm's actions are continuous torques, so a table of action values is impossible. They use an actor-critic method with PPO. The actor outputs the average torque and its spread. The critic predicts the expected reward, which gives the baseline. In early runs the arm sometimes collapsed because one update changed the policy too much. Switching on PPO's clipping fixed it. A designer also checked the reward by watching videos of the arm, because the agent had found a way to score by touching the target with a flailing motion.
 
 ## How it works
+### What is policy optimization in reinforcement learning?
+Policy optimization is a family of reinforcement-learning methods that change the policy itself, step by step, so that the agent's expected total reward goes up. The policy has adjustable numbers, called **parameters**. In a small problem they are a few preferences; in a large one they are the weights of a neural network, called a **policy network**, which takes the state and returns action probabilities. Every method repeats the same three steps: act with the current policy, measure which actions turned out better than usual, and change the parameters so that those actions become more likely.
+
+The methods differ mainly in how they measure "better than usual" and in how far they let the policy move:
+
+| Method | How it judges an action | How it limits the change |
+|---|---|---|
+| REINFORCE | The return that followed it, often minus a baseline | Only by the learning rate |
+| Actor-critic (A2C) | A critic's estimate of the advantage | Only by the learning rate |
+| TRPO | A critic's estimate of the advantage | A limit on the distance between the old and the new policy |
+| PPO | A critic's estimate of the advantage | A clip on the probability ratio |
+
+These four are **on-policy**: each update uses fresh experience from the current policy, or from the version just before the update. If you need a first choice, PPO is a common one, because its clip is simple and libraries provide it.
+
+### The building blocks
 1. **Policy.** A function from a state to action probabilities. For two actions, a softmax over two preference numbers.
 2. **Gradient.** Raise the preference of an action in proportion to its probability times how much better its reward was than average.
 3. **Baseline and advantage.** Replace the raw return by return minus a baseline. The value estimate from a critic is the usual baseline. Generalised advantage estimation blends several steps for a good trade between noise and bias.

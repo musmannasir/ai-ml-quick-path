@@ -53,6 +53,9 @@ checks.push(['gen', 'examples/sim-tokens/gen_tokens.py', () => {
   const P = load('gen.js').logic.gen, m = P.train(P.CORPUS), out = [];
   for (const t of [1, 0.5, 0.2, 1.8]) { const d = P.distribution(m, ['the', 'cat'], t, 0, 1); out.push(`temperature ${f(t, 1)} after 'the cat': ${d.list.slice(0, 4).map((e) => `${e.t}:${f(e.p, 3)}`).join(' ')}`); }
   out.push('greedy: ' + P.generate(m, 'the cat', 10, 1, 0, 1, 'greedy', 7).join(' '));
+  const shown = (t, k, p) => P.distribution(m, ['the', 'cat'], t, k, p).list.map((e) => `${e.t}:${f(e.p, 3)}`).join(' ');
+  for (const [t, k, p] of [[0.2, 0, 1], [0.5, 0, 1], [1, 0, 1], [2, 0, 1], [1, 2, 1], [1, 0, 0.8], [1, 0, 0.5], [0.2, 0, 0.8], [2, 0, 0.8]]) out.push(`all candidates, temperature ${f(t, 1)}, top-k ${k}, top-p ${f(p, 1)}: ${shown(t, k, p)}`);
+  for (const [t, s] of [[0.1, 7], [0.1, 8], [1, 7], [1, 8], [2, 7], [2, 8]]) out.push(`12 tokens, temperature ${f(t, 1)}, seed ${s}: ${P.generate(m, 'the cat', 12, t, 0, 1, 'sample', s).join(' ')}`);
   out.push('sample, seed 7: ' + P.generate(m, 'the cat', 10, 1, 0, 1, 'sample', 7).join(' '));
   out.push('top-k 3, top-p 0.8, seed 7: ' + P.generate(m, 'the cat', 10, 1, 3, 0.8, 'sample', 7).join(' '));
   return out;
@@ -66,6 +69,13 @@ checks.push(['attn', 'examples/sim-attention/attention_forward.py', () => {
   const top = r.P[q].map((p, i) => i).sort((a, b) => r.P[q][b] - r.P[q][a] || a - b).slice(0, 4);
   out.push(`next word after '${words[q]}': ${top.map((i) => `${model.vocab[i]}:${f(r.P[q][i], 2)}`).join(' ')}`);
   out.push(`probability on verbs that agree with the plural subject: ${f(['sleep', 'run', 'sit'].reduce((s, v) => s + r.P[q][model.vocab.indexOf(v)], 0), 3)}`);
+  for (const s of A.SENTENCES) {
+    const ws = s.split(' '), z = A.run(model, ws, true, true), verbs = /s$/.test(ws[5]) ? ['sleeps', 'runs', 'sits'] : ['sleep', 'run', 'sit'];
+    out.push(`"${s}" head 2 puts ${f(z.heads[1].A[q][1], 2)} on "${ws[1]}", verbs that agree ${f(verbs.reduce((a, v) => a + z.P[q][model.vocab.indexOf(v)], 0), 2)}`);
+  }
+  const fut = A.run(model, words, false, true), sharp = A.run(model, words, true, false);
+  out.push(`no mask, head 1, row for word 4: ${words.map((w, j) => `${w}:${f(fut.heads[0].A[3][j], 2)}`).join(' ')}`);
+  out.push(`no scaling, head 1, row for word ${q + 1}: ${words.map((w, j) => `${w}:${f(sharp.heads[0].A[q][j], 2)}`).join(' ')}`);
   const u = A.run(model, words, false, false);
   out.push(`no mask, no scaling, head 1, row for word ${q + 1}: ${words.map((w, j) => `${w}:${f(u.heads[0].A[q][j], 2)}`).join(' ')}`);
   const b = r.blk[q], f4 = (v) => v.slice(0, 4).map((x) => f(x, 2)).join(' ');
@@ -141,9 +151,14 @@ checks.push(['core', 'examples/sim-core/core.py', () => {
   const B = C.blobs3(60, 5), last = (h) => h[h.length - 1].inertia;
   out.push('k-means on three blobs, k=3, seeds 1-6: inertia ' + [1, 2, 3, 4, 5, 6].map((s) => r3(last(C.kmeans(B, 3, s)))).join(' '));
   out.push('elbow, seed 1, k=1..8: ' + [1, 2, 3, 4, 5, 6, 7, 8].map((k) => f(last(C.kmeans(B, k, 1)), 2)).join(' '));
-  const mo = S.makeData('moons', 200, 3), lab = C.dbscan(mo.X, 0.2, 4);
-  out.push(`DBSCAN on moons, eps 0.2, min points 4: clusters ${Math.max(-1, ...lab.filter((l) => l !== null)) + 1}, noise ${lab.filter((l) => l === null).length}`);
-  out.push(`k-means on moons, k=2: inertia ${r3(last(C.kmeans(mo.X, 2, 1)))}`);
+  out.push('k-means on three blobs, k=3: snapshots for seeds 1-6: ' + [1, 2, 3, 4, 5, 6].map((s) => C.kmeans(B, 3, s).length).join(' '));
+  const cu = C.curves2(200, 3), h2 = C.kmeans(cu.X, 2, 1);
+  const own = (lab, k) => Array.from({ length: k }, (_, g) => Math.max(...[0, 1].map((s) => lab.filter((l, i) => l === g && cu.y[i] === s).length))).reduce((a, b) => a + b, 0);
+  out.push(`k-means on two curves, k=2: inertia ${r3(last(h2))}, points grouped with their own curve ${own(h2[h2.length - 1].lab, 2)} of 200`);
+  for (const [name, data, dists] of [['two curves', cu.X, [0.08, 0.1, 0.2, 0.25, 0.28, 0.3]], ['three blobs', B, [0.1, 0.2, 0.3]]]) for (const eps of dists) {
+    const lab = C.dbscan(data, eps, 4), k = Math.max(-1, ...lab.filter((l) => l !== null)) + 1;
+    out.push(`DBSCAN on ${name}, distance ${f(eps, 2)}, core points 4: clusters ${k}, noise ${lab.filter((l) => l === null).length}${data === cu.X ? `, own curve ${own(lab, k)}` : ''}`);
+  }
   const P = C.pcaData(8, 40), st = C.pcaStats(P), best = C.bestAngle(st), tot = st[0] + st[1];
   out.push(`PCA: best axis ${f(best, 1)} degrees; variance kept at 0 ${r3(C.varAlong(st, 0) / tot)}, 90 ${r3(C.varAlong(st, 90) / tot)}, best ${r3(C.varAlong(st, best) / tot)}`);
   const A = C.anomalyData(6, 80), sc = C.knnScores(A, 5);
@@ -178,6 +193,11 @@ checks.push(['llm', 'examples/sim-llm/llm.py', () => {
   for (const q of [[0.5, 0.45], [0, 0.9]]) out.push(`search near (${f(q[0], 2)}, ${f(q[1], 2)}), 5 nearest: cosine ${L.vsSearch(pts, q, 5, 'cos').map((e) => e.w).join(' ')} | distance ${L.vsSearch(pts, q, 5, 'euclid').map((e) => e.w).join(' ')}`);
   out.push('chunks of 10, 30, 60 words (no overlap): ' + [10, 30, 60].map((s) => L.chunk(s, 0).length).join(' '));
   for (const s of [10, 20, 30, 60, 80]) out.push(`size ${s}, no overlap, top 1: answer found for questions ${[0, 1, 2, 3].map((q) => (L.ragHit(s, 0, 1, q) ? 'yes ' : 'no  ')).join('').trim()}`);
+  for (const [name, q, size, ov, k] of [['Saturday', 2, 10, 0, 1], ['Saturday', 2, 15, 0, 1], ['Saturday', 2, 20, 0, 1], ['Saturday', 2, 35, 0, 1], ['Saturday', 2, 40, 0, 1], ['late fee', 1, 40, 0, 1], ['late fee', 1, 40, 5, 1], ['late fee', 1, 40, 0, 2]]) {
+    const ch = L.chunk(size, ov), r = L.rank(ch, L.QUESTIONS[q][0]);
+    out.push(`${name} question, size ${size}, overlap ${ov}, top ${k}: ${L.ragHit(size, ov, k, q) ? 'found' : 'not found'}, ${ch.length} chunks, ${r.order.slice(0, k).reduce((a, i) => a + ch[i].length, 0)} words sent`);
+  }
+  for (const [size, ov] of [[40, 0], [25, 0], [15, 5]]) out.push(`all questions, size ${size}, overlap ${ov}, top 1: ${[0, 1, 2, 3].filter((q) => L.ragHit(size, ov, 1, q)).length} of 4 found`);
   out.push('size 20, overlap 10, top 2: ' + [0, 1, 2, 3].map((q) => (L.ragHit(20, 10, 2, q) ? 'yes' : 'no')).join(' '));
   return out;
 }]);
@@ -204,7 +224,9 @@ checks.push(['dl', 'examples/sim-dl/dl.py', () => {
   for (const k of [1, 2, 3, 5, 10]) out.push(`graph, round ${k}: ${rows[k].map((v) => r3(v)).join(' ')} spread ${r3(Math.max(...rows[k]) - Math.min(...rows[k]))}`);
   const sig = D.signal();
   for (const N of [32, 128]) { const sp = D.spectrogram(sig, N); out.push(`spectrogram, window ${N}: ${sp.length} frames, ${sp[0].length} bins, peak frequency first frame ${f(D.peak(sp[0], N), 1)} Hz, last frame ${f(D.peak(sp[sp.length - 1], N), 1)} Hz`); }
+  const gridExp = [[0.2, 0.9, 10], [0.2, 0.9, 20], [0.2, 0.9, 30], [0.2, 0.9, 50], [0, 0.9, 50], [1, 0.9, 50], [0.2, 0.5, 50], [0.2, 0.7, 50], [0.2, 0.99, 50]].map(([e, g, ep]) => { const q = D.qLearn(e, 0.5, g, ep, 5), path = D.greedyPath(q); return `grid world, epsilon ${f(e, 1)}, discount ${f(g, 2)}, ${ep} episodes: start square value ${f(Math.max(...q[0]), 2)}, best path ${path[path.length - 1] === D.GOAL ? path.length - 1 + ' moves' : 'misses the goal'}`; });
   for (const ep of [1, 3, 10, 50]) { const path = D.greedyPath(D.qLearn(0.2, 0.5, 0.9, ep, 5)); out.push(`grid world, ${ep} episodes: greedy path ${path.join('>')} (${path[path.length - 1] === D.GOAL ? 'reaches the goal' : 'does not reach the goal'})`); }
+  out.push(...gridExp);
   for (const e of [0, 0.1, 0.5]) { const b = D.bandit(e, 500); out.push(`bandit, epsilon ${f(e, 1)}, 500 pulls: pulls [${b.n.join(', ')}] estimates ${b.est.map((v) => f(v, 2)).join(' ')} regret ${f(b.regret, 1)}`); }
   return out;
 }]);

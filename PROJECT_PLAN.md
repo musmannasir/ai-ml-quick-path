@@ -138,3 +138,10 @@ Two tutorials on the existing tutorial infrastructure: a local LLM vs cloud API 
 and a generative AI project lifecycle guide with a knowledge assistant example and a tested release gate (`examples/genai-eval`, twin). Pages not yet
 live now carry `pending: true` and no publication date; `RELEASE=1 npm run test:dates` is the release gate. Local only, not committed or deployed.
 SEO-04C and SEO-05 are not started.
+
+## SEO-06B and SEO-07A, 2026-12-16
+
+SEO-06B: deeper content on two reinforcement learning lessons and the LoRA capstone (new twin `examples/lora-train`). SEO-07A: five simulations
+have a page of their own (`simulations/<id>.html`; plan in `docs/SIMULATION_PAGES_PLAN.md`). The site has 151 pages. The same release repairs the
+section headings of the five calculator pages and corrects the clustering and RAG simulations. Next: judge the new pages after at least four weekly
+reports before building more; replace the Intercom source that now returns 404.
