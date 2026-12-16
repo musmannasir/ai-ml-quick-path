@@ -84,6 +84,7 @@ for (const f of files) {
   const times = new Set([...html.matchAll(/<time datetime="([^"]+)"/g)].map((m) => m[1].slice(0, 10)));
   for (const m of html.matchAll(/"date(Modified|Published)":"([^"]+)"/g)) if (!times.has(m[2].slice(0, 10))) problems.push(`${rel}: date${m[1]} ${m[2]} is not shown as a visible <time>`);
   const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+  if (/<p>#{1,6} /.test(html)) problems.push(`${rel}: a heading mark (#) is printed as text`);
   if (/\b(TODO|TBD|lorem ipsum|coming soon|placeholder lesson)\b/i.test(text)) problems.push(`${rel}: placeholder text`);
   if (/\{escape\(|\$\{/.test(text)) problems.push(`${rel}: unrendered template text`);
   for (const m of text.matchAll(/\bhttps?:\/\/[^\s"'<)]+/g)) {

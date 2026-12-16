@@ -113,7 +113,7 @@
     'Visitors pay a deposit of ten dollars, which is returned when the card is handed back.';
   L.QUESTIONS = [['How many books can I borrow at once?', 'six books'], ['How much is the late fee for each day?', 'ten cents'], ['When does the library close on Saturdays?', 'two in the afternoon'], ['How much is the deposit for visitors?', 'ten dollars']];
   var STOP = {}; 'the a an of at is are how much many can i do does when on for to and in per each it be by or than who may up'.split(' ').forEach(function (w) { STOP[w] = 1; });
-  L.wordsOf = function (t) { return t.toLowerCase().replace(/\./g, ' ').replace(/,/g, ' ').split(/\s+/).filter(Boolean); };
+  L.wordsOf = function (t) { return t.toLowerCase().replace(/[.,?]/g, ' ').split(/\s+/).filter(Boolean); };
   L.chunk = function (size, overlap) { var w = L.wordsOf(L.DOC), step = Math.max(1, size - overlap), out = [], i = 0; while (i < w.length) { out.push(w.slice(i, i + size)); if (i + size >= w.length) break; i += step; } return out; };
   L.rank = function (chunks, question) {
     var docs = chunks.map(function (c) { return c.filter(function (t) { return !STOP[t]; }); }), qt = L.wordsOf(question).filter(function (t) { return !STOP[t]; }), n = docs.length, idf = {};

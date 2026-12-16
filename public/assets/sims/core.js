@@ -58,6 +58,8 @@
 
   // ---- clustering ----
   C.blobs3 = function (n, seed) { var r = lcg(seed), cs = [[-0.6, -0.5], [0.6, -0.4], [0, 0.6]], X = []; for (var i = 0; i < n; i++) { var c = cs[i % 3], x = c[0] + 0.18 * gauss(r), y = c[1] + 0.18 * gauss(r); X.push([x, y]); } return X; };
+  // Two interlocking curves with a clear gap, for k-means against DBSCAN. y is the curve each point came from.
+  C.curves2 = function (n, seed) { var r = lcg(seed), X = [], y = []; for (var i = 0; i < n; i++) { var c = i % 2, d = c ? -1 : 1, t = r() * Math.PI, x = d * (Math.cos(t) - 0.5) / 1.75 + 0.05 * gauss(r), v = d * (Math.sin(t) - 0.25) / 1.05 + 0.05 * gauss(r); X.push([x, v]); y.push(c); } return { X: X, y: y }; };
   // History of k-means: each entry is one assign or move, with the centres, labels and inertia at that moment.
   C.kmeans = function (X, k, seed, maxIter) {
     var r = lcg(seed), pick = [], i, c; while (pick.length < k) { i = Math.floor(r() * X.length); if (pick.indexOf(i) < 0) pick.push(i); }

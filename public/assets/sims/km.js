@@ -4,7 +4,7 @@
   var Q = (window.AIQPSim = window.AIQPSim || { logic: {}, register: function () {} });
   if (typeof document === 'undefined') return;
   Q.register('km', function (S) {
-    var C = Q.logic.core, SU = Q.logic.sup, P = Q.plot, W = 380, H = 270, pad = 14, xr = [-1, 1], yr = [-1, 1], m = P.map(W, H, pad, xr, yr);
+    var C = Q.logic.core, P = Q.plot, W = 380, H = 270, pad = 14, xr = [-1, 1], yr = [-1, 1], m = P.map(W, H, pad, xr, yr);
     var st = { i: 0, hist: [] };
     var cData = S.select('data', 'Pattern in the data', [['blobs', 'Three round groups'], ['moons', 'Two curved groups']], 'blobs', function () { reset(); });
     var cMeth = S.select('meth', 'Method', [['km', 'k-means'], ['db', 'DBSCAN']], S.preset === 'dbscan' ? 'db' : 'km', function () { reset(); });
@@ -16,8 +16,8 @@
     var c1 = S.card('The points, coloured by cluster (grey rings = noise; squares are the cluster centres)', S.view), svg = S.svgEl(W, H, 'Scatter plot of points coloured by cluster.', c1);
     var c2 = S.card('Elbow chart: total squared distance to the nearest centre for k = 1 to 8', S.view), sv2 = S.svgEl(W, 130, 'Line chart of k-means inertia against k.', c2);
     var rI = S.readout('it', 'Step'), rJ = S.readout('in', 'Total squared distance'), rC = S.readout('c', 'Clusters found'), rN = S.readout('n', 'Noise points');
-    function pts() { return cData.get() === 'blobs' ? C.blobs3(60, 5) : SU.makeData('moons', 200, 3).X; }
-    function setVis() { var db = cMeth.get() === 'db'; [cK, cS].forEach(function (c) { c.input.closest('.sim-ctl').hidden = db; }); [cE, cP].forEach(function (c) { c.input.closest('.sim-ctl').hidden = !db; }); }
+    function pts() { return cData.get() === 'blobs' ? C.blobs3(60, 5) : C.curves2(200, 3).X; }
+    function setVis() { var db = cMeth.get() === 'db'; S.controls.querySelectorAll('.sim-btns').forEach(function (b) { b.hidden = db; }); [cK, cS].forEach(function (c) { c.input.closest('.sim-ctl').hidden = db; }); [cE, cP].forEach(function (c) { c.input.closest('.sim-ctl').hidden = !db; }); }
     function reset() { setVis(); st.hist = cMeth.get() === 'km' ? C.kmeans(pts(), cK.get(), cS.get(), 30) : []; st.i = 0; draw(); }
     function colour(l) { return 'sv-f' + (l % 4); }
     function draw() {

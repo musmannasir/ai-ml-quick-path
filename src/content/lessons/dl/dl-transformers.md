@@ -220,7 +220,7 @@ leaves-out: A real model has thousands of numbers per word and tens of thousands
 question: When a word is about to be followed by a verb, which earlier word does the model look at, and how do the numbers decide it?
 watch: Each row of the grid is one word looking back. The weights in a row add up to 1, and a darker cell means more attention.
 watch: Open the arithmetic table: each weight comes from a score (query times key, divided by 2) turned into a weight by softmax.
-watch: Compare the two heads. Head 1 spreads its attention over nearby words. Head 2, at the word before the verb, looks back at the plural subject when there is one.
+watch: Compare the two heads. Head 1 spreads its attention over nearby words. Head 2, at the word before the verb, looks back at the subject, and most strongly when the subject is plural.
 try: subject | Choose Head 2 and a plural sentence, select the word before the verb, and find the row where the subject gets at least 90% of the attention.
 try: future | Switch off the causal mask and see weights appear on words that come later in the sentence.
 predict: In "the cats near the box ...", the next word is a verb. To choose "sleep" rather than "sleeps", which earlier word must the model use? | the | cats | near | box

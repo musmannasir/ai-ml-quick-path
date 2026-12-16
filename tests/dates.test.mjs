@@ -7,6 +7,7 @@ import { CASES } from '../src/data/cases.mjs';
 import { PROJECTS } from '../src/data/projects.mjs';
 import { CHEATSHEETS } from '../src/data/cheatsheets.mjs';
 import { TUTORIALS } from '../src/data/tutorials.mjs';
+import { SIM_PAGES } from '../src/data/sim-pages.mjs';
 import { CALCULATORS } from '../src/data/calculators.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,12 +48,12 @@ const L = { reviewed: '2026-12-03', updated: '2026-12-01' };
 if (pageModified('lessons/x.html', L) !== '2026-12-01') problems.push('a review date later than updated changed lastmod');
 if (pageModified('lessons/x.html', { reviewed: '2026-12-03', updated: '' }) !== '') problems.push('reviewed was used as a lastmod fallback');
 // 2c. New cases, capstones and cheat sheets get no date until one is added by hand; no stale entries.
-for (const p of ['cases/new-case.html', 'projects/c99-new.html', 'cheat-new-topic.html', 'tutorials/new-tutorial.html', 'calculators/new-calculator.html']) if (pageModified(p)) problems.push(`${p}: a new page inherited a date`);
-const known = new Set([...CASES.map((c) => `cases/${c.id}.html`), ...PROJECTS.map((p) => `projects/${p.id}.html`), ...CHEATSHEETS.map((c) => `cheat-${c.id}.html`), ...TUTORIALS.map((t) => `tutorials/${t.id}.html`), ...CALCULATORS.map((c) => `calculators/${c.id}.html`), 'animations.html', 'author.html', 'editorial.html']);
+for (const p of ['cases/new-case.html', 'projects/c99-new.html', 'cheat-new-topic.html', 'tutorials/new-tutorial.html', 'calculators/new-calculator.html', 'simulations/new-simulation.html']) if (pageModified(p)) problems.push(`${p}: a new page inherited a date`);
+const known = new Set([...CASES.map((c) => `cases/${c.id}.html`), ...PROJECTS.map((p) => `projects/${p.id}.html`), ...CHEATSHEETS.map((c) => `cheat-${c.id}.html`), ...TUTORIALS.map((t) => `tutorials/${t.id}.html`), ...CALCULATORS.map((c) => `calculators/${c.id}.html`), ...SIM_PAGES.map((p) => `simulations/${p.id}.html`), 'animations.html', 'author.html', 'editorial.html']);
 for (const p of Object.keys(PAGE_DATES)) if (!known.has(p)) problems.push(`${p}: dated page does not exist`);
-// 2d. The verified set is preserved (73 lessons + 45 listed pages = 118; the ML.NET tutorial was added in SEO-04A, two tutorials in SEO-04B, two in SEO-04C, two calculators in SEO-05A, two in SEO-05B, one in SEO-05C). Change this number only with new evidence.
+// 2d. The verified set is preserved (73 lessons + 50 listed pages = 123; the ML.NET tutorial was added in SEO-04A, two tutorials in SEO-04B, two in SEO-04C, two calculators in SEO-05A, two in SEO-05B, one in SEO-05C, five simulation pages in SEO-07A). Change this number only with new evidence.
 const dated = Object.values(all(lessons)).filter(Boolean).length;
-if (dated !== 118) problems.push(`expected 118 dated pages, found ${dated}`);
+if (dated !== 123) problems.push(`expected 123 dated pages, found ${dated}`);
 // 3. Changing one lesson changes only that lesson's date.
 const id = Object.keys(lessons)[0];
 const after = all({ ...lessons, [id]: { ...lessons[id], updated: today } });

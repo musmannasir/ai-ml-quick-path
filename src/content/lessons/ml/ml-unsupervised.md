@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Group similar items with clustering, compress many columns with PCA, and flag unusual records with anomaly detection, all without labels.
 prereqs: ml-algorithms
 reviewed: 2026-11-02
-updated: 2026-12-01
+updated: 2026-12-16
 evidence: A clustering or anomaly-detection result on your own data, with each group or flag explained in business words.
 code: Python executed 2026-11-02 (ml_basics.py kmeans, quickpath.py pca and anomaly); added technique snippets (2026-11-05) not run
 ---
@@ -131,9 +131,9 @@ Without labels, a method must find structure on its own. Two of the main ideas a
 question: How do clustering methods find groups when nobody gave them labels, and when do they fail?
 watch: k-means alternates two steps. Assign: each point joins its nearest centre. Move: each centre goes to the middle of its points. It stops when nothing changes.
 watch: The elbow chart shows total squared distance for k = 1 to 8. It falls fast until the right number of groups and slowly after.
-watch: Switch to the curved groups. k-means cuts them with a straight line, while DBSCAN follows the curves.
+watch: Switch to the curved groups. k-means cuts them with a straight line, while DBSCAN can follow them if its neighbour distance is right.
 try: three | On the three round groups, run k-means with k = 3 to the end.
-try: moons | On the curved groups, find DBSCAN settings that give exactly 2 clusters.
+try: moons | On the curved groups, find a DBSCAN neighbour distance that gives exactly 2 clusters, one per curve.
 predict: The data has three real groups. If you pick k = 5, what happens to the total squared distance? | It goes up | It goes down, because the extra centres split real groups | It stays the same
 answer: 2 | More centres always reduce the distance, so the number alone cannot choose k. The elbow is where the drop slows: here, from 16.8 at k = 2 to 3.0 at k = 3, and only to 2.4 at k = 5.
 leaves-out: Made-up points in two dimensions. Real data has many columns, so groups cannot be seen and the scaling of the columns matters. Hierarchical clustering is not shown, and a good number of clusters is a judgement, not a result.

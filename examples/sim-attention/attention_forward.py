@@ -92,6 +92,15 @@ if __name__ == "__main__":
     print("next word after '%s': %s" % (words[q], " ".join("%s:%.2f" % (model["vocab"][i], P[q][i]) for i in top)))
     agree = sum(P[q][model["vocab"].index(v)] for v in ("sleep", "run", "sit"))
     print("probability on verbs that agree with the plural subject: %.3f" % agree)
+    for s in ("the cats near the box sleep .", "the cat near the boxes sleeps .", "the dog near the mat runs .", "the birds near the rugs sit .", "the dogs near the rug run .", "the bird near the mats sits ."):
+        ws = s.split()
+        hz, Pz, _ = run(model, ws)
+        verbs = ("sleeps", "runs", "sits") if ws[5].endswith("s") else ("sleep", "run", "sit")
+        print('"%s" head 2 puts %.2f on "%s", verbs that agree %.2f' % (s, hz[1]["A"][q][1], ws[1], sum(Pz[q][model["vocab"].index(v)] for v in verbs)))
+    fut, _, _ = run(model, words, causal=False, scaled=True)
+    sharp, _, _ = run(model, words, causal=True, scaled=False)
+    print("no mask, head 1, row for word 4: %s" % " ".join("%s:%.2f" % (w, a) for w, a in zip(words, fut[0]["A"][3])))
+    print("no scaling, head 1, row for word %d: %s" % (q + 1, " ".join("%s:%.2f" % (w, a) for w, a in zip(words, sharp[0]["A"][q]))))
     heads2, _, _ = run(model, words, causal=False, scaled=False)
     print("no mask, no scaling, head 1, row for word %d: %s" % (q + 1, " ".join("%s:%.2f" % (w, a) for w, a in zip(words, heads2[0]["A"][q]))))
     b = blk[q]

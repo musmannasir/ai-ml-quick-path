@@ -8,7 +8,7 @@ const BASE = (process.argv[2] || 'http://localhost:8091').replace(/\/$/, '');
 const PAGES = ['', 'lessons/dl-transformers', 'lessons/ml-evaluation.html', 'cases/klarna', 'projects/c04-rag-assistant', 'tutorials', 'tutorials.html', 'calculators', 'calculators/',
   ...['mlnet-time-series-forecasting', 'local-llm-vs-cloud-api-cost', 'generative-ai-project-lifecycle', 'model-versioning-and-registry', 'causal-inference-ab-testing'].map((t) => `tutorials/${t}`),
   ...['llm-vram-calculator', 'lora-parameter-calculator', 'forecast-error-calculator', 'embedding-storage-calculator', 'classification-metrics-calculator'].map((c) => `calculators/${c}`),
-  'calculators/llm-vram-calculator.html'];
+  'calculators/llm-vram-calculator.html', 'simulations', ...['k-means-dbscan', 'q-learning-grid-world', 'rag-chunking', 'attention', 'temperature-top-p'].map((s) => `simulations/${s}`)];
 const problems = []; let checks = 0;
 const ok = (name, cond, detail = '') => { checks++; if (!cond) problems.push(`${name}${detail ? ': ' + detail : ''}`); };
 

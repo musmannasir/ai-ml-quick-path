@@ -569,7 +569,7 @@ tbody tr:nth-child(even) > td { background: var(--surface-2); }
 /* Pages made of short parallel sections use two balanced columns on wide screens */
 @media (min-width: 1360px) {
   .content.cols { column-count: 2; column-gap: 3rem; }
-  .content.cols > :not(section):not(#checkpoints), .content.cols > section.completion { column-span: all; }
+  .content.cols > :not(section):not(#checkpoints), .content.cols > section.completion, .content.cols > section.span-all { column-span: all; }
   .content.cols > section { break-inside: avoid-column; margin-top: 0; }
   .content.cols > section > h2:first-child { margin-top: 0; }
 }

@@ -8,7 +8,7 @@ maths: algebra
 goal: Write the Bellman equation and solve a small problem with value iteration and policy iteration, estimate how good each state is from experience with Monte Carlo and temporal-difference learning, learn the value of each action with Q-learning and SARSA, and explain how a deep Q-network replaces the table with a neural network.
 prereqs: dl-rl
 reviewed: 2026-11-18
-updated: 2026-12-04
+updated: 2026-12-16
 evidence: A table of state values on a small corridor from two methods that agree, and a comparison of the Q-learning and SARSA values after the same number of episodes, with a sentence saying why they differ.
 code: Python executed 2026-12-04 (examples/rl-value/rl_value.py, standard library only; value iteration and policy iteration added that day); PyTorch was not installed, so no deep Q-network was run; the C# version prints the same output
 ---
@@ -109,6 +109,24 @@ answer: One. 0 + 1 × (1 + 0 - 0) = 1. A rate of 1 jumps all the way, but it als
 ### Bellman equation, value iteration and policy iteration
 The **Bellman equation** says that the value of a state equals the reward of the next step plus the discounted value of the state that step leads to. For the best policy the agent takes the best action, which gives the **Bellman optimality equation**. When the environment's rules are known (a **model**: where each action leads and what it pays), two planning methods solve it. **Value iteration** applies the optimality equation to every state, again and again, until the values stop changing, then picks the best action in each state. **Policy iteration** alternates two steps: **evaluate** the current policy by computing its values, then **improve** it by switching any state to an action that scores better. It stops when no state changes. Both come from dynamic programming, covered in chapter 4 of Sutton and Barto's *Reinforcement Learning: An Introduction* (2nd edition, MIT Press, 2018). [Spinning Up's key concepts page](source:spinningup-intro) writes the Bellman equations in full notation.
 
+```diagram compare Value iteration and policy iteration
+note: Both need a model of the world and end with the same best policy.
+## Value iteration | process
+- Updates every value with the best action
+- Reads off the policy at the end
+## Policy iteration | model
+- Evaluates the current policy
+- Improves it where another action scores better
+```
+
+### Value iteration worked by hand
+To run value iteration with pencil and paper:
+1. Set the value of every state to 0.
+2. For each state, work out every action's score: its reward plus the discounted value of the state it leads to. Use the values from the **previous** sweep.
+3. Give the state the largest of those scores. Doing this for every state is one **sweep**.
+4. Repeat until a sweep changes nothing, or changes less than a small limit you choose.
+5. In each state, pick the action with the largest score. That is the best policy.
+
 ```maths Value iteration, one sweep at a time
 situation: The same corridor of states 0 to 4, but now the agent knows the rules. Moving right from state 3 reaches the end and pays 1, every other move pays 0, and the end is worth 0. All values start at 0 and the discount is 0.9. Made-up numbers.
 find: How do the values change sweep by sweep, and when do they stop?
@@ -125,15 +143,18 @@ try: What does a fifth sweep give for state 0?
 answer: 0 + 0.9 × 0.81 = 0.729, the same as before, so the largest change is 0 and value iteration stops.
 ```
 
-```diagram compare Value iteration and policy iteration
-note: Both need a model of the world and end with the same best policy.
-## Value iteration | process
-- Updates every value with the best action
-- Reads off the policy at the end
-## Policy iteration | model
-- Evaluates the current policy
-- Improves it where another action scores better
-```
+All the sweeps together show the reward moving back one state at a time:
+
+| After sweep | State 0 | State 1 | State 2 | State 3 |
+|---|---|---|---|---|
+| Start | 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 1 |
+| 2 | 0 | 0 | 0.9 | 1 |
+| 3 | 0 | 0.81 | 0.9 | 1 |
+| 4 | 0.729 | 0.81 | 0.9 | 1 |
+| 5 | 0.729 | 0.81 | 0.9 | 1 |
+
+Now read off the policy. In state 2, moving right scores 0 + 0.9 × 1 = 0.9 and moving left scores 0 + 0.9 × 0.81 = 0.729, so the best action is right. The same comparison gives "right" in every state.
 
 ### Four value methods compared
 | Method | Needs a model? | What it learns | What each update moves towards |

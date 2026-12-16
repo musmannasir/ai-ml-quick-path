@@ -12,6 +12,7 @@ import { LEVELS, LESSON_ORDER, MODULES, REVIEWED, ROADMAPS, ROUTES, STARTS, modu
 import { CASES, CASE_CHECKS } from '../src/data/cases.mjs';
 import { PROJECTS, STARTERS } from '../src/data/projects.mjs';
 import { TUTORIALS, tutorialsById, tutorialParts } from '../src/data/tutorials.mjs';
+import { SIM_PAGES, simPagesById, simPageFor, simPageParts, simBlock } from '../src/data/sim-pages.mjs';
 import { CALCULATORS, calculatorsById, calculatorParts, CALC } from '../src/data/calculators.mjs';
 import { CHECKPOINTS, GLOSSARY, HARDWARE, WORKLOADS } from '../src/data/reference.mjs';
 import { CHEATSHEETS } from '../src/data/cheatsheets.mjs';
@@ -96,6 +97,9 @@ function makeCtx(fromPath) {
       } else if (scheme === 'calculator') {
         if (!calculatorsById[rest]) errors.push(`${fromPath}: unknown calculator link ${rest}`);
         href = `calculators/${rest}.html`;
+      } else if (scheme === 'simulation') {
+        if (!simPagesById[rest]) errors.push(`${fromPath}: unknown simulation link ${rest}`);
+        href = `simulations/${rest}.html`;
       } else if (scheme === 'page') {
         href = rest;
       } else if (url.startsWith('#')) {
@@ -236,6 +240,7 @@ LESSON_ORDER.forEach((id, idx) => {
   const l = lessons[id];
   const path = `lessons/${id}.html`;
   const ctx = makeCtx(path);
+  ctx.simLink = (mod, preset) => { const p = simPageFor(id, mod, preset); return p ? `<a href="${ctx.root}simulations/${p.id}.html">Open this simulator on its own page</a>, with three experiments to follow.` : ''; };
   ctx.file = l.file;
   ctx.moments = [];
   ctx.animList = [];
@@ -286,7 +291,7 @@ LESSON_ORDER.forEach((id, idx) => {
   const relCheats = cheatsForLesson(LINKS, id, mod.id), relProjects = projectsForLesson(LINKS, id), relCases = casesForLesson(LINKS, id);
   const relList = (h, items) => (items.length ? `<h3 class="rail-sub">${h}</h3><ul class="rail-list">${items.map(([href, t]) => `<li><a href="${ctx.root}${href}">${esc(t)}</a></li>`).join('')}</ul>` : '');
   const relRail = `<nav class="rail-card" aria-labelledby="rel-h"><details class="rail-details" open><summary><h2 id="rel-h" class="rail-title">Related resources</h2></summary>
-    ${relList('Quick reference', relCheats.map((c) => [`cheat-${c.id}.html`, c.title]))}${relList('Capstone projects', relProjects.map((p) => [`projects/${p.id}.html`, `Capstone ${p.n}: ${p.title}`]))}${relList('Company cases', relCases.map((c) => [`cases/${c.id}.html`, `${c.company}: ${c.category}`]))}${relList('Practical tutorials', TUTORIALS.filter((t) => t.related.lessons.includes(id)).map((t) => [`tutorials/${t.id}.html`, t.title]))}${relList('Calculators', CALCULATORS.filter((c) => c.related.lessons.includes(id)).map((c) => [`calculators/${c.id}.html`, c.title]))}</details></nav>`;
+    ${relList('Quick reference', relCheats.map((c) => [`cheat-${c.id}.html`, c.title]))}${relList('Capstone projects', relProjects.map((p) => [`projects/${p.id}.html`, `Capstone ${p.n}: ${p.title}`]))}${relList('Company cases', relCases.map((c) => [`cases/${c.id}.html`, `${c.company}: ${c.category}`]))}${relList('Practical tutorials', TUTORIALS.filter((t) => t.related.lessons.includes(id)).map((t) => [`tutorials/${t.id}.html`, t.title]))}${relList('Calculators', CALCULATORS.filter((c) => c.related.lessons.includes(id)).map((c) => [`calculators/${c.id}.html`, c.title]))}${relList('Simulators', SIM_PAGES.filter((p) => p.related.lessons.includes(id)).map((p) => [`simulations/${p.id}.html`, p.title]))}</details></nav>`;
   const nodes = roadmapNodesForLesson[id] || [];
   const prereqLinks = l.prereqs.map((p) => { if (!lessons[p]) errors.push(`${l.file}: unknown prerequisite ${p}`); return lessons[p] ? lessonLink(p, ctx) : p; });
   const prereqHtml = l.prereqs.length ? `<ul class="rail-list">${prereqLinks.map((p) => `<li>${p}</li>`).join('')}</ul>` : '<p>None beyond general computer use.</p>';
@@ -355,7 +360,7 @@ ${adSlot('end')}
 });
 
 // ---------- other pages ----------
-const shared = { TUTORIALS, tutorialsById, tutorialParts, CALCULATORS, calculatorsById, calculatorParts, CALC, ROOT, animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, PAGE_DATES, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
+const shared = { SIM_PAGES, simPageParts, simBlock, TUTORIALS, tutorialsById, tutorialParts, CALCULATORS, calculatorsById, calculatorParts, CALC, ROOT, animIndex, CASE_CHECKS, STARTERS, ADS, CLOUDFLARE: SITE.cloudflare, PAGE_DATES, SOURCES, sourceItem, sourceLink, sourceNote, CODE_STATUS, codeEvidence, pill, mathsIndex, usedSources, STARTS, LEVELS, lessons, ctxFor: makeCtx, lessonLink, levelBadge, fmtMinutes, esc, md, slug, MODULES, ROADMAPS, ROUTES, PROJECTS, CASES, HARDWARE, WORKLOADS, GLOSSARY, CHEATSHEETS, CHECKPOINTS, REVIEWED, LESSON_ORDER, projectsById };
 for (const def of P.allPages(shared)) emit(def.path, def);
 for (const c of CASES) for (const s of c.sources) if (s.ref) usedSources.add(s.ref);
 for (const path of Object.keys(SEARCH)) if (!pages.some((p) => p.path === path)) errors.push(`src/data/seo.mjs: no page ${path}`);
@@ -405,6 +410,7 @@ if (SITE.url) {
     '', '## Company cases', ...CASES.map((c) => entry(`${c.company} case study`, `cases/${c.id}.html`, c.problem)),
     '', '## Capstone projects', ...PROJECTS.map((p) => entry(p.title, `projects/${p.id}.html`, p.requirement)), '', '## Practical tutorials', ...TUTORIALS.map((t) => entry(t.title, `tutorials/${t.id}.html`, t.description)),
     '', '## Calculators', ...CALCULATORS.map((c) => entry(c.title, `calculators/${c.id}.html`, c.description)),
+    '', '## Simulators', ...SIM_PAGES.map((p) => entry(p.title, `simulations/${p.id}.html`, p.description)),
     '', '## Optional', `- [About this guide](${at('about.html')}): Who it is for and how it was checked`, `- [About the author](${at('author.html')}): ${AUTHOR.name}, who created and maintains the guide`, `- [Editorial policy](${at('editorial.html')}): How lessons are researched, how code and maths are tested, how AI assistance is used and how to report mistakes`, `- [Privacy](${at('privacy.html')}): What the site does and does not collect`, ''].join('\n'));
 }
 // ---------- fingerprints (hosted builds only; local builds keep plain names so the site also works from a local file) ----------

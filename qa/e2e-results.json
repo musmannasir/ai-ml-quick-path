@@ -1,32 +1,32 @@
 {
-  "date": "2026-11-19T20:06:24.297Z",
+  "date": "2026-12-16T07:18:36.863Z",
   "browser": "Chromium (Playwright)",
-  "pages": 115,
-  "passed": 124,
+  "pages": 151,
+  "passed": 224,
   "failed": 0,
   "results": [
     {
-      "name": "No uncaught JS errors on all 115 pages (light)",
+      "name": "No uncaught JS errors on all 151 pages (light)",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (light): 38504 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (light): 52618 text elements checked",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "No uncaught JS errors on all 115 pages (dark)",
+      "name": "No uncaught JS errors on all 151 pages (dark)",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (dark): 38504 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (dark): 52618 text elements checked",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Nothing loaded from other sites (no outside scripts, styles, images or frames) and every outside link is a marked reference link, on all 115 pages",
+      "name": "Nothing loaded from other sites (no outside scripts, styles, images or frames) and every outside link is a marked reference link, on all 151 pages",
       "pass": true,
       "detail": ""
     },
@@ -41,7 +41,7 @@
       "detail": ""
     },
     {
-      "name": "No document-level horizontal scroll (482 page × width combinations; widths 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920)",
+      "name": "No document-level horizontal scroll (752 page × width combinations; widths 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920)",
       "pass": true,
       "detail": ""
     },
@@ -431,6 +431,11 @@
       "detail": ""
     },
     {
+      "name": "Model builder: letting 4 query heads share one key-value head makes the cache for the same text 4 times smaller",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "Embedding-training simulation: after 30 steps every word has a same-topic nearest neighbour and the challenge ticks",
       "pass": true,
       "detail": ""
@@ -441,12 +446,27 @@
       "detail": ""
     },
     {
+      "name": "LoRA-variants simulation: at width 4096 and rank 8, LoRA trains 65,536, LoRA-FA 32,768 and VeRA 4,104 (the Python program gives the same), and rank 21 ticks the challenge",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Supervised simulation: a depth-3 tree on the two-moons points, split by entropy, scores 88% on the training points and 83% on the test points (the Python program gives the same)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Hardware simulation: the default (8 billion, 16 bits, 8,192 tokens, 24 GB) needs 16.00 GB of weights, 1.07 GB of cache and 18.07 GB in all and fits; 70 billion at 4 bits fits a 48 GB GPU with 9.32 GB spare and ticks the first goal only (the Python program gives the same)",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "Vector-search simulation: the default query near the animals gives \"horse\" first and one topic",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Retrieval simulation: chunks of 20 words find the answer to the first question and all four questions at 20 words sent, and the challenge ticks",
+      "name": "Retrieval simulation: chunks of 25 words find the answers to all four questions at 25 words sent, and the challenge ticks",
       "pass": true,
       "detail": ""
     },
@@ -621,7 +641,487 @@
       "detail": ""
     },
     {
+      "name": "Diagram tabs: the page opens on \"Boxes\" with the diagram shown and the visual hidden",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Diagram tabs: clicking \"Visual\" shows the picture, hides the boxes, and the picture has a text alternative",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Diagram tabs: the chosen tab is remembered after a reload; the arrow keys switch back",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Diagram tabs: the left arrow key returns to \"Boxes\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Diagram tabs: at 320 px the page does not scroll sideways",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Diagram tabs: no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Visuals: all 150 drawings keep their text inside the picture, with no overlapping text, and do not make the page scroll sideways at 320, 768 and 1280 px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: the lesson opens on \"Boxes\"; the diagram has Boxes, Visual and Animated tabs; 9 animations and assets/anim.js are on the page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: with the script, the controls show, one scenario is visible and nothing has started",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: \"Next\" moves one step; the step list marks the current step, the counter and the spoken line follow",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: \"Previous\" goes back and the arrow keys step forward when focus is inside the animation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: choosing a failure scenario shows its own picture and steps from the start",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: \"Play\" starts the steps, the button becomes \"Pause\" and the dot travels along the arrow (allowed by the site's security policy)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: starting a second animation pauses the first, so only one plays at a time",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: the \"Animated\" tab is remembered after a reload for every diagram that has one",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: every animated picture keeps its text inside the picture, with no overlapping text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: the page does not scroll sideways at 320, 390 and 768 px (a wide picture scrolls inside its own box)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: with reduced motion the dot jumps to the end of the arrow instead of moving",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: without the script every scenario, its picture and its numbered steps are readable, and no dead controls show",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Scene animation: before Play, every chunk sits in the document column, no chip is in the prompt and there is no answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Scene animation: \"Check access first\" locks and fades the two HR-only chunks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Scene animation: by the last step the kept chunks are ranked, three id chips are in the prompt and the answer cites leave-policy#1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Scene animation: at the last step all visible text is inside the picture and nothing overlaps",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Scene animation: in the forbidden scenario no prompt is built and the answer is \"I can't find this\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Scene animation: no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animation gallery: lists every hand-made animation (at least 81) by part, and the sidebar links to it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animation gallery: a link to an animation opens that diagram's \"Animated\" tab and scrolls to it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: the side panel lists the lesson's animations, and a click opens the right one",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animation gallery and links: no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: all 130 scenario end states of the hand-made animations keep their text inside the picture, with no overlaps",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Animations: stepping through every hand-made animation causes no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Landing page: one h1, no sidebar, a skip link, two \"Get started\" buttons that open the start page, and real counts of lessons, simulations, pictures, cheat sheets and projects",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Landing page: no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Landing page: a returning learner sees \"Continue learning\" linked to the last lesson",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Landing page: no sideways scrolling at 320, 390, 768 and 1280 px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Landing page: the main button is at least 44 px tall",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Start page (the old welcome page): has the sidebar, the starting-point chooser and the roadmap links",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Lesson facts: \"Created and maintained by\" links to the author page and to the editorial policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Author page: opens from a lesson, links to the editorial policy, has no advertisement and no photo",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Author, editorial and case pages: no sideways scrolling at 320 to 1440 px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Editorial policy: states that no independent expert review has taken place and that Claude assists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Related resources: the lesson side panel lists cheat sheets, capstones and company cases within their limits (3, 2, 3), plus its calculators (SEO-05A)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Related resources: every link opens a page that exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Related resources: the card opens and closes from its heading, and its links take keyboard focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Cheat sheet \"Practise and apply\": part, simulations (reinforcement learning first), capstones and company cases, all existing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Case and capstone pages link each other and the lessons behind the case",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Contextual link blocks: no sideways scrolling at 320, 390 and 1280 px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorials index: one h1, a card per tutorial and a sidebar link",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/mlnet-time-series-forecasting.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-08)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/mlnet-time-series-forecasting.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/local-llm-vs-cloud-api-cost.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-08)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/local-llm-vs-cloud-api-cost.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/generative-ai-project-lifecycle.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-08)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/generative-ai-project-lifecycle.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/model-versioning-and-registry.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-08)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/model-versioning-and-registry.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/causal-inference-ab-testing.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-08)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/causal-inference-ab-testing.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorials are linked back from their lessons (text and side panel), capstones and related tutorials",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial pages: no sideways page scrolling; code, tables and diagrams stay inside the screen at 320, 390, 1280 and 1920 px, light and dark",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation page: listed in the Simulation lab, one h1, one simulation, a link to its lesson, dates as in PAGE_DATES",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation page: the elbow table in the text equals what the simulator shows for k = 1 to 8",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation page: the DBSCAN table in the text equals what the simulator shows for five distances",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation page and lesson share goal ticks, and the lesson links to the page under the simulation and in its side panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation pages: every experiment table for Q-learning, RAG, attention and sampling equals what the simulator shows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation pages: one h1 and one running simulation each, dates as in PAGE_DATES, and exactly one link under the simulation in each lesson",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation pages: no sideways page scrolling at 320, 390, 1280 and 1920 px, and no script errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Simulation page without JavaScript: says so, and the explanation and experiments stay readable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Calculators index: one h1, a card per calculator and a sidebar link",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU calculator: one h1, form shown by the script, every control labelled, dates as in PAGE_DATES (published 2026-12-08), no FAQ schema",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU calculator: FP16 weights, 4-bit with metadata, a shortage, GiB conversion and the KV cache match the formulas",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU calculator: negative, empty and too-large inputs show a linked error message and no result rows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU calculator: a preset fills the model size, Reset (keyboard) restores defaults and focuses the first input, Copy puts the result on the clipboard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU calculator: number inputs respond to the arrow keys and the result follows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "LoRA calculator: lesson example (8,388,608 parameters, 16.8 MB), four groups, and rejection of a rank at the matrix size, a fractional rank and no active group",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Calculators are linked back from lessons (text and side panel), the cost tutorial, capstones and cheat sheets",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Calculators without JavaScript: worked default result, explanations and maths moments are readable; the inactive form is hidden",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Calculator pages: no sideways scrolling and no console errors at 320 (reduced motion), 390, 1280 and 1920 px in light and dark; the verdict has a text mark, not only colour",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Forecast calculator: default MAE 1.25, RMSE 1.323, MAPE 8.38%, MASE 0.625 and bias +0.75; chart with a solid and a dashed line, round and square markers, a text legend and a per-point table",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Forecast calculator: mismatched lists and a non-number show linked errors and no results",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Forecast calculator: a zero actual value makes MAPE undefined without dropping the point; a constant history makes MASE undefined",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Forecast calculator: Reset by keyboard restores the defaults and focuses the first list; Copy includes the measures and the table; arrow keys change the seasonal period live",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Embedding calculator: 1,000,000 × 1,536 Float32 = 6.14 GB, Int8 quarter, preset with metadata, 20% index and 3 copies = 7.03 GB with a four-part bar and legend, dimension preset",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Embedding calculator: zero vectors and a total above 9 PB are refused; arrow keys add a copy; Copy holds the raw bytes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Forecast and embedding calculators without JavaScript: worked default results, the error table and the maths moments are readable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Classification calculator: one h1, two separately headed modes, unique ids, a labelled confusion matrix with row headers, a threshold slider and labelled controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mode 1: lesson fraud counts give 0.965, 0.333 and 0.462 with an imbalance warning; \"always not fraud\" shows precision not defined and recall 0; no observations; negative and fractional counts refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mode 1: Reset by keyboard restores the counts and focuses TP; Copy holds the metrics and the matrix",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mode 2: synthetic data at 0.50 (TP 6, F1 0.706) with a labelled three-line chart and a comparison table; the slider moves by keyboard to 0.30 where both tied cases count as positive, and to 0.29",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mode 2: costs (FP 1, FN 5) give 13 with a cost column; single-class data shows specificity not defined; a bad label, a probability above 1 and mismatched lists are refused by position",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mode 2: Reset restores the synthetic example and Copy includes the comparison table; mode 1 is unaffected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Classification calculator is linked back from the evaluation and classification lessons (text and side panel), model comparison, capstone 1 and the metrics cheat sheet",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Classification calculator without JavaScript: both modes show worked default results, two confusion matrices, the comparison table and the maths moments",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Classification calculator: matrix, chart, slider and forms fit from 320 px (reduced motion) to 1920 px in light and dark, with no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "Screenshots written to qa/screenshots",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Missing nested address: status 404, styled 404 page (CSS loaded, site font, skip link hidden)",
       "pass": true,
       "detail": ""
     }

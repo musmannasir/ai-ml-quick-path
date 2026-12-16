@@ -65,16 +65,19 @@ export function renderSim(info, bodyLines, inline, ctx, where) {
   const inl = (t) => inline(t, ctx);
   const id = `sim-${++counter}`;
   (ctx.sims ||= new Set()).add(s.mod);
-  const predict = s.predict ? `<fieldset class="sim-predict" data-answer="${s.answer.n}" hidden><legend>Predict first</legend><p class="sim-predict-q">${inl(s.predict.q)}</p>${s.predict.options.map((o, i) => `<label class="sim-opt"><input type="radio" name="${id}-p" value="${i + 1}"> ${inl(o)}</label>`).join('')}<button type="button" class="btn btn-small" data-sim-check>Check my guess</button><p class="sim-reveal" data-reveal="${esc(s.answer.text)}" role="status" aria-live="polite"></p></fieldset>` : '';
+  // ctx.simGoals: the lesson whose goal ticks this copy shares; ctx.simLink(mod, preset): a link to the simulation's own page.
+  const own = ctx.simLink ? ctx.simLink(s.mod, s.preset) : '';
+  const predict = s.predict ? `<fieldset class="sim-predict" data-answer="${s.answer.n}" hidden><legend>${ctx.simGoals ? 'Test yourself' : 'Predict first'}</legend><p class="sim-predict-q">${inl(s.predict.q)}</p>${s.predict.options.map((o, i) => `<label class="sim-opt"><input type="radio" name="${id}-p" value="${i + 1}"> ${inl(o)}</label>`).join('')}<button type="button" class="btn btn-small" data-sim-check>Check my guess</button><p class="sim-reveal" data-reveal="${esc(s.answer.text)}" role="status" aria-live="polite"></p></fieldset>` : '';
   const tries = s.tries.length ? `<div class="sim-try"><p class="sim-h">Try this</p><ul>${s.tries.map((t) => `<li data-try="${esc(t.id)}"><span class="sim-tick" aria-hidden="true"></span> ${inl(t.text)} <span class="sim-tick-word"></span></li>`).join('')}</ul></div>` : '';
-  return `<figure class="sim" id="${id}" data-sim="${s.mod}" data-preset="${esc(s.preset)}" role="group" aria-labelledby="${id}-t">
+  const watch = `<div class="sim-watch"><p class="sim-h">What to watch</p><ul>${s.watch.map((w) => `<li>${inl(w)}</li>`).join('')}</ul></div>`;
+  const noJs = `<p class="sim-nojs">This simulation needs JavaScript, which is switched off or not loaded. ${ctx.simGoals ? 'The text on this page says what it shows, and the Python program named below prints the same numbers.' : 'The lists above say what it shows, and the example programs below print the same kind of numbers.'}</p>`;
+  const stage = '<div class="sim-stage" hidden></div>';
+  // In a lesson the reader is asked to guess first. On the simulation's own page the tool comes first.
+  const parts = ctx.simGoals ? [noJs, stage, tries, watch, predict] : [watch, noJs, predict, stage, tries];
+  return `<figure class="sim" id="${id}" data-sim="${s.mod}" data-preset="${esc(s.preset)}"${ctx.simGoals ? ` data-goals="${esc(ctx.simGoals)}"` : ''} role="group" aria-labelledby="${id}-t">
 <figcaption id="${id}-t"><span class="dg-kicker">Simulation</span> ${inl(s.title)}</figcaption>
 <p class="sim-q"><strong>The question.</strong> ${inl(s.question)}</p>
-<div class="sim-watch"><p class="sim-h">What to watch</p><ul>${s.watch.map((w) => `<li>${inl(w)}</li>`).join('')}</ul></div>
-<p class="sim-nojs">This simulation needs JavaScript, which is switched off or not loaded. The lists above say what it shows, and the example programs below print the same kind of numbers.</p>
-${predict}
-<div class="sim-stage" hidden></div>
-${tries}
-<p class="sim-leaves"><strong>What this leaves out.</strong> ${inl(s.leaves)}</p>${s.reference ? `\n<p class="sim-ref small muted">Python program that prints the same headline numbers: <code>${esc(s.reference)}</code>.</p>` : ''}
+${parts.join('\n')}
+<p class="sim-leaves"><strong>What this leaves out.</strong> ${inl(s.leaves)}</p>${s.reference ? `\n<p class="sim-ref small muted">Python program that prints the same headline numbers: <code>${esc(s.reference)}</code>.</p>` : ''}${own ? `\n<p class="sim-own">${own}</p>` : ''}
 </figure>`;
 }

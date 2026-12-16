@@ -8,7 +8,7 @@ maths: basic arithmetic
 goal: Build a retrieval-augmented generation (RAG) system that checks permissions, retrieves evidence, answers with citations, says "I don't know" when evidence is missing, and is measured with an evaluation set.
 prereqs: app-embeddings, app-prompting
 reviewed: 2026-11-02
-updated: 2026-12-01
+updated: 2026-12-16
 evidence: A working RAG assistant in Python or C# that passes an evaluation set of answerable, unanswerable and forbidden questions, with failures explained.
 code: Python executed 2026-11-02 (examples/rag-leave-policy/rag_leave_policy.py, offline with TF-IDF standing in for embeddings)
 ---
@@ -165,12 +165,12 @@ Retrieval-augmented generation depends on a step that happens before the model: 
 ```sim rag A retrieval pipeline, step by step
 question: Why does the way a document is split into chunks decide whether the model ever sees the answer?
 watch: Viewpoint 1 is the user's question. Viewpoint 2 is the retriever, which scores each chunk by shared keywords. Viewpoint 3 is what the model would be given.
-watch: The row of cells shows, for every chunk size, whether the answer is inside what the model sees. Green means found.
+watch: The row of cells shows, for every chunk size, whether the answer is inside what the model sees. A tick means found, a cross means the answer is missing.
 watch: Change the overlap and the number of chunks fetched, and watch the words sent to the model.
 try: all | Find settings where all four questions find their answers while sending no more than 40 words.
 try: lost | Make the answer get lost: choose a setting where the context does not hold it.
 predict: For the Saturday closing question, will small chunks of 10 words always find the answer? | Yes, smaller chunks are always better | No, chunk size changes which chunk wins, in both directions
-answer: 2 | At 10 words the best-scoring chunk is not the one holding the answer. Too small and clue words are separated from the answer; too large and the chunk carries unrelated text.
+answer: 2 | At 10 words the best-scoring chunk ends with "closes at two in", so the answer is cut in half. At 15 words the winning chunk stops at "on Saturdays", just before the answer. Too small separates clue words from the answer; too large carries unrelated text.
 leaves-out: A made-up document of about 150 words and keyword scoring, not a trained embedding model, and no model writes an answer: the page checks whether the answer text is present in what would be sent. Real systems add meaning-based search, re-ranking and checks on the answer.
 reference: examples/sim-llm/llm.py
 ```

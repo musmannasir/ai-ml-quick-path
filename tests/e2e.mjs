@@ -32,7 +32,7 @@ const url = (p) => { const [f, h] = p.split('#'); return (f === '404.html' ? `${
 const ALL = (function walk(d, pre = '') { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p, pre + f + '/') : f.endsWith('.html') ? [pre + f] : []; }); })(DIST).sort();
 const ML_LESSONS = (readFileSync(join(DIST, 'start.html'), 'utf8').match(/data-group="ml"[\s\S]*?data-progress-ids="([^"]+)"/) || [, ''])[1].split(' ').length;   // Part 3 size, read from the built sidebar
 const LESSONS = ALL.filter((p) => /^lessons\/[^/]+\.html$/.test(p)).length;   // read from dist/, not typed
-const KEY = ['index.html', 'start.html', 'cheatsheets.html', 'cheat-ml.html', 'lessons.html', 'plan.html', 'roles.html', 'roadmaps.html', 'solve.html', 'maths.html', 'simulations.html', 'part-1-start.html', 'part-3-ml.html', 'part-5-llms.html', 'part-7-production.html', 'projects.html', 'projects/c04-rag-assistant.html', 'cases.html', 'cases/klarna.html', 'hardware.html', 'glossary.html', 'assessment.html', 'progress.html', 'about.html', 'author.html', 'editorial.html', 'lessons/app-rag.html', 'lessons/dl-transformers.html', 'lessons/llm-train-laptop.html', 'lessons/ml-classification.html', 'lessons/ops-architecture.html', 'lessons/app-agents.html', 'lessons/s-setup.html', 'tutorials.html', 'tutorials/mlnet-time-series-forecasting.html', 'tutorials/local-llm-vs-cloud-api-cost.html', 'tutorials/generative-ai-project-lifecycle.html', 'tutorials/model-versioning-and-registry.html', 'tutorials/causal-inference-ab-testing.html', 'calculators.html', 'calculators/llm-vram-calculator.html', 'calculators/lora-parameter-calculator.html', 'calculators/forecast-error-calculator.html', 'calculators/embedding-storage-calculator.html', 'calculators/classification-metrics-calculator.html'];
+const KEY = ['index.html', 'start.html', 'cheatsheets.html', 'cheat-ml.html', 'lessons.html', 'plan.html', 'roles.html', 'roadmaps.html', 'solve.html', 'maths.html', 'simulations.html', 'part-1-start.html', 'part-3-ml.html', 'part-5-llms.html', 'part-7-production.html', 'projects.html', 'projects/c04-rag-assistant.html', 'cases.html', 'cases/klarna.html', 'hardware.html', 'glossary.html', 'assessment.html', 'progress.html', 'about.html', 'author.html', 'editorial.html', 'lessons/app-rag.html', 'lessons/dl-transformers.html', 'lessons/llm-train-laptop.html', 'lessons/ml-classification.html', 'lessons/ops-architecture.html', 'lessons/app-agents.html', 'lessons/s-setup.html', 'tutorials.html', 'tutorials/mlnet-time-series-forecasting.html', 'tutorials/local-llm-vs-cloud-api-cost.html', 'tutorials/generative-ai-project-lifecycle.html', 'tutorials/model-versioning-and-registry.html', 'tutorials/causal-inference-ab-testing.html', 'calculators.html', 'calculators/llm-vram-calculator.html', 'calculators/lora-parameter-calculator.html', 'calculators/forecast-error-calculator.html', 'calculators/embedding-storage-calculator.html', 'calculators/classification-metrics-calculator.html', 'simulations/k-means-dbscan.html', 'simulations/q-learning-grid-world.html', 'simulations/rag-chunking.html', 'simulations/attention.html', 'simulations/temperature-top-p.html'];
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 
 const results = [];
@@ -781,8 +781,8 @@ for (const w of [320, 390, 768]) {
   expect('Hardware simulation: the default (8 billion, 16 bits, 8,192 tokens, 24 GB) needs 16.00 GB of weights, 1.07 GB of cache and 18.07 GB in all and fits; 70 billion at 4 bits fits a 48 GB GPU with 9.32 GB spare and ticks the first goal only (the Python program gives the same)', r.out[0] === '16.00 GB' && r.out[1] === '1.07 GB' && r.out[2] === '18.07 GB' && /^Yes, 5.93 GB/.test(r.out[3]) && /^Yes, 9.32 GB/.test(r.out[4]) && r.out[5] === true && r.out[6] === false && !r.errs.length, JSON.stringify(r.out) + r.errs.join('|'));
   r = await run('app-embeddings', 'vs', `return [reads()[1], reads()[0]];`);
   expect('Vector-search simulation: the default query near the animals gives "horse" first and one topic', r.out[0] === 'horse' && r.out[1] === '1' && !r.errs.length, JSON.stringify(r.out) + r.errs.join('|'));
-  r = await run('app-rag', 'rag', `setRange('Chunk size', 20); return [reads(), done('all')];`);
-  expect('Retrieval simulation: chunks of 20 words find the answer to the first question and all four questions at 20 words sent, and the challenge ticks', r.out[0][1] === 'yes' && r.out[0][2] === '20' && r.out[1] === true && !r.errs.length, JSON.stringify(r.out) + r.errs.join('|'));
+  r = await run('app-rag', 'rag', `setRange('Chunk size', 25); return [reads(), done('all')];`);
+  expect('Retrieval simulation: chunks of 25 words find the answers to all four questions at 25 words sent, and the challenge ticks', r.out[0][1] === 'yes' && r.out[0][2] === '25' && r.out[1] === true && !r.errs.length, JSON.stringify(r.out) + r.errs.join('|'));
 }
 
 // 12f. Behaviour of the Phase 4 simulations (convolution, running state, word weights, autoencoder, graph, spectrogram, reinforcement learning)
@@ -936,8 +936,8 @@ for (const w of [320, 390, 768]) {
 {
   const page = await newPage({ width: 1280 });
   await page.goto(url('simulations.html')); await page.waitForTimeout(300);
-  const lab = await page.evaluate(() => ({ items: document.querySelectorAll('.sim-lab li').length, groups: document.querySelectorAll('main section h2').length, h1: document.querySelectorAll('h1').length, bad: [...document.querySelectorAll('.sim-lab a')].filter((a) => !/^lessons\/[a-z0-9-]+\.html#live-simulation$/.test(a.getAttribute('href'))).length }));
-  const figs = await page.evaluate(async () => { const out = []; for (const a of document.querySelectorAll('.sim-lab a')) out.push(a.getAttribute('href').split('#')[0]); return [...new Set(out)]; });
+  const lab = await page.evaluate(() => ({ items: document.querySelectorAll('.sim-lab:not(#simulator-list) li').length, groups: document.querySelectorAll('main section h2:not(#simlab-own)').length, h1: document.querySelectorAll('h1').length, bad: [...document.querySelectorAll('.sim-lab:not(#simulator-list) a')].filter((a) => !/^lessons\/[a-z0-9-]+\.html#live-simulation$/.test(a.getAttribute('href'))).length }));
+  const figs = await page.evaluate(async () => { const out = []; for (const a of document.querySelectorAll('.sim-lab:not(#simulator-list) a')) out.push(a.getAttribute('href').split('#')[0]); return [...new Set(out)]; });
   expect('Simulation lab page lists every simulation with a link to its lesson, one main heading, and the lessons it links to match the lessons that have a live simulation', lab.items >= 57 && lab.h1 === 1 && lab.bad === 0 && figs.length >= 50, JSON.stringify(lab) + ' lessons=' + figs.length);
   await page.context().close();
   const problems = [];
@@ -1284,6 +1284,85 @@ for (const w of [320, 390, 768]) {
     await pg.context().close();
   }
   expect('Tutorial pages: no sideways page scrolling; code, tables and diagrams stay inside the screen at 320, 390, 1280 and 1920 px, light and dark', !wide.length, wide.join(','));
+}
+
+// 12b2. Simulations on their own page (SEO-07A): same block as the lesson, real results, shared goal ticks, links, no-JS text, layout.
+{
+  const K = 'simulations/k-means-dbscan.html';
+  const page = await newPage({ width: 1280 }), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(url('simulations.html'));
+  const card = await page.evaluate(() => [...document.querySelectorAll('#simulator-list a')].map((a) => a.getAttribute('href')).join());
+  await page.goto(url(K)); await page.waitForTimeout(400);
+  const set = (label, v) => page.evaluate(([l, val]) => { const c = [...document.querySelectorAll('figure.sim .sim-ctl')].find((x) => x.textContent.includes(l)), i = c.querySelector('input, select'); i.value = val; i.dispatchEvent(new Event(i.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [label, v]);
+  const reads = () => page.locator('figure.sim .sim-readouts dd').allInnerTexts();
+  const head = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, sims: document.querySelectorAll('figure.sim').length, own: document.querySelectorAll('.sim-own').length, times: document.querySelectorAll('header time').length, lesson: !!document.querySelector('a[href="../lessons/ml-unsupervised.html"]') }));
+  const PD = PAGE_DATES[K];
+  const IDS = ['k-means-dbscan', 'q-learning-grid-world', 'rag-chunking', 'attention', 'temperature-top-p'].map((i) => `simulations/${i}.html`);
+  expect('Simulation page: listed in the Simulation lab, one h1, one simulation, a link to its lesson, dates as in PAGE_DATES', card === IDS.join() && head.h1 === 1 && head.sims === 1 && head.own === 0 && head.lesson && head.times === (PD.published ? 2 : 1), card + JSON.stringify(head));
+  const elbow = [];
+  for (let k = 1; k <= 8; k++) { await set('k: number', String(k)); await page.getByRole('button', { name: 'Run to the end' }).click(); elbow.push((await reads())[1]); }
+  const shown = await page.evaluate(() => [...document.querySelectorAll('table')].find((t) => t.textContent.includes('Total squared distance')).querySelectorAll('tbody td').length && [...[...document.querySelectorAll('table')].find((t) => t.textContent.includes('Total squared distance')).querySelectorAll('tbody tr:first-child > *')].slice(1).map((c) => c.textContent.trim()));
+  expect('Simulation page: the elbow table in the text equals what the simulator shows for k = 1 to 8', elbow.join() === [].concat(shown).join(), elbow.join() + ' / ' + shown);
+  await set('Pattern in', 'moons'); await set('Method', 'db');
+  const db = [];
+  for (const e of ['0.08', '0.1', '0.2', '0.25', '0.3']) { await set('neighbour distance', e); const r = await reads(); db.push(r[2] + '/' + r[3]); }
+  const rows = await page.evaluate(() => [...[...document.querySelectorAll('table')].find((t) => t.textContent.includes('Noise points')).querySelectorAll('tbody tr')].map((r) => [...r.children].slice(1, 3).map((c) => c.textContent.trim()).join('/')));
+  expect('Simulation page: the DBSCAN table in the text equals what the simulator shows for five distances', db.join() === rows.join() && db[3] === '2/0', db.join() + ' / ' + rows.join());
+  const ticked = await page.locator('figure.sim [data-try].done').count();
+  await page.goto(url('lessons/ml-unsupervised.html')); await page.waitForTimeout(400);
+  const back = await page.evaluate(() => ({ done: document.querySelectorAll('figure.sim[data-sim="km"] [data-try].done').length, own: document.querySelector('figure.sim[data-sim="km"] .sim-own a')?.getAttribute('href'), rail: !!document.querySelector('.rail-card a[href="../simulations/k-means-dbscan.html"]') }));
+  expect('Simulation page and lesson share goal ticks, and the lesson links to the page under the simulation and in its side panel', ticked === 2 && back.done === 2 && back.own === '../' + K && back.rail, JSON.stringify({ ticked, ...back }));
+  // Every experiment table on the other four pages is compared with what the simulator shows for the same settings.
+  const open = async (id) => { await page.goto(url(`simulations/${id}.html`)); await page.waitForTimeout(400); };
+  const press = (name) => page.getByRole('button', { name, exact: true }).click();
+  const tableRows = (heading) => page.evaluate((h) => { const s = [...document.querySelectorAll('main section')].find((x) => x.querySelector('h2')?.textContent.startsWith(h)); return [...s.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent.trim())); }, heading);
+  const bad = [];
+  const same = (what, got, want) => { if (String(got) !== String(want)) bad.push(`${what}: simulator ${got}, page ${want}`); };
+  // Q-learning
+  await open('q-learning-grid-world');
+  const grid = async () => { const r = await reads(); const v = await page.evaluate(() => { const t = [...document.querySelectorAll('figure.sim svg text')], i = t.findIndex((x) => x.textContent === 'S'); return t[i + 1].textContent; }); return { v, path: /^6 moves/.test(r[2]) ? '6 moves' : r[2].replace('does', 'Does'), steps: r[1] }; };
+  let done = 0;
+  for (const [n, v, p] of await tableRows('Experiment 1')) { for (; done < Number(n); done += 10) await press('Train 10 episodes'); const g = await grid(); same('episodes ' + n, [g.v, g.path], [v, p]); }
+  for (const [d, v, p] of await tableRows('Experiment 2')) { await set('Discount', d); await press('Train 50 episodes'); const g = await grid(); same('discount ' + d, [g.v, g.path], [v, p]); }
+  await set('Discount', '0.9');
+  for (const [e, v, p, s] of await tableRows('Experiment 3')) { await set('Epsilon', e); await press('Start again'); await press('Train 50 episodes'); const g = await grid(); same('epsilon ' + e, [g.v, g.path, g.steps], [v, p, s]); }
+  // RAG
+  await open('rag-chunking');
+  const rag = async (q, size, ov, k) => { await set('Question from', q); await set('Chunk size', size); await set('Overlap between', ov); await set('Chunks fetched', k); return reads(); };
+  for (const [z, hit, words] of await tableRows('Experiment 1')) { const r = await rag('2', z, '0', '1'); same('Saturday ' + z, [r[1], r[2]], [hit, words]); }
+  for (const [o, k, hit, words] of await tableRows('Experiment 2')) { const r = await rag('1', '40', o, k); same('late fee ' + o + '/' + k, [r[1], r[2]], [hit, words]); }
+  for (const [z, o, k, n] of await tableRows('Experiment 3')) { let c = 0; for (const q of ['0', '1', '2', '3']) if ((await rag(q, z, o, k))[1] === 'yes') c++; same('all ' + z + '/' + o, c + ' of 4', n); }
+  // Attention
+  await open('attention');
+  await set('Attention head', '1');
+  const sents = await tableRows('Experiment 1');
+  for (let i = 0; i < sents.length; i++) { await set('Sentence', String(i)); const r = await reads(); same(sents[i][0], r[1].replace(/^\d+ /, ''), `${sents[i][1]} (${sents[i][2]})`); if (r[2] !== '100% on verbs that agree') bad.push(sents[i][0] + ' verbs ' + r[2]); }
+  await set('Sentence', '0');
+  const weights = () => page.evaluate(() => [...document.querySelectorAll('.sim-table tbody tr')].slice(0, 5).map((r) => r.lastElementChild.textContent));
+  for (const [h, ...w] of await tableRows('Experiment 2')) { await set('Attention head', h === 'Head 1' ? '0' : '1'); same(h, await weights(), w); }
+  // Temperature, top-k, top-p
+  await open('temperature-top-p');
+  const bar = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.sim-bars[aria-label="Candidate next tokens"] .sim-bar')].map((b) => [b.querySelector('.sim-bar-l').textContent, b.querySelector('.sim-bar-v').textContent])));
+  for (const [t, ...v] of await tableRows('Experiment 1')) { await set('Temperature', t); const b = await bar(); same('temperature ' + t, ['sat', 'saw', '.', 'ran', 'slept', 'walked'].map((w) => b[w]), v); }
+  for (const [t, k, p, kept, sat] of await tableRows('Experiment 2')) { await set('Temperature', t); await set('Top-k', k); await set('Top-p', p); same('filters ' + [t, k, p], [(await reads())[1], (await bar()).sat], [kept, sat]); }
+  await set('Top-k', '0'); await set('Top-p', '1');
+  for (const [t, seed, text] of await tableRows('Experiment 3')) { await set('Temperature', t); await set('Random seed', seed); await press('Write 12 tokens'); same('text ' + t + '/' + seed, (await page.locator('figure.sim .sim-card-t').filter({ hasText: 'Context window' }).innerText()).split('Text: the cat ')[1], text); await press('Start again'); }
+  expect('Simulation pages: every experiment table for Q-learning, RAG, attention and sampling equals what the simulator shows', !bad.length, bad.slice(0, 8).join(' | '));
+  const heads = [];
+  for (const p of IDS) { await page.goto(url(p)); await page.waitForTimeout(250); const h = await page.evaluate(() => [document.querySelectorAll('h1').length, document.querySelectorAll('figure.sim .sim-stage:not([hidden])').length, document.querySelectorAll('.sim-own').length, document.querySelectorAll('header time').length].join()); if (h !== `1,1,0,${PAGE_DATES[p].published ? 2 : 1}`) heads.push(p + ' ' + h); }
+  const lessons = [];
+  for (const [l, p] of [['dl-rl', 1], ['app-rag', 2], ['dl-transformers', 3], ['llm-tokens', 4]]) { await page.goto(url(`lessons/${l}.html`)); if (await page.locator(`.sim-own a[href="../${IDS[p]}"]`).count() !== 1) lessons.push(l); }
+  expect('Simulation pages: one h1 and one running simulation each, dates as in PAGE_DATES, and exactly one link under the simulation in each lesson', !heads.length && !lessons.length, heads.concat(lessons).join(' | '));
+  const wide = [];
+  for (const p of IDS) for (const w of [320, 390, 1280, 1920]) { await page.setViewportSize({ width: w, height: 900 }); await page.goto(url(p)); await page.waitForTimeout(250); if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(p + ' ' + w); }
+  expect('Simulation pages: no sideways page scrolling at 320, 390, 1280 and 1920 px, and no script errors', !wide.length && !errs.length, wide.join() + errs.join('|'));
+  await page.context().close();
+  const nc = await browser.newContext({ javaScriptEnabled: false }), np = await nc.newPage();
+  await np.goto(url(K));
+  const nojs = [await np.locator('.sim-nojs').isVisible(), await np.locator('.sim-watch').isVisible(), await np.getByRole('heading', { name: 'Experiment 3: two curves' }).isVisible()];
+  expect('Simulation page without JavaScript: says so, and the explanation and experiments stay readable', nojs.every(Boolean), nojs.join());
+  await nc.close();
 }
 
 // 12c. Calculators (SEO-05A): live results, validation, presets, reset, copy, keyboard, no-JS fallback, dates, links, layout.

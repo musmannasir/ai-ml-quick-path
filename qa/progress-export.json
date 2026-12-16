@@ -1,11 +1,11 @@
 {
   "schema": "aimlqp-progress",
   "version": 2,
-  "exportedAt": "2026-11-19T20:02:06.974Z",
+  "exportedAt": "2026-12-16T07:10:55.463Z",
   "progress": {
     "lesson:ml-classification": {
       "done": true,
-      "at": "2026-11-19"
+      "at": "2026-12-16"
     }
   }
 }

@@ -16,6 +16,7 @@ Run everything with `npm run test:examples`.
 | `attention/` | Scaled dot-product attention in NumPy | Part 4 |
 | `tiny-lm/` | Character-level language model trained on a laptop CPU in NumPy | Part 5 |
 | `memory-estimate/` | GPU memory arithmetic for inference and fine-tuning | Part 5, hardware page |
+| `lora-train/` | Trains a real LoRA adapter on one tiny layer (not a language model) and compares ranks with full fine-tuning; Python and a C# twin | LoRA capstone |
 | `rag-leave-policy/` | RAG over a short leave policy (offline retrieval; model call optional) | Part 6 |
 | `agent-returns/` | Framework-free agent workflow with an approval step | Part 6 |
 | `llm-summarizer/` | Structured-output summariser with schema validation and tests (offline mode) | Part 6 |
