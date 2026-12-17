@@ -14,7 +14,7 @@ export const PRIVATE = [
 
 // Local artefacts, build output, credentials and machine settings: never in a release archive.
 export const RELEASE_EXCLUDE = [
-  /^\.git(\/|$)/, /(^|\/)node_modules\//, /^dist\//, /^release\//, /(^|\/)__pycache__\//, /(^|\/)(bin|obj)\//, /(^|\/)\.vs\//,
+  /^\.git(\/|$)/, /(^|\/)node_modules\//, /^dist\//, /^release\//, /(^|\/)__pycache__\//, /(^|\/)\.venv\//, /(^|\/)(bin|obj)\//, /(^|\/)\.vs\//,
   /\.npz$/, /^qa\/bad\.json$/, /^qa\/screenshots\//, /(^|\/)\.env(\..*)?$/, /\.(pem|key|pfx|p12)$/i, /(^|\/)\.claude\//, /^qa\/mockups\//,
   /(^|\/)(credentials|secrets?)(\.[a-z]+)?$/i, /\.zip$/i, /(^|\/)Thumbs\.db$/, /(^|\/)\.DS_Store$/,
 ];

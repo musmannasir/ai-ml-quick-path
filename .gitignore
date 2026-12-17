@@ -4,6 +4,14 @@ release/
 qa/screenshots/
 *.log
 __pycache__/
+# Python virtual environments of the examples (DEV-AI-01.3); recreated from requirements.txt
+.venv/
+# .NET build output of the C# examples and local secrets (DEV-AI-REL-01A); the release ZIPs already exclude them
+bin/
+obj/
+.vs/
+.env
+.env.*
 *.pyc
 qa/visuals.html
 

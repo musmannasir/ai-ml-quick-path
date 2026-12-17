@@ -25,6 +25,21 @@ const doPy = !args.includes('--dotnet') && !casesOnly;
 const doCs = !args.includes('--python');
 const today = new Date().toISOString().slice(0, 10);
 const py = process.platform === 'win32' ? 'python' : 'python3';
+// Programs that need the MCP Python SDK (DEV-AI-01.3) run in an isolated virtual environment, never the system Python.
+// It is created from examples/mcp-server-python/requirements.txt the first time (needs internet once).
+const MCP_DIR = join(ROOT, 'examples', 'mcp-server-python');
+let mcpPyCache;
+function mcpPython() {
+  if (mcpPyCache !== undefined) return mcpPyCache;
+  const venv = join(MCP_DIR, '.venv'), exe = join(venv, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+  if (!existsSync(exe)) {
+    const mk = spawnSync(py, ['-m', 'venv', venv], { encoding: 'utf8' });
+    const pip = mk.status === 0 ? spawnSync(exe, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-r', join(MCP_DIR, 'requirements.txt')], { encoding: 'utf8', timeout: 600000 }) : mk;
+    if (pip.status !== 0) { console.log('MCP Python SDK environment could not be created: ' + String(pip.stderr || '').trim().split('\n').pop()); return (mcpPyCache = null); }
+  }
+  const v = spawnSync(exe, ['-c', 'import importlib.metadata as m; print(m.version("mcp"))'], { encoding: 'utf8' });
+  return (mcpPyCache = v.status === 0 ? { exe, mcp: v.stdout.trim() } : null);
+}
 const WORK = join(process.env.VERIFY_WORK || tmpdir(), 'aimlqp-verify');
 
 const walk = (d, ext) => (existsSync(d) ? readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p, ext) : p.endsWith(ext) ? [p] : []; }) : []);
@@ -66,9 +81,13 @@ if (doPy) {
       if (c.status !== 0) { rec.result = 'syntax-error'; rec.detail = String(c.stderr).trim().split('\n').pop().slice(0, 200); }
       else {
         const dir = join(WORK, 'py', id); mkdirSync(dir, { recursive: true });
-        const r = spawnSync(py, [f], { cwd: dir, encoding: 'utf8', timeout: 60000, env: { ...process.env, PYTHONIOENCODING: 'utf-8', MPLBACKEND: 'Agg' } });
+        // A sample MCP server built with the Python SDK: start it with the official SDK client and call its tool.
+        const sdk = /^\s*(from|import)\s+mcp\b/m.test(src) ? mcpPython() : null;
+        const r = sdk ? spawnSync(sdk.exe, [join(MCP_DIR, 'check_lesson_sample.py'), f], { cwd: dir, encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } })
+          : spawnSync(py, [f], { cwd: dir, encoding: 'utf8', timeout: 60000, env: { ...process.env, PYTHONIOENCODING: 'utf-8', MPLBACKEND: 'Agg' } });
         const err = String(r.stderr || '').trim().split('\n').pop() || '';
-        if (r.status === 0) rec.result = 'ran';
+        if (r.status === 0) { rec.result = 'ran'; if (sdk) rec.detail = `Run with the official MCP SDK client (mcp ${sdk.mcp}) in an isolated virtual environment: ${String(r.stdout).trim().split(/\r?\n/)[0]}`; }
+        else if (sdk) { rec.result = 'syntax-ok'; rec.detail = 'The MCP SDK client check failed: ' + String(r.stderr || r.stdout).trim().split('\n').pop().slice(0, 160); }
         else if (r.error && r.error.code === 'ETIMEDOUT') { rec.result = 'syntax-ok'; rec.detail = 'Did not finish in 60 s (likely a server or a long training loop); syntax is valid.'; }
         else if (/ModuleNotFoundError|ImportError/.test(err)) { rec.result = 'syntax-ok'; rec.detail = 'Not run: ' + err.replace(/^.*Error: /, '').slice(0, 120); }
         else if (/NameError|FileNotFoundError|No such file/.test(err)) { rec.result = 'syntax-ok'; rec.detail = 'Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid.'; }
@@ -110,6 +129,9 @@ const PKG = [
   [/using Microsoft\.Extensions\.Caching\.Memory/, 'Microsoft.Extensions.Caching.Memory'],
   [/using Microsoft\.Extensions\.Logging/, 'Microsoft.Extensions.Logging.Console'],
 ];
+// Samples that use the MCP C# SDK are pinned to the versions they passed with on 2026-12-17 (DEV-AI-REL-01B), so their
+// result stays reproducible; every other lesson sample is compiled against the newest NuGet versions.
+const MCP_PINS = { ModelContextProtocol: '2.4.1', 'Microsoft.Extensions.Hosting': '11.0.1', 'Microsoft.Extensions.Logging.Console': '11.0.1' };
 const PRERELEASE = new Set(['ModelContextProtocol', 'Microsoft.Agents.AI', 'Microsoft.ML.Tokenizers.Data.O200kBase']);
 const WEB = /WebApplication\.|MapPost\(|MapGet\(|IResult\b|Results\.|AddOpenApi|IHostedService|BackgroundService|IConfiguration\b|ILogger<|AddHttpClient/;
 
@@ -130,7 +152,7 @@ function buildCs(file, key) {
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-${pkgs.map((p) => `    <PackageReference Include="${p}" Version="${PRERELEASE.has(p) ? '*-*' : '*'}" />`).join('\n')}
+${pkgs.map((p) => `    <PackageReference Include="${p}" Version="${pkgs.includes('ModelContextProtocol') && MCP_PINS[p] ? MCP_PINS[p] : PRERELEASE.has(p) ? '*-*' : '*'}" />`).join('\n')}
   </ItemGroup>
 </Project>
 `;
@@ -150,7 +172,16 @@ ${pkgs.map((p) => `    <PackageReference Include="${p}" Version="${PRERELEASE.ha
   // Run step: only a console programme that compiled is started, in its own scratch folder, for at most 120 seconds.
   // "ran" means it finished with exit code 0. Anything else is recorded with the reason (no data file, no model, no key).
   let run2 = { run: 'not run', runDetail: type !== 'Exe' ? 'A class with no entry point; it is used from another programme.' : web ? 'A web service; starting it would wait for requests.' : '' };
-  if (r.status === 0 && type === 'Exe' && !web) {
+  // A sample stdio MCP server would only start and stop when its input closes, which proves nothing: drive it with the official
+  // MCP SDK client instead (tools/list, one valid call, one call for another customer's order), like the Python sample (DEV-AI-REL-01A).
+  const mcpStdio = r.status === 0 && type === 'Exe' && /WithStdioServerTransport\(/.test(src);
+  if (mcpStdio) {
+    const sdk = mcpPython();
+    const x = sdk ? spawnSync(sdk.exe, [join(MCP_DIR, 'check_lesson_sample.py'), '--dotnet', dir], { cwd: dir, encoding: 'utf8', timeout: 180000, env: { ...process.env, PYTHONIOENCODING: 'utf-8', DOTNET_NOLOGO: '1' } }) : null;
+    const lines = (t) => String(t || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    run2 = x && x.status === 0 ? { run: 'ran', runDetail: `Run with the official MCP SDK client (mcp ${sdk.mcp}): ${lines(x.stdout).join('; ')}`, output: lines(x.stdout).join('\n') }
+      : { run: 'not run', runDetail: sdk ? 'The MCP SDK client check failed: ' + (lines(x.stderr).pop() || lines(x.stdout).pop() || '').slice(0, 160) : 'The MCP SDK client could not be installed.' };
+  } else if (r.status === 0 && type === 'Exe' && !web) {
     const x = spawnSync('dotnet', ['run', '--no-build'], { cwd: dir, encoding: 'utf8', timeout: 120000, env: { ...process.env, LLM_API_KEY: '', DOTNET_NOLOGO: '1' } });
     const errLine = String(x.stderr || '').split('\n').map((s) => s.trim()).filter(Boolean)[0] || '';
     if (x.status === 0) run2 = { run: 'ran', runDetail: '', output: String(x.stdout || '').trim().split('\n').slice(0, 12).join('\n').slice(0, 900), _stdout: String(x.stdout || '') };
@@ -186,7 +217,7 @@ if (doCs) {
 const TWIN_PAIRS = [['case-studies', 'copilot', 'copilot_study.py'], ['case-studies', 'permission-rag', 'ms_permission_rag.py'], ['case-studies', 'fin-metrics', 'fin_metrics.py'],
   ['lora-budget', 'dotnet', 'lora_budget.py'], ['lora-train', 'dotnet', 'lora_train.py'], ['embed-search', 'dotnet', 'semantic_search.py'], ['embed-train', 'metrics', 'retrieval_metrics.py'], ['forecasting', 'dotnet', 'forecast_baselines.py'],
   ['llm-cost', 'dotnet', 'llm_cost.py'], ['genai-eval', 'dotnet', 'eval_gate.py'],
-  ['model-registry', 'dotnet', 'registry.py'], ['causal-ab', 'dotnet', 'causal_ab.py']];
+  ['model-registry', 'dotnet', 'registry.py'], ['causal-ab', 'dotnet', 'causal_ab.py'], ['mcp-basics', 'dotnet', 'mcp_messages.py']];
 if (doCs && status.tools.dotnet && !only.length) {
   const norm = (t) => String(t || '').replace(/\r\n/g, '\n').trim();
   delete status.caseExamples;
@@ -208,6 +239,17 @@ if (doCs && status.tools.dotnet && !only.length) {
   const norm = (t) => String(t || '').replace(/\r\n/g, '\n').trim();
   status.tutorialExamples = [];
   for (const t of TUTORIALS) {
+    if (t.example.venv) {
+      // A Python program that needs the MCP SDK: run it in the isolated virtual environment and compare the quoted output.
+      const sdk = mcpPython();
+      const x = sdk ? spawnSync(sdk.exe, [t.example.run], { cwd: join(ROOT, t.example.folder), encoding: 'utf8', timeout: 300000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }) : null;
+      const quoted = quotedOutputs(t.id), out = x && x.status === 0 ? norm(x.stdout) : '';
+      const same = quoted.length > 0 && quoted.every((q) => out.includes(norm(q)));
+      status.tutorialExamples.push({ tutorial: t.id, folder: t.example.folder, kind: 'python', date: today, result: out ? 'ran' : 'failed', run: out ? 'ran' : 'not run', packages: sdk ? { mcp: sdk.mcp } : {}, quotedBlocks: quoted.length, sameOutput: same, output: out });
+      console.log(`tutorial python   ${out ? 'ran     ' : 'not run '} ${t.example.folder}  quoted output ${same ? 'identical' : 'DIFFERENT'}`);
+      if (!same) process.exitCode = 1;
+      continue;
+    }
     if (t.example.twin) {
       // A Python program with a C# twin (TWIN_PAIRS above proves both print the same lines): compare the quoted blocks with
       // the Python output.
@@ -226,7 +268,7 @@ if (doCs && status.tools.dotnet && !only.length) {
     const b = spawnSync('dotnet', ['build', '-nologo', '-v', 'q', '-clp:NoSummary'], { cwd: dir, encoding: 'utf8', timeout: 900000 });
     const x = b.status === 0 ? spawnSync('dotnet', ['run', '--no-build'], { cwd: dir, encoding: 'utf8', timeout: 300000, env: { ...process.env, DOTNET_NOLOGO: '1' } }) : null;
     let packages = {};
-    try { for (const k of Object.keys(JSON.parse(readFileSync(join(dir, 'obj', 'project.assets.json'), 'utf8')).libraries)) { const [n, v] = k.split('/'); if (/^Microsoft\.ML(\.TimeSeries)?$/.test(n)) packages[n] = v; } } catch { /* restore failed */ }
+    try { for (const k of Object.keys(JSON.parse(readFileSync(join(dir, 'obj', 'project.assets.json'), 'utf8')).libraries)) { const [n, v] = k.split('/'); if (/^(Microsoft\.ML(\.TimeSeries)?|ModelContextProtocol)$/.test(n)) packages[n] = v; } } catch { /* restore failed */ }
     const quoted = quotedOutputs(t.id), out = x && x.status === 0 ? norm(x.stdout) : '';
     const same = quoted.length > 0 && quoted.every((q) => out.includes(norm(q)));
     status.tutorialExamples.push({ tutorial: t.id, folder: t.example.folder, date: today, result: b.status === 0 ? 'compiled' : 'failed', run: out ? 'ran' : 'not run', packages, quotedBlocks: quoted.length, sameOutput: same, output: out });

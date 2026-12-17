@@ -27,7 +27,7 @@ const date = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())
 const stamp = `${date} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
 
 // ---------- walk + hash the source tree ----------
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'release', '.git']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'release', '.git', '.venv']);
 function walk(dir, out = []) {
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);

@@ -1,0 +1,5 @@
+# Build your first MCP server in Python (tutorial mcp-server-python). Install into a virtual environment:
+#   python -m venv .venv  then  .venv\Scripts\python -m pip install -r requirements.txt  (Windows)
+#                               .venv/bin/python -m pip install -r requirements.txt     (macOS, Linux)
+# mcp 2.3.0 is the official MCP Python SDK (MIT). requirements-lock.txt lists every package of the tested run.
+mcp==2.3.0
