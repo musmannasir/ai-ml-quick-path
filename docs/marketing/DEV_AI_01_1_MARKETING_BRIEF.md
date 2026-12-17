@@ -1,0 +1,81 @@
+# DEV-AI-01.1 marketing brief: MCP explained (Facebook and Instagram)
+
+Status: draft for owner review, 2026-12-17. No images have been made and nothing has been posted.
+
+- **Topic:** MCP (Model Context Protocol) architecture and fundamentals.
+- **Page:** `/lessons/app-mcp` is approved for the next release but not publicly available (release status PENDING_RELEASE). Until it is released, posts must link to the live page https://www.aimlquickpath.com/lessons/app-frameworks. After release, switch the link to https://www.aimlquickpath.com/lessons/app-mcp.
+- **Audience:** beginners and developers (Python or .NET) who want AI apps that call tools.
+- **Search data:** no search volumes or keyword difficulty scores were measured: Keyword Planner is not available and Google Trends refused requests. The keywords below are topic phrases, not measured demand.
+
+## SEO keywords (unverified demand)
+MCP explained, Model Context Protocol tutorial, MCP server Python, MCP server C#, MCP vs function calling, MCP vs A2A, JSON-RPC errors, MCP security basics.
+
+## Educational hooks (all facts are from the lesson and its tested examples)
+1. "Your AI model can only write text. MCP is how it checks an order." (host, client and server in one picture)
+2. "One tool server, many AI apps: write the tool once." (reuse across chat app, editor and agent)
+3. "Two kinds of error, two different fixes." A tool error (`isError: true`) goes back to the model. A protocol error (`-32602`) is for your code.
+4. "In MCP's newest revision there is no handshake: every request carries its own version." (2026-07-28; the server keeps no session)
+5. "Never let the model tell your tool who the user is." (identity comes from the sign-in)
+
+## Facebook post (draft)
+How does an AI assistant check an order, read a file or open a ticket? Through tools, and MCP (Model Context Protocol) is the open standard that connects AI apps to them. Our free lesson walks through one real exchange message by message, shows the two kinds of error, and has a Python program and a C# program that print exactly the same messages. No account and no paid API needed. Link: (the live address above)
+
+## Instagram carousel (6 slides, 1080x1080)
+| Slide | Text on the slide | Alt text |
+|---|---|---|
+| 1 | MCP explained in 5 slides | Title card reading "MCP explained in 5 slides" on a plain background. |
+| 2 | Host, client, server: who does what | Diagram: a host app holding a model and two clients, each client connected to one server, each server connected to one service. |
+| 3 | discover, list, call, result | Four arrows between an app and a server labelled server/discover, tools/list, tools/call and result. |
+| 4 | Tool error or protocol error? | Two cards: "isError: true, the model can fix it" and "error -32602, your code handles it". |
+| 5 | Identity comes from the sign-in, never from the model | A tool refusing order A-2002 because it belongs to another customer. Made-up data. |
+| 6 | Free lesson with Python and C# | Closing card with the site name and "Link in bio". |
+
+Caption: Learn MCP message by message: host, client and server, the 2026-07-28 request flow, and the two kinds of error. Free lesson with tested Python and C# examples. Link in bio.
+
+## Reel (20 to 30 seconds)
+Screen recording of the lesson's simulation: press "Next message" through the version-retry case, then the refusal case. Voice-over: "The client asks for a version the server does not know. The server lists what it supports. The client retries. Then the tool refuses another customer's order, and the model explains it." Cover text: "MCP in 30 seconds".
+
+## Rules
+No invented numbers or reach claims, no screenshots from other sites, and images only after owner approval.
+
+## Additional sections (added 2026-12-17 for the marketing release index)
+
+**Release status:** PENDING_RELEASE (not publicly available). Proposed canonical URL: https://www.aimlquickpath.com/lessons/app-mcp (not live). Live fallback for posts today: https://www.aimlquickpath.com/lessons/app-frameworks.
+
+**Competitive advantages**
+- Follows the newest MCP revision (2026-07-28: no handshake, version in every request) and explains the older handshake for compatibility.
+- Teaches the two kinds of error (tool error with isError against JSON-RPC protocol error), which beginner guides often skip.
+- Python and C# programs that print exactly the same messages, checked automatically.
+- Interactive simulation with five scenarios, four of them failure paths; free, no account, nothing to install to read it.
+
+**Primary and long-tail keywords (demand not measured)**
+- Primary: MCP explained; Model Context Protocol tutorial.
+- Long tail: what is an MCP server; MCP host vs client vs server; MCP tool error vs protocol error; MCP server/discover; MCP 2026-07-28 changes; MCP vs function calling; MCP vs A2A; MCP C# example; MCP Python example.
+- Search-demand evidence: none available (no Keyword Planner account; Google Trends refused automated requests). Do not quote volumes.
+
+**Visual and interactive features to show**
+- Diagrams: MCP roles (layers), what a server offers (fan), one tool call (flow), MCP vs function calling vs REST vs A2A (compare); one drawing of host, clients and servers.
+- Animated story with three scenarios (order found, someone else's order, unknown tool).
+- Simulation "One MCP exchange": works, version retry (-32022), unknown tool (-32602), tool refusal (isError), service timeout.
+
+**Code and its verification status (real runs on 2026-12-17)**
+- Python `examples/mcp-basics/mcp_messages.py` (standard library): executed.
+- C# twin `examples/mcp-basics/dotnet/Program.cs`: compiled, run, output identical to Python.
+- C# SDK server sample (ModelContextProtocol 2.4.1): compiled and run.
+- Python SDK server sample (mcp 2.3.0): syntax-checked only on this date; since DEV-AI-01.3 (also 2026-12-17) it is run with the official SDK client in a pinned virtual environment and answers one valid and one refused call.
+- C# SDK server sample: since DEV-AI-REL-01A the build also drives it with the official MCP SDK client (one valid and one refused call) instead of only starting it; see qa/code-status.json for the result.
+
+**CPU, GPU, RAM and VRAM learning points**
+- MCP itself is messages between programs: the examples need any laptop CPU and no GPU.
+- A real assistant also runs a model; its memory needs (RAM, or VRAM on a GPU) come from the model, not from MCP. The lesson's hardware panel links to the GPU memory calculator.
+
+**Organic growth recommendations**
+- Lead with the error-handling angle ("two kinds of error, two fixes"): practical and shareable for developers.
+- Post the simulation as a short screen recording; invite people to predict the answer to the delete_order question before revealing it.
+- Pair with the C# tutorial (DEV-AI-01.2) as a two-part series once both are live.
+
+**Claude's additional organic marketing suggestions**
+- A "MCP message cheat card" image built from the lesson's flow diagram.
+- A poll: "Who should decide who the user is: the model or the server?" linking to the security section.
+
+**Release candidate (DEV-AI-REL-01A, 2026-12-17):** this page is part of the MCP Foundations release candidate. Its status is PENDING_RELEASE since 2026-12-17 (DEV-AI-REL-01B, draft pull request; LOCAL_ONLY before): approved for the next release, not publicly available; do not link to it until the release row in docs/MARKETING_RELEASES.md says LIVE_VERIFIED. The joint campaign for the three MCP pages is in that file under "MCP Foundations campaign".

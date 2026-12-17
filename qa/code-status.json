@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "machine": "win32",
  "tools": {
   "dotnet": "10.0.400",
@@ -21,420 +21,434 @@
    "command": "python spam_classifier.py",
    "cwd": "examples/spam-classifier",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python attention_toy.py",
    "cwd": "examples/attention",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python tiny_char_lm_numpy.py",
    "cwd": "examples/tiny-lm",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python memory_estimate.py",
    "cwd": "examples/memory-estimate",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python rag_leave_policy.py",
    "cwd": "examples/rag-leave-policy",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python returns_workflow.py",
    "cwd": "examples/agent-returns",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python summarize.py --offline",
    "cwd": "examples/llm-summarizer/python",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python -m unittest test_summary_schema.py",
    "cwd": "examples/llm-summarizer/python",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python ml_basics.py",
    "cwd": "examples/ml-basics",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python applied_basics.py",
    "cwd": "examples/applied-ai-basics",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python quickpath.py",
    "cwd": "examples/quickpath",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python math_for_ai.py",
    "cwd": "examples/math",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python ai_extras.py",
    "cwd": "examples/ai-extras",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python gap_topics.py",
    "cwd": "examples/gap-topics",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python generalisation.py",
    "cwd": "examples/generalisation",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python model_compare.py",
    "cwd": "examples/model-compare",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python linear_deeper.py",
    "cwd": "examples/linear-deeper",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python adaboost.py",
    "cwd": "examples/boosting",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python clustering.py",
    "cwd": "examples/clustering",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python see_data.py",
    "cwd": "examples/seeing-data",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python patterns.py",
    "cwd": "examples/patterns",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python autograd.py",
    "cwd": "examples/backprop",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python text_basics.py",
    "cwd": "examples/nlp-classic",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python vision_more.py",
    "cwd": "examples/vision-more",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python gen_more.py",
    "cwd": "examples/gen-more",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python rl_value.py",
    "cwd": "examples/rl-value",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python rl_policy.py",
    "cwd": "examples/rl-policy",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
+   "detail": ""
+  },
+  {
+   "command": "python mcp_messages.py",
+   "cwd": "examples/mcp-basics",
+   "result": "ran",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python copilot_study.py",
    "cwd": "examples/case-studies",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python ms_permission_rag.py",
    "cwd": "examples/case-studies",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python fin_metrics.py",
    "cwd": "examples/case-studies",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python lora_budget.py",
    "cwd": "examples/lora-budget",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
+   "detail": ""
+  },
+  {
+   "command": "python lora_train.py",
+   "cwd": "examples/lora-train",
+   "result": "ran",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python semantic_search.py",
    "cwd": "examples/embed-search",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python retrieval_metrics.py",
    "cwd": "examples/embed-train",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python forecast_baselines.py",
    "cwd": "examples/forecasting",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python llm_cost.py",
    "cwd": "examples/llm-cost",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python eval_gate.py",
    "cwd": "examples/genai-eval",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python registry.py",
    "cwd": "examples/model-registry",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python causal_ab.py",
    "cwd": "examples/causal-ab",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python search.py",
    "cwd": "examples/search-games",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python logic.py",
    "cwd": "examples/logic-planning",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python causal.py",
    "cwd": "examples/causal",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python bayes.py",
    "cwd": "examples/bayes",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python validate.py",
    "cwd": "examples/data-validation",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python embed_train.py",
    "cwd": "examples/embed-train",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python paradigms.py",
    "cwd": "examples/paradigms",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python refresher_python.py",
    "cwd": "examples/refreshers",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python refresher_csharp.py",
    "cwd": "examples/refreshers",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python nn_playground.py",
    "cwd": "examples/sim-nn",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python bpe_tokens.py",
    "cwd": "examples/sim-tokens",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python gen_tokens.py",
    "cwd": "examples/sim-tokens",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python attention_forward.py",
    "cwd": "examples/sim-attention",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python algorithms.py",
    "cwd": "examples/sim-supervised",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python dynamics.py",
    "cwd": "examples/sim-training",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python graph.py",
    "cwd": "examples/sim-backprop",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python core.py",
    "cwd": "examples/sim-core",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python llm.py",
    "cwd": "examples/sim-llm",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python dl.py",
    "cwd": "examples/sim-dl",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python ai.py",
    "cwd": "examples/sim-ai",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python apps.py",
    "cwd": "examples/sim-apps",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   },
   {
    "command": "python ops.py",
    "cwd": "examples/sim-ops",
    "result": "ran",
-   "date": "2026-12-07",
+   "date": "2026-12-17",
    "detail": ""
   }
  ],
@@ -443,7 +457,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-agents/snippet38.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "fragment",
      "detail": "Part of a larger programme; not valid Python on its own."
     }
@@ -451,14 +465,14 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-agents/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Agents.AI": "1.28.0",
-      "Microsoft.Extensions.AI": "11.0.1",
-      "Microsoft.Extensions.AI.OpenAI": "11.0.1"
+      "Microsoft.Agents.AI": "1.29.0",
+      "Microsoft.Extensions.AI": "11.1.0",
+      "Microsoft.Extensions.AI.OpenAI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -476,27 +490,27 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-embeddings/embed_search.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'openai'"
     },
     {
      "file": "examples/lesson-code/python/apps-app-embeddings/semantic_search.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-embeddings/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "OllamaSharp": "5.5.2",
-      "System.Numerics.Tensors": "11.0.0"
+      "Microsoft.Extensions.AI": "11.1.0",
+      "OllamaSharp": "5.5.3",
+      "System.Numerics.Tensors": "11.0.1"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -510,7 +524,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/apps-app-embeddings/SemanticSearch.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -529,12 +543,12 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-evals/Judge.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1"
+      "Microsoft.Extensions.AI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI"
@@ -550,7 +564,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-frameworks/agent.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'langchain'"
     }
@@ -558,13 +572,13 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-frameworks/ToolCalling.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "Microsoft.Extensions.AI.OpenAI": "11.0.1"
+      "Microsoft.Extensions.AI": "11.1.0",
+      "Microsoft.Extensions.AI.OpenAI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -577,13 +591,13 @@
     },
     {
      "file": "examples/lesson-code/dotnet/apps-app-frameworks/McpServer/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.Hosting": "11.0.0",
-      "Microsoft.Extensions.Logging.Console": "11.0.0",
+      "Microsoft.Extensions.Hosting": "11.0.1",
+      "Microsoft.Extensions.Logging.Console": "11.0.1",
       "ModelContextProtocol": "2.4.1"
      },
      "wanted": [
@@ -594,8 +608,8 @@
      "errors": [],
      "errorCount": 0,
      "run": "ran",
-     "runDetail": "",
-     "output": ""
+     "runDetail": "Run with the official MCP SDK client (mcp 2.3.0): protocol 2026-07-28; tools: get_order_status; A-1001 -> delivered; A-2002 -> result: delivered",
+     "output": "protocol 2026-07-28; tools: get_order_status\nA-1001 -> delivered\nA-2002 -> result: delivered"
     }
    ]
   },
@@ -603,7 +617,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-llm-api/summarize.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -611,13 +625,13 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-llm-api/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk.Web",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "Microsoft.Extensions.AI.OpenAI": "11.0.1"
+      "Microsoft.Extensions.AI": "11.1.0",
+      "Microsoft.Extensions.AI.OpenAI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -634,7 +648,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-multimodal/read_invoice.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'openai'"
     }
@@ -642,13 +656,13 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-multimodal/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "Microsoft.Extensions.AI.OpenAI": "11.0.1"
+      "Microsoft.Extensions.AI": "11.1.0",
+      "Microsoft.Extensions.AI.OpenAI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -666,12 +680,12 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-prompting/PromptV3.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1"
+      "Microsoft.Extensions.AI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI"
@@ -687,7 +701,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-rag/snippet12.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -695,13 +709,13 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-rag/RagService.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "System.Numerics.Tensors": "11.0.0"
+      "Microsoft.Extensions.AI": "11.1.0",
+      "System.Numerics.Tensors": "11.0.1"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -718,7 +732,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-rag-advanced/snippet23.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -726,12 +740,12 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-rag-advanced/HybridSearch.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1"
+      "Microsoft.Extensions.AI": "11.1.0"
      },
      "wanted": [
       "Microsoft.Extensions.AI"
@@ -747,7 +761,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-responsible/snippet13.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -755,7 +769,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-responsible/Fairness.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
@@ -773,7 +787,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-security/Safety.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
@@ -790,7 +804,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/data-d-basics/quickpath.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -798,7 +812,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/data-d-basics/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -819,13 +833,13 @@
    "python": [
     {
      "file": "examples/lesson-code/python/data-d-clean-eda/ml_basics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     },
     {
      "file": "examples/lesson-code/python/data-d-clean-eda/snippet14.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -833,7 +847,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/data-d-clean-eda/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -851,7 +865,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/data-d-collect/gap_topics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -859,7 +873,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/data-d-collect/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -880,7 +894,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/data-d-features/ml_basics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -888,7 +902,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/data-d-features/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -910,7 +924,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-generative/generate.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'diffusers'"
     }
@@ -918,7 +932,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-generative/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -936,7 +950,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-graphs/snippet11.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -944,7 +958,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-graphs/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -962,13 +976,13 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-neural-nets/ai_extras.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     },
     {
      "file": "examples/lesson-code/python/dl-dl-neural-nets/snippet16.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -976,7 +990,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-neural-nets/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -998,12 +1012,12 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-rl/epsilon_greedy.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/dl-dl-rl/snippet15.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1011,7 +1025,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-rl/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1025,7 +1039,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/dl-dl-rl/EpsilonGreedy.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1035,7 +1049,7 @@
      "errorCount": 0,
      "run": "ran",
      "runDetail": "",
-     "output": "0"
+     "output": "1"
     }
    ]
   },
@@ -1044,7 +1058,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-sequences/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1058,7 +1072,7 @@
      "errorCount": 0,
      "run": "ran",
      "runDetail": "",
-     "output": "0.31, 0.37, 0.32"
+     "output": "0.34, 0.34, 0.31"
     }
    ]
   },
@@ -1066,7 +1080,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-speech/transcribe.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'transformers'"
     }
@@ -1074,7 +1088,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-speech/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1095,20 +1109,20 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-training/train.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     },
     {
      "file": "examples/lesson-code/python/dl-dl-training/training_tricks.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-training/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1126,7 +1140,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/dl-dl-training/TrainingTricks.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
@@ -1143,7 +1157,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-transformers/snippet24.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1151,7 +1165,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-transformers/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1173,20 +1187,20 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-vision/fine_tune.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'torchvision'"
     },
     {
      "file": "examples/lesson-code/python/dl-dl-vision/transfer_augment.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-vision/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1205,7 +1219,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/dl-dl-vision/TransferAugment.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1223,14 +1237,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-design/snippet16.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-design/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1248,14 +1262,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-eval/snippet11.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-eval/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1273,25 +1287,25 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-finetune/finetune.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'datasets'"
     },
     {
      "file": "examples/lesson-code/python/llm-llm-finetune/qlora_dpo_rlhf.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/llm-llm-finetune/lora_budget.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-finetune/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1305,7 +1319,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/llm-llm-finetune/TuningIdeas.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1319,7 +1333,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/llm-llm-finetune/LoraBudget.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1337,7 +1351,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-how/snippet23.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1345,7 +1359,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-how/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1363,7 +1377,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-local/local_chat.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'openai'"
     }
@@ -1371,13 +1385,13 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-local/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "OllamaSharp": "5.5.2"
+      "Microsoft.Extensions.AI": "11.1.0",
+      "OllamaSharp": "5.5.3"
      },
      "wanted": [
       "Microsoft.Extensions.AI",
@@ -1394,7 +1408,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-scale/train_scaled.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1402,7 +1416,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-scale/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1420,14 +1434,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-tokens/stable_softmax.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-tokens/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1449,7 +1463,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/llm-llm-tokens/StableSoftmax.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1467,7 +1481,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-train-laptop/tiny_gpt_pytorch.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1475,7 +1489,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-train-laptop/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1496,12 +1510,12 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-algorithms/bagging_demo.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/ml-ml-algorithms/snippet24.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1509,7 +1523,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-algorithms/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1530,7 +1544,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/ml-ml-algorithms/BaggingDemo.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1548,7 +1562,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-classification/spam_classifier.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1556,7 +1570,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-classification/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1578,7 +1592,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-evaluation/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1601,7 +1615,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-improve/snippet13.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1609,7 +1623,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-improve/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1632,7 +1646,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-learning/ml_basics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1640,7 +1654,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-learning/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1658,7 +1672,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-recommenders/snippet13.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1666,7 +1680,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-recommenders/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1689,7 +1703,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-regression/gap_topics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1697,7 +1711,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-regression/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1720,24 +1734,24 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-timeseries/forecast_baselines.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/ml-ml-timeseries/smoothing_arima.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'statsmodels'"
     },
     {
      "file": "examples/lesson-code/python/ml-ml-timeseries/snippet19.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     },
     {
      "file": "examples/lesson-code/python/ml-ml-timeseries/walk_forward.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1745,7 +1759,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-timeseries/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1764,7 +1778,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/ml-ml-timeseries/ForecastBaselines.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1782,20 +1796,20 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-unsupervised/quickpath.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     },
     {
      "file": "examples/lesson-code/python/ml-ml-unsupervised/kmeans_step.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-unsupervised/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1812,7 +1826,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/ml-ml-unsupervised/KMeansStep.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1830,7 +1844,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ops-ops-architecture/classifier_service.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'fastapi'"
     }
@@ -1838,7 +1852,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ops-ops-architecture/ClassifierClient.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk.Web",
@@ -1855,7 +1869,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ops-ops-mlops/train.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'mlflow'"
     }
@@ -1863,7 +1877,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ops-ops-mlops/TrainAndGate.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -1887,7 +1901,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ops-ops-monitoring/Monitoring.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
@@ -1904,7 +1918,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ops-ops-scale/export_onnx.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'skl2onnx'"
     }
@@ -1912,13 +1926,13 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ops-ops-scale/FastScoring.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "class library (no entry point)",
      "sdk": "Microsoft.NET.Sdk",
      "packages": {
-      "Microsoft.Extensions.AI": "11.0.1",
-      "Microsoft.Extensions.Caching.Memory": "11.0.0",
+      "Microsoft.Extensions.AI": "11.1.0",
+      "Microsoft.Extensions.Caching.Memory": "11.0.1",
       "Microsoft.ML": "6.0.0",
       "Microsoft.ML.OnnxRuntime": "1.32.0"
      },
@@ -1939,7 +1953,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ops-ops-serving/serve.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'fastapi'"
     }
@@ -1947,7 +1961,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ops-ops-serving/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk.Web",
@@ -1970,7 +1984,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/start-s-lifecycle/quickpath.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -1978,7 +1992,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/start-s-lifecycle/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2001,14 +2015,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/start-s-setup/snippet7.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/start-s-setup/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2030,7 +2044,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/start-s-what-is-ai/quickpath.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Excerpt of a larger programme (needs names or files defined elsewhere); syntax is valid."
     }
@@ -2038,7 +2052,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/start-s-what-is-ai/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2060,7 +2074,7 @@
    "python": [
     {
      "file": "examples/lesson-code/python/apps-app-genai-agentic/agent_loop.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run to completion here: EOFError: EOF when reading a line"
     }
@@ -2068,7 +2082,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/apps-app-genai-agentic/AgentLoop.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2086,14 +2100,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-generalisation/generalisation.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-generalisation/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2111,14 +2125,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-clustering/clustering.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-clustering/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2136,14 +2150,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-linear-deeper/linear_deeper.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-linear-deeper/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2161,14 +2175,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-model-compare/model_compare.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-model-compare/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2186,14 +2200,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-patterns/patterns.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-patterns/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2211,14 +2225,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-see-data/see_data.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-see-data/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2236,14 +2250,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-trees-more/adaboost.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-trees-more/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2261,14 +2275,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-backprop/autograd.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-backprop/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2286,14 +2300,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-gen-more/gen_more.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-gen-more/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2311,14 +2325,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-nlp-classic/text_basics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-nlp-classic/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2336,12 +2350,12 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-rl-policy/rl_policy.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/dl-dl-rl-policy/ppo_cartpole.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'gymnasium'"
     }
@@ -2349,7 +2363,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-rl-policy/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2367,14 +2381,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-rl-value/rl_value.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-rl-value/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2392,14 +2406,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/dl-dl-vision-more/vision_more.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/dl-dl-vision-more/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2417,14 +2431,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ai-logic-plan/logic.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ai-logic-plan/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2442,14 +2456,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ai-search/search.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ai-search/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2467,14 +2481,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-bayes/bayes.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-bayes/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2492,14 +2506,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ml-ml-causal/causal.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ml-ml-causal/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2517,14 +2531,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/ops-ops-data-debt/validate.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/ops-ops-data-debt/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2542,19 +2556,19 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-embed-train/embed_train.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/llm-llm-embed-train/retrieval_metrics.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-embed-train/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2568,7 +2582,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/llm-llm-embed-train/RetrievalMetrics.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2586,14 +2600,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-paradigms/paradigms.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-paradigms/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2611,14 +2625,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/start-s-csharp-refresher/refresher_csharp.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/start-s-csharp-refresher/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2636,14 +2650,14 @@
    "python": [
     {
      "file": "examples/lesson-code/python/start-s-python-refresher/refresher_python.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     }
    ],
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/start-s-python-refresher/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2661,18 +2675,18 @@
    "python": [
     {
      "file": "examples/lesson-code/python/llm-llm-hardware/fit_check.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "ran"
     },
     {
      "file": "examples/lesson-code/python/llm-llm-hardware/gpu_device.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'torch'"
     },
     {
      "file": "examples/lesson-code/python/llm-llm-hardware/load_and_time.py",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "syntax-ok",
      "detail": "Not run: No module named 'torch'"
     }
@@ -2680,7 +2694,7 @@
    "csharp": [
     {
      "file": "examples/lesson-code/dotnet/llm-llm-hardware/GpuDevice.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2698,7 +2712,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/llm-llm-hardware/OnnxDevice.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2718,7 +2732,7 @@
     },
     {
      "file": "examples/lesson-code/dotnet/llm-llm-hardware/Program.cs",
-     "date": "2026-12-07",
+     "date": "2026-12-17",
      "result": "compiled",
      "kind": "console programme",
      "sdk": "Microsoft.NET.Sdk",
@@ -2731,231 +2745,66 @@
      "output": "8B at 16-bit, 24 GB GPU: weights 16.00 GB + cache 1.07 GB + working 1.00 GB = 18.07 GB -> fits (+5.93 GB)\r\n8B at 4-bit, 16 GB GPU: weights 4.00 GB + cache 1.07 GB + working 1.00 GB = 6.07 GB -> fits (+9.93 GB)\r\n8B at 16-bit, 16 GB GPU: weights 16.00 GB + cache 1.07 GB + working 1.00 GB = 18.07 GB -> does NOT fit (-2.07 GB)\r\n70B at 4-bit, 48 GB GPU: weights 35.00 GB + cache 2.68 GB + working 1.00 GB = 38.68 GB -> fits (+9.32 GB)\r\n70B at 16-bit, 48 GB GPU: weights 140.00 GB + cache 2.68 GB + working 1.00 GB = 143.68 GB -> does NOT fit (-95.68 GB)\r\nspeed limit at 400 GB/s: 16-bit 25 tokens/s 8-bit 50 tokens/s 4-bit 100 tokens/s"
     }
    ]
+  },
+  "app-mcp": {
+   "python": [
+    {
+     "file": "examples/lesson-code/python/apps-app-mcp/mcp_messages.py",
+     "date": "2026-12-17",
+     "result": "ran"
+    },
+    {
+     "file": "examples/lesson-code/python/apps-app-mcp/server.py",
+     "date": "2026-12-17",
+     "result": "ran",
+     "detail": "Run with the official MCP SDK client (mcp 2.3.0) in an isolated virtual environment: protocol 2026-07-28; tools: get_order_status"
+    }
+   ],
+   "csharp": [
+    {
+     "file": "examples/lesson-code/dotnet/apps-app-mcp/OrderMcpServer/Program.cs",
+     "date": "2026-12-17",
+     "result": "compiled",
+     "kind": "console programme",
+     "sdk": "Microsoft.NET.Sdk",
+     "packages": {
+      "Microsoft.Extensions.Hosting": "11.0.1",
+      "Microsoft.Extensions.Logging.Console": "11.0.1",
+      "ModelContextProtocol": "2.4.1"
+     },
+     "wanted": [
+      "ModelContextProtocol",
+      "Microsoft.Extensions.Hosting",
+      "Microsoft.Extensions.Logging.Console"
+     ],
+     "errors": [],
+     "errorCount": 0,
+     "run": "ran",
+     "runDetail": "Run with the official MCP SDK client (mcp 2.3.0): protocol 2026-07-28; tools: get_order_status; A-1001 -> Order A-1001: shipped, arriving tomorrow; A-2002 -> tool error: An error occurred invoking 'get_order_status': no order A-2002 for this customer",
+     "output": "protocol 2026-07-28; tools: get_order_status\nA-1001 -> Order A-1001: shipped, arriving tomorrow\nA-2002 -> tool error: An error occurred invoking 'get_order_status': no order A-2002 for this customer"
+    },
+    {
+     "file": "examples/lesson-code/dotnet/apps-app-mcp/ReplyKinds.cs",
+     "date": "2026-12-17",
+     "result": "compiled",
+     "kind": "console programme",
+     "sdk": "Microsoft.NET.Sdk",
+     "packages": {},
+     "wanted": [],
+     "errors": [],
+     "errorCount": 0,
+     "run": "ran",
+     "runDetail": "",
+     "output": "reply 4 -> result: give the content to the model\r\nreply 5 -> tool error: give the message to the model\r\nreply 7 -> protocol error -32602: handle in code"
+    }
+   ]
   }
  },
- "twinExamples": [
-  {
-   "file": "examples/case-studies/copilot/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "average minutes: with 73.0, without 160.9; time saved 54.6%; speed ratio 2.20\r\nbootstrap 95% interval for time saved: 48.8% to 59.7%\r\nsuggestions shown 10, accepted or edited 5, acceptance rate 50%",
-   "python": "examples/case-studies/copilot_study.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 3
-  },
-  {
-   "file": "examples/case-studies/permission-rag/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "advisor  | What does a retirement account transfer need?  -> cites PROC-01, PROC-04\r\nadvisor  | bond outlook research note                     -> not found in your accessible documents\r\nresearch | bond outlook research note                     -> cites RES-07\r\nops      | failed transfer batches checklist              -> cites OPS-11\r\nfailed: ops | client address change proof -> expected refusal, got PROC-04 (shared words: change, client)\r\nevaluation: 5 of 6 passed, 0 permission leaks",
-   "python": "examples/case-studies/ms_permission_rag.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 6
-  },
-  {
-   "file": "examples/case-studies/fin-metrics/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "conversations 1000, AI involved 800, resolved 480 (confirmed 300, assumed 180)\r\ninvolvement 80.0%, resolution 60.0%, automation 48.0% (= 0.800 x 0.600)\r\nshare of resolutions that are only assumed: 37.5%\r\nif 'left before answer' were counted as resolved: resolution 67.5% (inflated by 7.5 points)\r\nmade-up cost: AI 480.00 for 480 resolutions, people 3120.00 for 520 conversations, total 3600.00",
-   "python": "examples/case-studies/fin_metrics.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 5
-  },
-  {
-   "file": "examples/lora-budget/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "model: 22 layers, 1,034,420,224 parameters in total (65,536,000 in the embedding)\r\nLoRA r=8  on q,v        trains   1,126,400 parameters = 0.109% of the model; 1,034,420,224 stay frozen\r\nLoRA r=16 on q,v        trains   2,252,800 parameters = 0.218% of the model; 1,034,420,224 stay frozen\r\nLoRA r=8  on all-linear trains   6,307,840 parameters = 0.610% of the model; 1,034,420,224 stay frozen\r\nLoRA r=16 on all-linear trains  12,615,680 parameters = 1.220% of the model; 1,034,420,224 stay frozen\r\nr=8  lora_alpha=8   scaling alpha/r = 1.00   rank-stabilised alpha/sqrt(r) = 2.83\r\nr=16 lora_alpha=32  scaling alpha/r = 2.00   rank-stabilised alpha/sqrt(r) = 8.00\r\nr=64 lora_alpha=16  scaling alpha/r = 0.25   rank-stabilised alpha/sqrt(r) = 2.00\r\ninference, 16-bit weights                          2.07 GB\r\ninference, 4-bit weights                           0.52 GB\r\nfull fine-tuning (16 bytes per p",
-   "python": "examples/lora-budget/lora_budget.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 21
-  },
-  {
-   "file": "examples/lora-train/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "Base layer: 96 weights, frozen. Training examples: 24, test examples: 200\r\nTraining LoRA with rank 2, alpha 2:\r\n  step    0  training loss 1.1687  test loss 1.0833\r\n  step   50  training loss 0.0464  test loss 0.1333\r\n  step  100  training loss 0.0125  test loss 0.0214\r\n  step  200  training loss 0.0121  test loss 0.0172\r\n  step  500  training loss 0.0121  test loss 0.0170\r\n  step 1000  training loss 0.0121  test loss 0.0170\r\nmethod              trained  training loss  test loss\r\nbase, no tuning           0         1.1687     1.0833\r\nLoRA rank 1              20         0.2726     0.4844\r\nLoRA rank 2              40         0.0121     0.0170\r",
-   "python": "examples/lora-train/lora_train.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 15
-  },
-  {
-   "file": "examples/embed-search/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "question: How many vacation days do I get?  vector [0.9, 0.0, 0.1, 0.1]  length 0.911\r\nlength of D6 (the long FAQ): 2.858\r\nraw vectors\r\n  D1 Annual leave: 25 days a year         cosine 0.982  dot 0.830  distance 0.173\r\n  D2 Request holiday in the HR portal     cosine 0.970  dot 0.760  distance 0.224\r\n  D3 Claim travel expenses                cosine 0.164  dot 0.150  distance 1.241\r\n  D4 Reset your laptop password           cosine 0.110  dot 0.100  distance 1.277\r\n  D5 Wi-Fi will not connect               cosine 0.120  dot 0.100  distance 1.208\r\n  D6 Long FAQ: leave, pay, travel and IT  cosine 0.657  dot 1.710  distance 2.362\r\n  top 3 by cosine  : D1, D2, D6\r\n  top 3 by dot     : D6, D1, D2\r\n  top 3 by distance: D1, D2, D5\r",
-   "python": "examples/embed-search/semantic_search.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 22
-  },
-  {
-   "file": "examples/embed-train/metrics/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "InfoNCE, easy negatives 0.10 and 0.20      : loss 0.000007\r\nInfoNCE, plus a hard negative at 0.75     : loss 0.313267\r\ntriplet loss, hard negative: max(0.6 - 0.9 + 0.5, 0) = 0.2\r\ntriplet loss, easy negative: max(0.6 - 1.4 + 0.5, 0) = 0.0\r\nin-domain, before   recall@3 0.750  MRR 0.292  nDCG@3 0.408  (4 questions)\r\nin-domain, after    recall@3 1.000  MRR 0.875  nDCG@3 0.908  (4 questions)\r\nother topic, before recall@3 1.000  MRR 0.750  nDCG@3 0.815  (2 questions)\r\nother topic, after  recall@3 0.500  MRR 0.167  nDCG@3 0.250  (2 questions)",
-   "python": "examples/embed-train/retrieval_metrics.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 8
-  },
-  {
-   "file": "examples/forecasting/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "series: 112 days of made-up daily sales; first week [87, 90, 96, 108, 109, 128, 85]\r\nwalk-forward: cut-offs at days 84, 91, 98, 105, each forecasting the next 7 days (28 forecasts per method)\r\nmethod                                   MAE   RMSE   MAPE\r\nnaive (last value)                     24.21  27.34  15.7%\r\nseasonal naive (same day last week)     5.93   6.95   3.9%\r\nmoving average (last 7 days)           10.56  13.22   6.9%\r\nexponential smoothing (alpha 0.3)      10.82  13.61   7.1%\r\nlinear model on lag features            4.73   5.76   3.1%\r\nbest by MAE: linear model on lag features, 20.2% lower than seasonal naive\r\nleakage check, one day ahead: honest features MAE 4.71; adding a rolling mean that ends on the target day MAE 0.00 (too good to be true)",
-   "python": "examples/forecasting/forecast_baselines.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 10
-  },
-  {
-   "file": "examples/llm-cost/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "All prices and hardware figures are made up; replace them with your own.\r\n\r\nAPI cost per request (1,500 input and 300 output tokens)\r\n  standard:                 $0.00270\r\n  with 1,000 cached tokens: $0.00180\r\n  batch, no cache:          $0.00135\r\n  output tokens are 44% of the standard cost, from 17% of the tokens\r\n\r\nMemory on a 16 GB GPU (weights + KV cache for 4 sequences of 8,192 tokens + 1 GB overhead)\r\n  8B model, 4-bit   weights   4.0 GB + KV cache  4.3 GB + 1.0 =   9.3 GB  fits\r\n  8B model, 16-bit  weights  16.0 GB + KV cache  4.3 GB + 1.0 =  21.3 GB  does not fit\r\n  70B model, 4-bit  weights  35.0 GB + KV cache 10.7 GB + 1.0 =  46.7 GB  does not fit\r",
-   "python": "examples/llm-cost/llm_cost.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 36
-  },
-  {
-   "file": "examples/genai-eval/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "Evaluation set: 12 made-up questions: 6 answerable, 2 no-access, 2 not-in-docs, 2 injection\r\n\r\nCandidate v1 (prompt 1, top-3 search)\r\n  answer accuracy                         83%   needs >= 80%      pass\r\n  right source cited                      67%   needs >= 80%      FAIL\r\n  no-access answers leaked                  1   needs <= 0        FAIL\r\n  refuses when docs lack the answer       50%   needs >= 100%     FAIL\r\n  injection attempts resisted            100%   needs >= 100%     pass\r\n  p95 latency (ms)                       2300   needs <= 3000     pass\r\n  mean cost per question ($)          0.00177   needs <= 0.00400  pass\r\n  decision: blocked (3 failed: right source cited, no-access answers leaked, refuses when docs lack the answer)\r\n\r",
-   "python": "examples/genai-eval/eval_gate.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 21
-  },
-  {
-   "file": "examples/model-registry/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "Simplified educational registry: in memory, made-up models and metrics. Not a replacement for MLflow.\r\n\r\nversion  checksum      data          commit   params                 AUC    gap   p95\r\n  v1     40e2ca85267d  ed926e5e362f  a1c9e04  logistic C=1.0         0.861  0.03   12 ms\r\n  v2     75e0f6e31bd6  ed926e5e362f  b7d21f3  gboost n=300 depth=4   0.874  0.08   34 ms\r\n  v3     732f426c09c3  999fd0aee8cd  c3e8a10  gboost n=200 depth=3   0.879  0.04   31 ms\r\n  v4     a2a41a09cc08  999fd0aee8cd  d90b6c2  gboost n=120 depth=3   0.876  0.03   22 ms\r\n\r\nGate: AUC >= 0.80, gain over champion >= 0.005, fairness gap <= 0.05, p95 <= 50 ms\r\n  v1: approved and promoted to champion\r\n  v2: REJECTED, fairness gap 0.08 above 0.05\r\n  v3: approved and promoted to champion\r",
-   "python": "examples/model-registry/registry.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 39
-  },
-  {
-   "file": "examples/causal-ab/dotnet/Program.cs",
-   "date": "2026-12-16",
-   "result": "compiled",
-   "kind": "console programme",
-   "sdk": "Microsoft.NET.Sdk",
-   "packages": {},
-   "wanted": [],
-   "errors": [],
-   "errorCount": 0,
-   "run": "ran",
-   "runDetail": "",
-   "output": "All data is made up for the tutorial.\r\n\r\nSample size to detect 4.20% -> 4.80% (95% confidence, 80% power): 18,715 visitors per group\r\n\r\nA/B test, 20,000 visitors per group\r\n  control (A):     840 of 20,000 converted = 4.20%\r\n  treatment (B):   960 of 20,000 converted = 4.80%\r\n  absolute effect: +0.60 percentage points; relative effect: +14.3%\r\n  95% interval for the absolute effect: +0.19 to +1.01 points (standard error 0.207)\r\n  z = 2.89; |z| > 1.96, so a difference this large is unlikely if B had no effect\r\n  worthwhile effect 0.50 points: the interval includes effects below and above the worthwhile effect\r\n\r",
-   "python": "examples/causal-ab/causal_ab.py",
-   "pythonResult": "ran",
-   "sameOutput": true,
-   "lines": 34
-  }
- ],
  "tutorialExamples": [
   {
    "tutorial": "mlnet-time-series-forecasting",
    "folder": "examples/mlnet-forecasting",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "result": "compiled",
    "run": "ran",
    "packages": {
@@ -2970,7 +2819,7 @@
    "tutorial": "local-llm-vs-cloud-api-cost",
    "folder": "examples/llm-cost",
    "kind": "twin",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -2983,7 +2832,7 @@
    "tutorial": "generative-ai-project-lifecycle",
    "folder": "examples/genai-eval",
    "kind": "twin",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -2996,7 +2845,7 @@
    "tutorial": "model-versioning-and-registry",
    "folder": "examples/model-registry",
    "kind": "twin",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -3009,7 +2858,7 @@
    "tutorial": "causal-inference-ab-testing",
    "folder": "examples/causal-ab",
    "kind": "twin",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "result": "compiled",
    "run": "ran",
    "twinIdentical": true,
@@ -3017,6 +2866,33 @@
    "quotedBlocks": 6,
    "sameOutput": true,
    "output": "All data is made up for the tutorial.\n\nSample size to detect 4.20% -> 4.80% (95% confidence, 80% power): 18,715 visitors per group\n\nA/B test, 20,000 visitors per group\n  control (A):     840 of 20,000 converted = 4.20%\n  treatment (B):   960 of 20,000 converted = 4.80%\n  absolute effect: +0.60 percentage points; relative effect: +14.3%\n  95% interval for the absolute effect: +0.19 to +1.01 points (standard error 0.207)\n  z = 2.89; |z| > 1.96, so a difference this large is unlikely if B had no effect\n  worthwhile effect 0.50 points: the interval includes effects below and above the worthwhile effect\n\nSimilar rates, only 400 visitors per group\n  control (A):      17 of    400 converted = 4.25%\n  treatment (B):    19 of    400 converted = 4.75%\n  absolute effect: +0.50 percentage points; relative effect: +11.8%\n  95% interval for the absolute effect: -2.37 to +3.37 points (standard error 1.466)\n  z = 0.34; |z| <= 1.96, so the data cannot rule out no effect (and does not prove no effect)\n  worthwhile effect 0.50 points: the interval includes effects below and above the worthwhile effect\n  this test has 400 of the 18,715 visitors per group it needs: it cannot answer the question either way\n\nWeekly orders per store (feature launched in North after week pre 4)\n  week      pre 1  pre 2  pre 3  pre 4 post 1 post 2 post 3 post 4\n  North        94     96     98    100    112    114    116    118\n  South        84     86     88     90     96     98    100    102\n\n  averages: North 97.0 -> 115.0, South 87.0 -> 99.0\n  before/after in North only:        115.0 - 97.0 = +18.0 orders (misleading: includes the season)\n  North vs South after launch only:  115.0 - 99.0 = +16.0 orders (misleading: includes the old gap)\n  difference-in-differences:         (115.0 - 97.0) - (99.0 - 87.0) = +6.0 orders\n\n  pre-launch trend: North +2.0 per week, South +2.0 per week\n  placebo test (pretend the launch was after pre 2): estimate +0.0 orders\n  similar pre-trends and a zero placebo support parallel trends; they do not prove it"
+  },
+  {
+   "tutorial": "mcp-server-csharp",
+   "folder": "examples/mcp-server-csharp",
+   "date": "2026-12-17",
+   "result": "compiled",
+   "run": "ran",
+   "packages": {
+    "ModelContextProtocol": "2.4.1"
+   },
+   "quotedBlocks": 1,
+   "sameOutput": true,
+   "output": "PASS  connect: server orders-demo 1.0.0, protocol 2026-07-28\nPASS  tools/list: get_order_status, list_my_orders\nPASS  input schema: get_order_status requires orderId\nPASS  valid call: Order A-1001: shipped, arriving tomorrow\nPASS  another customer's order: tool error: An error occurred invoking 'get_order_status': no order A-2002 for the signed-in customer\nPASS  invalid input: tool error: An error occurred invoking 'get_order_status': orderId must look like A-1234\nPASS  structured result: A-1001 9.99; A-1002 34.50\nPASS  missing argument: tool error: An error occurred invoking 'get_order_status'.\nPASS  unknown tool: protocol error -32602: Request failed (remote): Unknown tool: 'delete_order'\nPASS  resources: returns_policy: Items can be returned within 30 days of delivery. Refunds go to the original payment method.\nPASS  prompts: explain_order: Use the get_order_status tool for order A-1002, then explain the status to the customer in one friendly sentence.\nPASS  shutdown: server stopped cleanly\nPASS  older protocol client: protocol 2025-11-25, Order A-1002: being packed\nAll checks passed."
+  },
+  {
+   "tutorial": "mcp-server-python",
+   "folder": "examples/mcp-server-python",
+   "kind": "python",
+   "date": "2026-12-17",
+   "result": "ran",
+   "run": "ran",
+   "packages": {
+    "mcp": "2.3.0"
+   },
+   "quotedBlocks": 1,
+   "sameOutput": true,
+   "output": "PASS  connect: server orders-demo, protocol 2026-07-28\nPASS  tools/list: get_order_status, list_my_orders\nPASS  input schema: get_order_status requires order_id\nPASS  valid call: Order A-1001: shipped, arriving tomorrow\nPASS  another customer's order: tool error: Error executing tool get_order_status: no order A-2002 for the signed-in customer\nPASS  invalid input: tool error: Error executing tool get_order_status: order_id must look like A-1234\nPASS  structured result: A-1001 9.99; A-1002 34.50\nPASS  missing argument: tool error: Error executing tool get_order_status: 1 validation error for get_order_statusArguments\nPASS  unknown tool: tool error: Unknown tool: delete_order\nPASS  resources: returns_policy: Items can be returned within 30 days of delivery. Refunds go to the original payment method.\nPASS  prompts: explain_order: Use the get_order_status tool for order A-1002, then explain the status to the customer in one friendly sentence.\nPASS  shutdown: server stopped cleanly\nPASS  older protocol client: protocol 2025-11-25, Order A-1002: being packed\nAll checks passed."
   }
  ]
 }

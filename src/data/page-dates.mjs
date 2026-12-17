@@ -40,7 +40,7 @@ export const PAGE_DATES = {
   'cases/duolingo.html': LAUNCHED,
   'cases/john-deere.html': LAUNCHED,
   'cases/deepmind-cooling.html': LAUNCHED,
-  'cases/intercom-fin.html': { published: SITE_LAUNCH, modified: '2026-12-04', evidence: 'SEO-03B: summary, verified facts, measurement limits, design and Python and C# examples rewritten' },
+  'cases/intercom-fin.html': { published: SITE_LAUNCH, modified: '2026-12-17', evidence: 'DEV-AI-REL-01A (2026-12-17): the broken comparison source was replaced by the Fin site and the pricing page, and the unsupported ecommerce range was removed; before that, SEO-03B: summary, verified facts, measurement limits, design and Python and C# examples rewritten' },
   'cases/moderna.html': LAUNCHED,
   'cases/lowes.html': LAUNCHED,
   'cases/github-copilot.html': { published: SITE_LAUNCH, modified: '2026-12-04', evidence: 'SEO-03B: summary, verified facts, measurement limits, design and Python and C# examples rewritten' },
@@ -68,6 +68,11 @@ export const PAGE_DATES = {
   'calculators/forecast-error-calculator.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-05B: calculator written and its formulas checked by tests/calc.test.mjs on 2026-12-07; published with the 2026-12-08 release' },
   'calculators/classification-metrics-calculator.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-05C: calculator written and its formulas checked by tests/calc.test.mjs on 2026-12-07; published with the 2026-12-08 release' },
   'calculators/embedding-storage-calculator.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-05B: calculator written and its formulas checked by tests/calc.test.mjs on 2026-12-07; published with the 2026-12-08 release' },
+  // A new lesson that is not yet live (DEV-AI-REL-01A): lessons take lastmod from `updated:` and never emit datePublished, so
+  // this entry only puts the lesson under the release gate. `modified` must equal the lesson's `updated:`.
+  'lessons/app-mcp.html': { created: '2026-12-17', modified: '2026-12-17', pending: true, evidence: 'DEV-AI-01.1: new lesson written and its Python examples run on 2026-12-17; not yet live' },
+  'tutorials/mcp-server-python.html': { created: '2026-12-17', modified: '2026-12-17', pending: true, evidence: 'DEV-AI-01.3: new tutorial written and its example run with the MCP Python SDK 2.3.0 client on 2026-12-17; not yet live' },
+  'tutorials/mcp-server-csharp.html': { created: '2026-12-17', modified: '2026-12-17', pending: true, evidence: 'DEV-AI-01.2: tutorial written and its program built and run with the official MCP C# SDK 2.4.1 on 2026-12-17; not yet published' },
   'tutorials/causal-inference-ab-testing.html': { created: '2026-12-07', modified: '2026-12-07', published: '2026-12-08', evidence: 'SEO-04C: tutorial written and its Python and C# programs run on 2026-12-07; published with the 2026-12-08 release' },
   // Simulations on their own page (SEO-07A). Published with the 2026-12-16 release (change the date before merging if the deployment happens on a later day).
   'simulations/k-means-dbscan.html': { created: '2026-12-16', modified: '2026-12-16', published: '2026-12-16', evidence: 'SEO-07A: page written on 2026-12-16; its numbers are printed by examples/sim-core/core.py and compared by scripts/check-sims.mjs; published with the 2026-12-16 release' },

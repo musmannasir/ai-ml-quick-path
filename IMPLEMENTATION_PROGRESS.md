@@ -83,6 +83,12 @@ Not run: Microsoft Edge, Firefox, Safari, real phones, a screen reader, Lighthou
 7. Performance: Lighthouse lab run; the full-text index is 540 KB and loads only when search is used.
 8. Lesson feedback link (needs the owner's repository or contact choice).
 9. Owner decisions still pending: domain for `SITE_URL`, contact email, AdSense ids, hosting go-ahead.
+10. DEV-AI tracked items (2026-12-17):
+    - Closed 2026-12-17 (DEV-AI-REL-01A): the 404 source `intercom-compare` was replaced by `intercom-fin-site` (fin.ai, 76% across 12,000+ customers) and `intercom-pricing` ($0.99 per outcome); the ecommerce range 70–84% was removed because no current Intercom page states it. `npm run check:links`: 0 failed.
+    - Manual screen-reader verification (NVDA or Narrator) of the MCP lesson, its simulation and the new lesson facts panel has not been done; the automated checks do not replace it.
+    - Closed 2026-12-17 (DEV-AI-01.3): the MCP Python SDK sample in `app-mcp` now runs with the SDK client (mcp 2.3.0) in the isolated virtual environment `examples/mcp-server-python/.venv`, created by `npm run verify:code` from `requirements.txt`.
+    - Pending QA (owner, 2026-12-17): real browser zoom at 125%, 150% and 200% (the layout audit uses the equivalent narrower widths), a manual screen-reader session, and Firefox and Safari checks. The automated layout audit (`npm run test:layout`) stays a required gate.
+    - Update 2026-12-17 (DEV-AI-REL-01A): real Edge browser zoom (profile zoom setting, not a narrower viewport) at 100%, 125%, 150% and 200% on 8 pages passed (no horizontal scroll or overflow; `qa/zoom-results.json`). Still open: a manual screen-reader session (Narrator is installed but no listening session was possible; automated accessibility-tree checks of the 3 new pages passed in both themes), Firefox (not installed) and Safari (no macOS device).
 
 ## Round 2, 2026-11-16 (same branch)
 

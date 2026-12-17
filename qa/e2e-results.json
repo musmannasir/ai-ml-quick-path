@@ -1,32 +1,32 @@
 {
-  "date": "2026-12-16T07:18:36.863Z",
+  "date": "2026-12-17T13:04:29.295Z",
   "browser": "Chromium (Playwright)",
-  "pages": 151,
-  "passed": 224,
+  "pages": 154,
+  "passed": 228,
   "failed": 0,
   "results": [
     {
-      "name": "No uncaught JS errors on all 151 pages (light)",
+      "name": "No uncaught JS errors on all 154 pages (light)",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (light): 52618 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (light): 54282 text elements checked",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "No uncaught JS errors on all 151 pages (dark)",
+      "name": "No uncaught JS errors on all 154 pages (dark)",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (dark): 52618 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (dark): 54282 text elements checked",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Nothing loaded from other sites (no outside scripts, styles, images or frames) and every outside link is a marked reference link, on all 151 pages",
+      "name": "Nothing loaded from other sites (no outside scripts, styles, images or frames) and every outside link is a marked reference link, on all 154 pages",
       "pass": true,
       "detail": ""
     },
@@ -41,7 +41,7 @@
       "detail": ""
     },
     {
-      "name": "No document-level horizontal scroll (752 page × width combinations; widths 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920)",
+      "name": "No document-level horizontal scroll (758 page × width combinations; widths 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920)",
       "pass": true,
       "detail": ""
     },
@@ -671,7 +671,7 @@
       "detail": ""
     },
     {
-      "name": "Visuals: all 150 drawings keep their text inside the picture, with no overlapping text, and do not make the page scroll sideways at 320, 768 and 1280 px",
+      "name": "Visuals: all 151 drawings keep their text inside the picture, with no overlapping text, and do not make the page scroll sideways at 320, 768 and 1280 px",
       "pass": true,
       "detail": ""
     },
@@ -791,7 +791,7 @@
       "detail": ""
     },
     {
-      "name": "Animations: all 130 scenario end states of the hand-made animations keep their text inside the picture, with no overlaps",
+      "name": "Animations: all 133 scenario end states of the hand-made animations keep their text inside the picture, with no overlaps",
       "pass": true,
       "detail": ""
     },
@@ -831,12 +831,12 @@
       "detail": ""
     },
     {
-      "name": "Lesson facts: \"Created and maintained by\" links to the author page and to the editorial policy",
+      "name": "Lesson facts: no repeated author row, a link to how the guide is checked, no sideways scrolling, values full width, one-line status pills, code note in a details section",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "Author page: opens from a lesson, links to the editorial policy, has no advertisement and no photo",
+      "name": "Author page: opens from a case study byline, links to the editorial policy, has no advertisement and no photo",
       "pass": true,
       "detail": ""
     },
@@ -932,6 +932,26 @@
     },
     {
       "name": "Tutorial tutorials/causal-inference-ab-testing.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/mcp-server-csharp.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (publication pending)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/mcp-server-csharp.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/mcp-server-python.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (publication pending)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tutorial tutorials/mcp-server-python.html: every step link reaches its section, code blocks take keyboard focus, verified-code pill",
       "pass": true,
       "detail": ""
     },
