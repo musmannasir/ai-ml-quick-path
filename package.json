@@ -30,8 +30,10 @@
     "check:anims": "node scripts/check-anims.mjs",
     "test:dates": "node tests/dates.test.mjs",
     "test:calc": "node tests/calc.test.mjs",
-    "test:package": "node tests/package.test.mjs", "test:iis": "node tests/iis-render.mjs",
-    "audit:links": "node scripts/audit-links.mjs --strict"
+    "test:package": "node tests/package.test.mjs",
+    "test:iis": "node tests/iis-render.mjs",
+    "audit:links": "node scripts/audit-links.mjs --strict",
+    "test:layout": "node tests/layout-audit.mjs"
   },
   "devDependencies": {
     "playwright": "^1.56.0"

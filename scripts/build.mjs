@@ -172,9 +172,10 @@ function codeEvidence(l) {
   const pk = [...new Set(cs.flatMap((x) => Object.entries(x.packages || {}).map(([n, v]) => `${n} ${v}`)))];
   const ranN = cs.filter((x) => x.run === 'ran').length;
   const why = [...new Set(cs.filter((x) => x.run !== 'ran').map((x) => x.runDetail).filter(Boolean))].slice(0, 2).join(' ');
-  const runNote = ranN === cs.length ? (cs.length === 1 ? ' It also ran to the end without error.' : ' All of them also ran to the end without error.')
+  const how = [...new Set(cs.filter((x) => x.run === 'ran').map((x) => x.runDetail).filter(Boolean))].slice(0, 2).map((s) => ` ${s.replace(/[.;]?$/, '.')}`).join('');
+  const runNote = (ranN === cs.length ? (cs.length === 1 ? ' It also ran to the end without error.' : ' All of them also ran to the end without error.')
     : ranN ? ` ${ranN} of them also ran to the end without error. Not run: ${why || 'the others need a model, a service or data.'}`
-      : ` Compiled is not the same as run. Not run: ${why || 'it needs a model, a service or data that is not part of the sample.'}`;
+      : ` Compiled is not the same as run. Not run: ${why || 'it needs a model, a service or data that is not part of the sample.'}`) + how;
   if (cs.length && okN === cs.length) out.push({ lang: 'cs', kind: 'ok', label: ranN === cs.length ? 'C#: compiled and run' : 'C#: compiled', detail: `${cs.length === 1 ? 'The C# sample' : `All ${cs.length} C# samples`} compiled on ${cs[0].date} with .NET SDK ${tools.dotnet || ''}${pk.length ? ` (${pk.join(', ')})` : ' (no extra packages)'}.${runNote}` });
   else if (cs.length) out.push({ lang: 'cs', kind: 'warn', label: `C#: ${okN} of ${cs.length} compiled`, detail: `Checked ${cs[0].date} with .NET SDK ${tools.dotnet || ''}. ${cs.length - okN} sample${cs.length - okN > 1 ? 's do' : ' does'} not compile as shown, usually because it is an excerpt that needs code from elsewhere in the lesson.` });
   else out.push({ lang: 'cs', kind: 'warn', label: 'C#: not verified', detail: 'No compile record yet. Run npm run verify:code.' });
@@ -217,7 +218,11 @@ function mathsTopicHtml(lines, ctx) {
     return `<div class="ex"><p class="ex-title"><strong>${one(b.title)}</strong></p>${parts.length > 1 ? `<ol class="ex-steps">${parts.map((s) => `<li>${one(s)}</li>`).join('')}</ol>` : `<p>${one(b.rest)}</p>`}</div>`;
   }).join('\n');
 }
-const pill = (e) => `<span class="pill pill-${e.kind}">${esc(e.label)}</span>`;
+// A status mark in text as well as colour (\u2713 done, ! partly checked, \u2013 not checked), hidden from screen readers because the label says it.
+const PILL_MARK = { ok: '\u2713', warn: '!' };
+const pill = (e) => `<span class="pill pill-${e.kind}"><span class="pill-mark" aria-hidden="true">${PILL_MARK[e.kind] || '\u2013'}</span>${esc(e.label)}</span>`;
+// One date style for the lesson facts: "17 December 2026".
+const longDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 // ---------- lesson pages ----------
 const roadmapNodesForLesson = {};
@@ -323,7 +328,8 @@ LESSON_ORDER.forEach((id, idx) => {
 <aside class="lesson-rail" id="lesson-rail" aria-label="Lesson facts and contents">
   <nav class="rail-card toc-card" aria-labelledby="toc-h"><details class="rail-details" open><summary><h2 id="toc-h" class="rail-title">On this page</h2></summary><ol class="rail-toc">${tocItems.map((t) => `<li${langOf(t) ? ` data-lang-section="${langOf(t)}"` : ''}><a href="#${slug(t)}">${esc(t)}</a></li>`).join('')}</ol></details></nav>
   <section class="rail-card" aria-labelledby="facts-h"><details class="rail-details" open><summary><h2 id="facts-h" class="rail-title">Lesson facts</h2></summary>
-    <dl class="facts"><dt>Level</dt><dd>${levelBadge(l.level)}</dd><dt>Study time</dt><dd>About ${fmtMinutes(l.minutes)}</dd><dt>Maths</dt><dd>${esc(MATHS_LABEL[l.maths])}</dd>${l.updated ? `<dt>Content last changed</dt><dd><time datetime="${esc(l.updated)}">${new Date(l.updated + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></dd>` : ''}<dt>Reviewed</dt><dd>${esc(l.reviewed)}</dd><dt>Created and maintained by</dt><dd><a href="${ctx.root}author.html">${esc(AUTHOR.name)}</a><span class="facts-detail"><a href="${ctx.root}editorial.html">How this guide is checked</a></span></dd><dt>Code</dt><dd>${evidence.map((e) => `<span class="code-status">${pill(e)}</span>`).join('')}${l.code ? `<span class="facts-detail">${esc(l.code)}</span>` : ''}</dd></dl>
+    <dl class="facts"><dt>Level</dt><dd>${levelBadge(l.level)}</dd><dt>Study time</dt><dd>About ${fmtMinutes(l.minutes)}</dd><dt>Maths</dt><dd>${esc(MATHS_LABEL[l.maths])}</dd>${l.updated ? `<dt>Content last changed</dt><dd><time datetime="${esc(l.updated)}">${longDate(l.updated)}</time></dd>` : ''}<dt>Reviewed</dt><dd>${/^\d{4}-\d{2}-\d{2}$/.test(l.reviewed) ? `<time datetime="${esc(l.reviewed)}">${longDate(l.reviewed)}</time>` : esc(l.reviewed)}</dd><dt>Code checks</dt><dd><ul class="code-checks">${evidence.map((e) => `<li class="code-status">${pill(e)}</li>`).join('')}</ul>${l.code ? `<details class="facts-more"><summary>How the code was checked</summary><p>${esc(l.code)}</p></details>` : ''}</dd></dl>
+    <p class="facts-foot"><a href="${ctx.root}editorial.html">How this guide is checked</a></p>
     <h3 class="rail-sub">Prerequisites</h3>${prereqHtml}
     ${nodes.length ? `<h3 class="rail-sub">Roadmap steps</h3><ul class="rail-list">${nodes.map(({ r, n }) => `<li><a href="${ctx.root}roadmaps.html#node-${r.id}-${n.n}">${esc(r.title)}: step ${n.n}</a></li>`).join('')}</ul>` : ''}
   </details></section>

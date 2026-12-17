@@ -6,6 +6,7 @@
 import { renderDiagram } from './diagram.mjs';
 import { renderMathMoment } from './maths.mjs';
 import { renderSim, SIM_SECTION } from './sim.mjs';
+import { renderHardware } from './hardware.mjs';
 import { renderDiagramGroup } from './visual.mjs';
 import { renderStory, renderAuto, autoOn, ANIM_TYPES } from './anim.mjs';
 
@@ -56,6 +57,7 @@ export function md(src, ctx) {
         g[lang] = { title, body };
         continue;
       }
+      if (lang === 'hardware') { out.push(renderHardware(title, body, inline, ctx, ctx.file || 'lesson')); continue; }
       if (lang === 'sim') { out.push(renderSim(title, body, inline, ctx, ctx.file || 'lesson')); continue; }
       if (lang === 'maths') {
         const mm = renderMathMoment(title, body, inline, ctx, ctx.file || 'lesson');

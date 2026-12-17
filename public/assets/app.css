@@ -1455,3 +1455,29 @@ body.lp { margin: 0; background: var(--bg); color: var(--ink); font-family: var(
 .calc-matrix th[scope="row"] { text-align: left; white-space: nowrap; }
 .calc-matrix td { min-width: 7.5rem; }
 .calc + .calc { margin-top: var(--s-5); }
+
+/* "Can I run this on my laptop?" panel (src/lib/hardware.mjs, 2026-12-17) */
+.hw-panel { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--surface-2); padding: .7rem 1rem; margin: 1rem 0; }
+.hw-panel .hw-title { font-weight: 700; margin: 0 0 .5rem; }
+.hw-panel .table-wrap { margin: .4rem 0; }
+.hw-panel tbody th { text-align: left; font-weight: 600; }
+.hw-panel .hw-tested { margin: .5rem 0 .2rem; }
+
+/* Lesson facts in the side panel (2026-12-17). The panel is about 280px wide, so labels sit above their values there; a wider
+   panel (below 1200px the panel moves under the lesson) keeps two columns. Values wrap at spaces, never inside words. */
+.rail-card { container-type: inline-size; }
+.facts dd { overflow-wrap: break-word; }
+@container (max-width: 26rem) {
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .facts dt { font-size: .78rem; letter-spacing: .02em; margin-top: .55rem; }
+  .facts dt:first-child { margin-top: 0; }
+  .facts dd { margin-top: .1rem; }
+}
+.code-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.code-checks .code-status { margin: 0; }
+.code-status .pill { white-space: normal; overflow-wrap: normal; word-break: normal; display: inline-flex; align-items: baseline; gap: .35rem; padding: .1rem .6rem; font-size: .78rem; line-height: 1.45; }
+.pill-mark { font-weight: 800; }
+.facts-more { margin-top: .45rem; font-size: .8rem; color: var(--ink-3); border: 0; background: none; padding: 0; }
+.facts-more > summary { cursor: pointer; color: var(--ink-2); font-weight: 600; min-height: 0; padding: 0; }
+.facts-more p { margin: .3rem 0 0; line-height: 1.45; overflow-wrap: anywhere; max-width: none; }
+.facts-foot { margin: .7rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); font-size: .82rem; }
