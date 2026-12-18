@@ -35,9 +35,10 @@ Repository documentation for the marketing work. It is never served by the websi
 - No additional dependencies, so no new versions to pin and no new licences or known vulnerabilities to review.
 
 ## Actual testing evidence (2026-12-18, Windows 11)
-- Python 3.12.10: 14 of 14 checks passed (normal reply, follow-up through history, missing order number, malformed JSON, missing fields, wrong types and enum values, refusal and cut-off reply, one bounded retry, safe fallback, reset, history trimming, independent sessions, unauthorized order access, fabricated order status).
-- C# (.NET SDK 10.0.400): built with no warnings, 14 of 14 checks passed, output identical to Python line by line; the build's code verification compares the two outputs on every run.
-- The quoted output in the lesson (30 lines) was compared with a real run: every line appears in it.
+- Python 3.12.10: 20 of 20 checks passed (normal reply, follow-up through history, missing order number, malformed JSON, missing fields, wrong types and enum values, refusal and cut-off reply, one bounded retry, safe fallback, reset, history trimming, independent sessions, unauthorized order access, fabricated order status, and since DEV-AI-REL-02C: a question too long to send, a retry inside the context budget, customer text that looks like a retry note, a correct status with an invented delivery date, wrong facts in the free text, and a correct reply shown as the record states it).
+- C# (.NET SDK 10.0.400): built with no warnings, 20 of 20 checks passed, output identical to Python line by line; the build's code verification compares the two outputs on every run.
+- The quoted output in the lesson (35 lines since DEV-AI-REL-02C) was compared with a real run: every line appears in it, in order.
+- Each of the six new checks was shown to fail when its fix is removed (Python mutation runs, 2026-12-18).
 - **What is simulated:** the "model" is a rule-based stand-in that reads only the messages it is sent. No hosted or local language model was called. Hosted-provider calls shown elsewhere in the lesson are labelled as not run. Never describe the example as a test of a real LLM.
 
 ## Visual simulations and animations
@@ -84,7 +85,7 @@ Repository documentation for the marketing work. It is never served by the websi
 ## Reel concepts (20 to 40 seconds)
 - Screen recording of the "Checking a structured reply" simulation: step through "Text around the JSON" (retried and accepted), "A refusal" (not retried) and "A status that contradicts the record" (fallback). Cover text: "Valid JSON. Still rejected."
 - Screen recording of the history simulation: history on (answered), history off (asks which order), limit 200 (asks which order), summary on (answered). Cover text: "Why 'it' stopped working".
-- Split screen: the Python and C# programs both ending with "14 of 14 checks passed". Say clearly that the model is simulated.
+- Split screen: the Python and C# programs both ending with "20 of 20 checks passed". Say clearly that the model is simulated.
 
 ## Related live pages (LIVE_VERIFIED, safe to link now)
 - https://www.aimlquickpath.com/lessons/app-llm-api (older content until the release)
@@ -107,7 +108,8 @@ Rotate pillars so no topic runs twice in a row. Every link below was LIVE_VERIFI
 
 ## Known limitations
 - The model in the example is simulated; no real LLM was called, so nothing here shows how often a real model gets the format right.
-- Token numbers in the lesson and simulations are estimates (characters ÷ 4), not tokenizer counts.
+- Token numbers in the lesson and simulations are illustrative estimates (characters ÷ 4), not tokenizer counts.
+- Order facts shown to the customer are built from the application's records; the check of the model's free text recognises only dates, the four status words and order numbers, and is used for logging, not for approval. Replies that name no order are shown as the model wrote them.
 - Tested on Windows 11 only; macOS and Linux were not run.
 - The summary of dropped turns is one line written by the application; summaries written by a model were not built or tested.
 - Persistent memory across conversations is explained but not built.

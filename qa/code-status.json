@@ -637,6 +637,11 @@
      "file": "examples/lesson-code/python/apps-app-llm-api/support_assistant_2.py",
      "date": "2026-12-18",
      "result": "ran"
+    },
+    {
+     "file": "examples/lesson-code/python/apps-app-llm-api/support_assistant_3.py",
+     "date": "2026-12-18",
+     "result": "ran"
     }
    ],
    "csharp": [
@@ -1103,7 +1108,7 @@
      "errorCount": 0,
      "run": "ran",
      "runDetail": "",
-     "output": "0.35, 0.36, 0.30"
+     "output": "0.33, 0.30, 0.36"
     }
    ]
   },
@@ -3078,11 +3083,11 @@
    "errorCount": 0,
    "run": "ran",
    "runDetail": "",
-   "output": "Support assistant for a made-up shop. The model is simulated (rule-based): no language model is called.\r\nContract SupportReply: 6 required fields, no extra fields; context limit 200 estimated tokens, 60 kept for the answer\r\nToken numbers are estimates (characters / 4, rounded up), not tokenizer counts.\r\n1. Normal structured reply\r\n   user (S1): Where is my order A-1001?\r\n   messages sent: 2 (system + 0 history + question), about 140 of 200 tokens with the answer budget\r\n   attempt 1: accepted\r\n   result: accepted after 1 model call; intent=order_status order_id=A-1001 status=shipped next=none clarify=false\r\n   assistant: Order A-1001 has been shipped.\r\n   check 1, valid reply accepted first time: PASS\r\n2. Follow-up question resolved through history\r\n   user (S1): When will it arrive?\r",
+   "output": "Support assistant for a made-up shop. The model is simulated (rule-based): no language model is called.\r\nContract SupportReply: 6 required fields, no extra fields; context limit 200 estimated tokens, 60 kept for the answer\r\nToken numbers are estimates (characters / 4, rounded up), not tokenizer counts.\r\n1. Normal structured reply\r\n   user (S1): Where is my order A-1001?\r\n   messages sent: 2 (system + 0 history + question), about 170 of 200 tokens with the answer and retry budgets\r\n   attempt 1: accepted; model text agrees with the order record\r\n   result: accepted after 1 model call; intent=order_status order_id=A-1001 status=shipped next=none clarify=false\r\n   assistant: Order A-1001 has been shipped.\r\n   check 1, valid reply accepted first time: PASS\r\n2. Follow-up question resolved through history\r\n   user (S1): When will it arrive?\r",
    "python": "examples/support-assistant/support_assistant.py",
    "pythonResult": "ran",
    "sameOutput": true,
-   "lines": 156
+   "lines": 221
   }
  ],
  "tutorialExamples": [

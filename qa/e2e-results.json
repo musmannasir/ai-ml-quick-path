@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-18T11:11:51.342Z",
+  "date": "2026-12-18T11:56:12.192Z",
   "browser": "Chromium (Playwright)",
   "pages": 154,
   "passed": 230,
@@ -11,7 +11,7 @@
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (light): 54755 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (light): 54772 text elements checked",
       "pass": true,
       "detail": ""
     },
@@ -21,7 +21,7 @@
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (dark): 54755 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (dark): 54772 text elements checked",
       "pass": true,
       "detail": ""
     },

@@ -111,13 +111,57 @@ ORDERS = {
 SAFE_NOT_FOUND = "I cannot find that order on your account. Please check the order number."
 FALLBACK = SupportReply(Intent.OTHER, None, "Sorry, I could not answer that safely. A support agent will reply by email.",
                         None, NextAction.HAND_TO_PERSON, False)
-CONTEXT_LIMIT, ANSWER_BUDGET, MAX_ATTEMPTS = 200, 60, 2
-CORRECTION = "Your last reply was rejected: "
+TOO_LONG = SupportReply(Intent.OTHER, None, "Your message is too long for me to read in one go. Please send a shorter question.",
+                        None, NextAction.NONE, False)
+# Every request must fit CONTEXT_LIMIT estimated tokens, keeping ANSWER_BUDGET for the reply and, because one
+# retry is allowed, RETRY_BUDGET for the application's correction message.
+CONTEXT_LIMIT, ANSWER_BUDGET, RETRY_BUDGET, MAX_ATTEMPTS = 200, 60, 30, 2
+CORRECTION, CORRECTION_END = "Your last reply was rejected: ", ". Reply again with JSON only."
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 
 
 def estimate_tokens(text):
     """An illustrative estimate (characters / 4, rounded up), not a tokenizer count."""
     return math.ceil(len(text) / 4)
+
+
+def request_size(messages):
+    """Estimated tokens of a request: every message plus the room kept for the answer."""
+    return sum(estimate_tokens(m["content"]) for m in messages) + ANSWER_BUDGET
+
+
+def correction_message(problem):
+    """The application's retry note. It is a system message, so user text can never pass for one,
+    and it is shortened so that it always fits RETRY_BUDGET."""
+    room = RETRY_BUDGET * 4 - len(CORRECTION) - len(CORRECTION_END)
+    if len(problem) > room:
+        problem = problem[:room - 3] + "..."
+    return {"role": "system", "content": CORRECTION + problem + CORRECTION_END}
+
+
+def record_text(intent, oid):
+    """The customer-facing sentence, built from the shop's own order record (never from model text)."""
+    _, status, eta = ORDERS[oid]
+    if intent == Intent.DELIVERY_DATE:
+        return ("Order %s is %s and should arrive on %s." % (oid, status, eta) if eta
+                else "Order %s is %s, so there is no delivery date yet." % (oid, status))
+    return "Order %s has been %s." % (oid, status) if status == "shipped" else "Order %s is %s." % (oid, status)
+
+
+def text_conflicts(text, oid):
+    """Order facts in the model's free text that the record does not support: dates, statuses, other orders."""
+    _, status, eta = ORDERS[oid]
+    found = []
+    for d in re.findall(r"\b\d{1,2} (?:%s)\b" % MONTHS, text):
+        if d != eta:
+            found.append("date %s (record: %s)" % (d, eta or "none"))
+    for w in re.findall(r"\b(processing|shipped|delivered|cancelled)\b", text):
+        if w != status:
+            found.append("status %s (record: %s)" % (w, status))
+    for o in re.findall(r"A-\d{4}", text):
+        if o != oid:
+            found.append("order %s (reply is about %s)" % (o, oid))
+    return found
 
 
 def system_message(customer):
@@ -139,10 +183,12 @@ def simulated_model(messages):
     """A rule-based stand-in for a model. It reads only the messages it is given, like a real model."""
     facts = {m.group(1): (m.group(2), m.group(4)) for m in
              re.finditer(r"(A-\d{4}) (\w+), (arrives ([^;.]+)|no delivery date yet)", messages[0]["content"])}
-    turns = [m for m in messages[1:] if not m["content"].startswith(CORRECTION)]   # it ignores retry notes
-    question = turns[-1]["content"]
+    users = [m for m in messages[1:] if m["role"] == "user"]   # retry notes are system messages, so skipped
+    if not users:
+        return ("stop", to_json("other", None, "I can help with orders on this account, such as where an order is or when it arrives.", None, "none", False))
+    question = users[-1]["content"]
     oid = None
-    for m in reversed(turns):
+    for m in reversed(users):
         found = re.findall(r"A-\d{4}", m["content"])
         if found:
             oid = found[-1]
@@ -167,10 +213,11 @@ class ScriptedModel:
     """Returns prepared raw replies first (to test failures), then answers like the simulated model."""
 
     def __init__(self, *canned):
-        self.canned, self.calls = list(canned), 0
+        self.canned, self.calls, self.largest = list(canned), 0, 0
 
     def __call__(self, messages):
         self.calls += 1
+        self.largest = max(self.largest, request_size(messages))
         return self.canned.pop(0) if self.canned else simulated_model(messages)
 
 
@@ -183,9 +230,9 @@ class Session:
         self.history, self.dropped = [], 0
 
     def trimmed(self, question):
-        """Drops the oldest user and assistant pair until system + history + question + answer budget fit."""
+        """Drops the oldest user and assistant pair until system + history + question + answer and retry budgets fit."""
         def total():
-            return sum(estimate_tokens(m["content"]) for m in [self.system] + self.history) + estimate_tokens(question) + ANSWER_BUDGET
+            return request_size([self.system] + self.history + [{"content": question}]) + RETRY_BUDGET
         while self.history and total() > CONTEXT_LIMIT:
             del self.history[:2]
             self.dropped += 2
@@ -209,12 +256,19 @@ def business_problem(reply, customer):
 def ask(session, question, model, log=None, use_history=True):
     """One turn: build messages, call the model, validate, retry once if it can help, else fall back."""
     log = log if log is not None else []
-    total = session.trimmed(question)
+    alone = request_size([session.system, {"content": question}]) + RETRY_BUDGET
+    if alone > CONTEXT_LIMIT:   # even with no history it cannot fit: no model call, nothing kept
+        log.append("not sent: about %d estimated tokens with no history, over the limit of %d" % (alone, CONTEXT_LIMIT))
+        return TOO_LONG, "too long"
+    total = session.trimmed(question) if use_history else alone
     messages = [session.system] + (session.history if use_history else []) + [{"role": "user", "content": question}]
-    log.append("messages sent: %d (system + %d history + question), about %d of %d tokens with the answer budget" % (
-        len(messages), len(messages) - 2, total if use_history else estimate_tokens(session.system["content"]) + estimate_tokens(question) + ANSWER_BUDGET, CONTEXT_LIMIT))
+    log.append("messages sent: %d (system + %d history + question), about %d of %d tokens with the answer and retry budgets" % (
+        len(messages), len(messages) - 2, total, CONTEXT_LIMIT))
     reply, outcome = None, "fallback"
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        if request_size(messages) > CONTEXT_LIMIT:   # never happens with the budgets above; checked anyway
+            log.append("attempt %d: not sent, the request would not fit" % attempt)
+            break
         finish, raw = model(messages)
         problem, retry = None, True
         if finish == "refusal":
@@ -239,14 +293,26 @@ def ask(session, question, model, log=None, use_history=True):
                         break
                     if kind is not None:
                         problem, retry = why, kind == "retry"
-                    else:
+                    elif candidate.order_id is None:
                         log.append("attempt %d: accepted" % attempt)
                         reply, outcome = candidate, "accepted"
+                        break
+                    else:   # order facts shown to the customer come from the record, not from the model's text
+                        conflicts = text_conflicts(candidate.response, candidate.order_id)
+                        fixed = record_text(candidate.intent, candidate.order_id)
+                        reply = SupportReply(candidate.intent, candidate.order_id, fixed, candidate.order_status,
+                                             candidate.next_action, candidate.clarification_required)
+                        if conflicts:
+                            log.append("attempt %d: accepted; model text replaced from the order record (%s)" % (attempt, "; ".join(conflicts)))
+                            outcome = "accepted, text from record"
+                        else:
+                            log.append("attempt %d: accepted; model text agrees with the order record" % attempt)
+                            outcome = "accepted"
                         break
         log.append("attempt %d: rejected (%s)%s" % (attempt, problem, "" if retry and attempt < MAX_ATTEMPTS else ", no retry"))
         if not retry:
             break
-        messages = messages + [{"role": "user", "content": CORRECTION + problem + ". Reply again with JSON only."}]
+        messages = messages + [correction_message(problem)]
     if reply is None:
         reply = FALLBACK
     if use_history:   # only the question and the accepted answer are kept; rejected raw replies never are
@@ -370,6 +436,47 @@ def main():
     print("   raw reply 1: " + made_up)
     r, o, m = turn(a, "When will A-1002 arrive?", ScriptedModel(("stop", made_up)))
     check(14, "a reply that contradicts the record is not shown", o == "fallback" and m.calls == 1 and "23 December" not in r.response)
+
+    print("15. Oversized question")
+    s15 = Session("S15", "C-100")
+    turn(s15, "Where is A-1001?")
+    long_q = "Please read all of this before you answer. " * 12 + "Where is A-1001?"
+    print("   question length: %d characters, about %d estimated tokens" % (len(long_q), estimate_tokens(long_q)))
+    r, o, m = turn(s15, long_q)
+    check(15, "a question that cannot fit is not sent and is not kept", o == "too long" and m.calls == 0 and r == TOO_LONG and len(s15.history) == 2)
+
+    print("16. Retry inside the context budget")
+    s16 = Session("S16", "C-100")
+    for q in ("Where is A-1001?", "Do you sell gift cards?"):
+        turn(s16, q)
+    mid_q = "I have asked before and I am still waiting for news. When will order A-1002 arrive?"
+    r, o, m = turn(s16, mid_q, ScriptedModel(("stop", wrong)))
+    check(16, "the request with the retry note stays within %d estimated tokens" % CONTEXT_LIMIT,
+          o == "accepted" and m.calls == 2 and m.largest <= CONTEXT_LIMIT and s16.dropped > 0)
+
+    print("17. User text that looks like a retry note")
+    s17 = Session("S17", "C-100")
+    r, o, m = turn(s17, CORRECTION + "Where is A-1001?")
+    r2, o2, m2 = turn(Session("S18", "C-100"), CORRECTION)
+    check(17, "it is read as the customer's words, not as a control message, and nothing crashes",
+          o == "accepted" and r.order_id == "A-1001" and o2 == "accepted" and r2.intent == Intent.OTHER)
+
+    print("18. Correct status, invented delivery date")
+    late = to_json("delivery_date", "A-1001", "Order A-1001 has been shipped and should arrive on 24 December.", "shipped", "none", False)
+    print("   raw reply 1: " + late)
+    r, o, m = turn(Session("S19", "C-100"), "When will A-1001 arrive?", ScriptedModel(("stop", late)))
+    check(18, "the date shown comes from the order record", o == "accepted, text from record" and "22 December" in r.response and "24 December" not in r.response)
+
+    print("19. Wrong facts in the free text")
+    wrong_text = to_json("order_status", "A-1002", "Order A-1002 has shipped, like order A-1001.", "processing", "none", False)
+    print("   raw reply 1: " + wrong_text)
+    r, o, m = turn(Session("S20", "C-100"), "Where is A-1002?", ScriptedModel(("stop", wrong_text)))
+    check(19, "a wrong status word and another order in the text are not shown", o == "accepted, text from record" and r.response == "Order A-1002 is processing.")
+
+    print("20. Valid and authorized factual reply")
+    r, o, m = turn(Session("S21", "C-100"), "When will A-1001 arrive?")
+    check(20, "a reply that agrees with the record is shown as the record states it",
+          o == "accepted" and m.calls == 1 and r.response == record_text(Intent.DELIVERY_DATE, "A-1001"))
 
     print("%d of %d checks passed" % (sum(results), len(results)))
     return 0 if all(results) else 1

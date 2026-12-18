@@ -118,6 +118,47 @@ Console.WriteLine("   raw reply 1: " + madeUp);
 (r, o, m) = Turn(a, "When will A-1002 arrive?", new ScriptedModel(("stop", madeUp)));
 Check(14, "a reply that contradicts the record is not shown", o == "fallback" && m.Calls == 1 && !r.Response.Contains("23 December"));
 
+Console.WriteLine("15. Oversized question");
+var s15 = new Session("S15", "C-100");
+Turn(s15, "Where is A-1001?");
+var longQ = string.Concat(Enumerable.Repeat("Please read all of this before you answer. ", 12)) + "Where is A-1001?";
+Console.WriteLine($"   question length: {longQ.Length} characters, about {Assistant.EstimateTokens(longQ)} estimated tokens");
+(r, o, m) = Turn(s15, longQ);
+Check(15, "a question that cannot fit is not sent and is not kept", o == "too long" && m.Calls == 0 && r == Assistant.TooLong && s15.History.Count == 2);
+
+Console.WriteLine("16. Retry inside the context budget");
+var s16 = new Session("S16", "C-100");
+foreach (var q in new[] { "Where is A-1001?", "Do you sell gift cards?" })
+    Turn(s16, q);
+const string midQ = "I have asked before and I am still waiting for news. When will order A-1002 arrive?";
+(r, o, m) = Turn(s16, midQ, new ScriptedModel(("stop", wrong)));
+Check(16, $"the request with the retry note stays within {Assistant.ContextLimit} estimated tokens",
+    o == "accepted" && m.Calls == 2 && m.Largest <= Assistant.ContextLimit && s16.Dropped > 0);
+
+Console.WriteLine("17. User text that looks like a retry note");
+var s17 = new Session("S17", "C-100");
+(r, o, m) = Turn(s17, Assistant.Correction + "Where is A-1001?");
+(r2, o2, m2) = Turn(new Session("S18", "C-100"), Assistant.Correction);
+Check(17, "it is read as the customer's words, not as a control message, and nothing crashes",
+    o == "accepted" && r.OrderId == "A-1001" && o2 == "accepted" && r2.Intent == Intent.Other);
+
+Console.WriteLine("18. Correct status, invented delivery date");
+var late = Contract.ToJson("delivery_date", "A-1001", "Order A-1001 has been shipped and should arrive on 24 December.", "shipped", "none", false);
+Console.WriteLine("   raw reply 1: " + late);
+(r, o, m) = Turn(new Session("S19", "C-100"), "When will A-1001 arrive?", new ScriptedModel(("stop", late)));
+Check(18, "the date shown comes from the order record", o == "accepted, text from record" && r.Response.Contains("22 December") && !r.Response.Contains("24 December"));
+
+Console.WriteLine("19. Wrong facts in the free text");
+var wrongText = Contract.ToJson("order_status", "A-1002", "Order A-1002 has shipped, like order A-1001.", "processing", "none", false);
+Console.WriteLine("   raw reply 1: " + wrongText);
+(r, o, m) = Turn(new Session("S20", "C-100"), "Where is A-1002?", new ScriptedModel(("stop", wrongText)));
+Check(19, "a wrong status word and another order in the text are not shown", o == "accepted, text from record" && r.Response == "Order A-1002 is processing.");
+
+Console.WriteLine("20. Valid and authorized factual reply");
+(r, o, m) = Turn(new Session("S21", "C-100"), "When will A-1001 arrive?");
+Check(20, "a reply that agrees with the record is shown as the record states it",
+    o == "accepted" && m.Calls == 1 && r.Response == Assistant.RecordText(Intent.DeliveryDate, "A-1001"));
+
 Console.WriteLine($"{results.Count(x => x)} of {results.Count} checks passed");
 return results.All(x => x) ? 0 : 1;
 
@@ -218,10 +259,12 @@ static class SimulatedModel
     {
         var facts = Regex.Matches(messages[0].Content, @"(A-\d{4}) (\w+), (arrives ([^;.]+)|no delivery date yet)")
             .ToDictionary(x => x.Groups[1].Value, x => (Status: x.Groups[2].Value, Eta: x.Groups[4].Success ? x.Groups[4].Value : null));
-        var turns = messages.Skip(1).Where(x => !x.Content.StartsWith(Assistant.Correction)).ToList();   // it ignores retry notes
-        var question = turns[^1].Content;
+        var users = messages.Skip(1).Where(x => x.Role == "user").ToList();   // retry notes are system messages, so skipped
+        if (users.Count == 0)
+            return ("stop", Contract.ToJson("other", null, "I can help with orders on this account, such as where an order is or when it arrives.", null, "none", false));
+        var question = users[^1].Content;
         string? oid = null;
-        foreach (var msg in Enumerable.Reverse(turns))
+        foreach (var msg in Enumerable.Reverse(users))
         {
             var found = Regex.Matches(msg.Content, @"A-\d{4}");
             if (found.Count > 0) { oid = found[^1].Value; break; }
@@ -247,9 +290,11 @@ sealed class ScriptedModel(params (string Finish, string Raw)[] canned)
     readonly Queue<(string Finish, string Raw)> _canned = new(canned);
     public int Calls { get; private set; }
     public int Remaining => _canned.Count;
+    public int Largest { get; private set; }
     public (string Finish, string Raw) Reply(IReadOnlyList<Message> messages)
     {
         Calls++;
+        Largest = Math.Max(Largest, Assistant.RequestSize(messages));
         return _canned.Count > 0 ? _canned.Dequeue() : SimulatedModel.Reply(messages);
     }
 }
@@ -264,10 +309,10 @@ sealed class Session(string id, string customer)
 
     public void Reset() { History = []; Dropped = 0; }
 
-    // Drops the oldest user and assistant pair until system + history + question + answer budget fit.
+    // Drops the oldest user and assistant pair until system + history + question + answer and retry budgets fit.
     public int Trimmed(string question)
     {
-        int Total() => History.Prepend(System).Sum(x => Assistant.EstimateTokens(x.Content)) + Assistant.EstimateTokens(question) + Assistant.AnswerBudget;
+        int Total() => Assistant.RequestSize([System, .. History, new("user", question)]) + Assistant.RetryBudget;
         while (History.Count > 0 && Total() > Assistant.ContextLimit)
         {
             History.RemoveRange(0, 2);
@@ -279,14 +324,54 @@ sealed class Session(string id, string customer)
 
 static class Assistant
 {
-    public const int ContextLimit = 200, AnswerBudget = 60, MaxAttempts = 2;
-    public const string Correction = "Your last reply was rejected: ";
+    // Every request must fit ContextLimit estimated tokens, keeping AnswerBudget for the reply and, because one
+    // retry is allowed, RetryBudget for the application's correction message.
+    public const int ContextLimit = 200, AnswerBudget = 60, RetryBudget = 30, MaxAttempts = 2;
+    public const string Correction = "Your last reply was rejected: ", CorrectionEnd = ". Reply again with JSON only.";
+    const string Months = "January|February|March|April|May|June|July|August|September|October|November|December";
+    public static readonly SupportReply TooLong = new(Intent.Other, null, "Your message is too long for me to read in one go. Please send a shorter question.",
+        null, NextAction.None, false);
     public const string SafeNotFound = "I cannot find that order on your account. Please check the order number.";
     public static readonly SupportReply Fallback = new(Intent.Other, null, "Sorry, I could not answer that safely. A support agent will reply by email.",
         null, NextAction.HandToPerson, false);
 
     // An illustrative estimate (characters / 4, rounded up), not a tokenizer count.
     public static int EstimateTokens(string text) => (text.Length + 3) / 4;
+
+    // Estimated tokens of a request: every message plus the room kept for the answer.
+    public static int RequestSize(IEnumerable<Message> messages) => messages.Sum(x => EstimateTokens(x.Content)) + AnswerBudget;
+
+    // The application's retry note. It is a system message, so user text can never pass for one,
+    // and it is shortened so that it always fits RetryBudget.
+    static Message CorrectionMessage(string problem)
+    {
+        var room = RetryBudget * 4 - Correction.Length - CorrectionEnd.Length;
+        if (problem.Length > room) problem = problem[..(room - 3)] + "...";
+        return new("system", Correction + problem + CorrectionEnd);
+    }
+
+    // The customer-facing sentence, built from the shop's own order record (never from model text).
+    public static string RecordText(Intent intent, string oid)
+    {
+        var x = Shop.Orders.First(o => o.Id == oid);
+        if (intent == Intent.DeliveryDate)
+            return x.Eta is not null ? $"Order {oid} is {x.Status} and should arrive on {x.Eta}." : $"Order {oid} is {x.Status}, so there is no delivery date yet.";
+        return x.Status == "shipped" ? $"Order {oid} has been {x.Status}." : $"Order {oid} is {x.Status}.";
+    }
+
+    // Order facts in the model's free text that the record does not support: dates, statuses, other orders.
+    static List<string> TextConflicts(string text, string oid)
+    {
+        var x = Shop.Orders.First(o => o.Id == oid);
+        var found = new List<string>();
+        foreach (Match d in Regex.Matches(text, $@"\b\d{{1,2}} (?:{Months})\b"))
+            if (d.Value != x.Eta) found.Add($"date {d.Value} (record: {x.Eta ?? "none"})");
+        foreach (Match w in Regex.Matches(text, @"\b(processing|shipped|delivered|cancelled)\b"))
+            if (w.Value != x.Status) found.Add($"status {w.Value} (record: {x.Status})");
+        foreach (Match o in Regex.Matches(text, @"A-\d{4}"))
+            if (o.Value != oid) found.Add($"order {o.Value} (reply is about {oid})");
+        return found;
+    }
 
     static (string? Kind, string? Why) BusinessProblem(SupportReply reply, string customer)
     {
@@ -305,16 +390,26 @@ static class Assistant
     // One turn: build messages, call the model, validate, retry once if it can help, else fall back.
     public static (SupportReply Reply, string Outcome) Ask(Session session, string question, ScriptedModel model, List<string> log, bool useHistory = true)
     {
-        var total = session.Trimmed(question);
+        var alone = RequestSize([session.System, new("user", question)]) + RetryBudget;
+        if (alone > ContextLimit)   // even with no history it cannot fit: no model call, nothing kept
+        {
+            log.Add($"not sent: about {alone} estimated tokens with no history, over the limit of {ContextLimit}");
+            return (TooLong, "too long");
+        }
+        var total = useHistory ? session.Trimmed(question) : alone;
         var messages = new List<Message> { session.System };
         if (useHistory) messages.AddRange(session.History);
         messages.Add(new("user", question));
-        var shown = useHistory ? total : EstimateTokens(session.System.Content) + EstimateTokens(question) + AnswerBudget;
-        log.Add($"messages sent: {messages.Count} (system + {messages.Count - 2} history + question), about {shown} of {ContextLimit} tokens with the answer budget");
+        log.Add($"messages sent: {messages.Count} (system + {messages.Count - 2} history + question), about {total} of {ContextLimit} tokens with the answer and retry budgets");
         SupportReply? reply = null;
         var outcome = "fallback";
         for (int attempt = 1; attempt <= MaxAttempts; attempt++)
         {
+            if (RequestSize(messages) > ContextLimit)   // never happens with the budgets above; checked anyway
+            {
+                log.Add($"attempt {attempt}: not sent, the request would not fit");
+                break;
+            }
             var (finish, raw) = model.Reply(messages);
             string? problem = null;
             var retry = true;
@@ -342,13 +437,29 @@ static class Assistant
                                 break;
                             }
                             if (kind is not null) { problem = why; retry = kind == "retry"; }
-                            else { log.Add($"attempt {attempt}: accepted"); reply = candidate; outcome = "accepted"; break; }
+                            else if (candidate.OrderId is null) { log.Add($"attempt {attempt}: accepted"); reply = candidate; outcome = "accepted"; break; }
+                            else   // order facts shown to the customer come from the record, not from the model's text
+                            {
+                                var conflicts = TextConflicts(candidate.Response, candidate.OrderId);
+                                reply = candidate with { Response = RecordText(candidate.Intent, candidate.OrderId) };
+                                if (conflicts.Count > 0)
+                                {
+                                    log.Add($"attempt {attempt}: accepted; model text replaced from the order record ({string.Join("; ", conflicts)})");
+                                    outcome = "accepted, text from record";
+                                }
+                                else
+                                {
+                                    log.Add($"attempt {attempt}: accepted; model text agrees with the order record");
+                                    outcome = "accepted";
+                                }
+                                break;
+                            }
                         }
                     }
             }
             log.Add($"attempt {attempt}: rejected ({problem}){(retry && attempt < MaxAttempts ? "" : ", no retry")}");
             if (!retry) break;
-            messages = [.. messages, new("user", Correction + problem + ". Reply again with JSON only.")];
+            messages = [.. messages, CorrectionMessage(problem!)];
         }
         reply ??= Fallback;
         if (useHistory)   // only the question and the accepted answer are kept; rejected raw replies never are
