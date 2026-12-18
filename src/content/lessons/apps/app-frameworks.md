@@ -8,7 +8,7 @@ maths: none
 goal: Know what LangChain, LangGraph, Microsoft.Extensions.AI, Semantic Kernel, Microsoft Agent Framework and the Model Context Protocol do, and when plain code is better.
 prereqs: app-agents
 reviewed: 2026-11-02
-updated: 2026-12-01
+updated: 2026-12-17
 evidence: A short decision note for one project choosing a framework (or none) in your main language, with three reasons.
 code: Conceptual (framework packages not installed in the build environment)
 ---
@@ -105,7 +105,7 @@ A company with a .NET platform and a Python data-science team standardised on `I
 1. List what you need: providers, tools, retrieval, state, approvals, observability.
 2. If the flow is short and fixed, start with plain code and a provider SDK.
 3. Add a framework for a specific capability you would otherwise rebuild (durable approvals, many integrations).
-4. Expose reusable tools through MCP with authentication and least privilege.
+4. Expose reusable tools through MCP with authentication and least privilege. [MCP explained](lesson:app-mcp) goes through the protocol message by message, with its errors.
 5. Pin versions; frameworks change quickly.
 
 ```diagram flow Choosing a framework, step by step
@@ -127,7 +127,7 @@ watch: The model chooses a tool, the app calls it, and the result goes back to t
 try: ask | Switch on the question to the person and show all nine messages.
 predict: Why do apps often ask the person before a tool is called? | Tools are slow | A tool can act in the real world, so a mistake can have consequences | The model needs permission to think
 answer: 2 | A tool can send an email, change a file or spend money. A person approving the call limits the damage from a wrong or manipulated request.
-leaves-out: A simplified, made-up exchange with shortened fields and one tool. The real protocol has more kinds of message, other ways to connect, and security checks on who may call what. The message names shown follow a common tool-calling standard, but check the specification before building on them.
+leaves-out: A simplified, made-up exchange with shortened fields and one tool. The real protocol has more kinds of message, other ways to connect, and security checks on who may call what. The messages follow the older MCP handshake (initialize first, revisions up to 2025-11-25); the 2026-07-28 revision has no handshake and is shown in [MCP explained](lesson:app-mcp).
 ```
 
 ## Python example

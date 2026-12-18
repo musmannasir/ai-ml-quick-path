@@ -15,7 +15,7 @@ for (const [dir, args] of runs) {
   try { execFileSync(py, args, { cwd: join(EX, dir), stdio: 'pipe', env: { ...process.env, PYTHONIOENCODING: 'utf-8', MPLBACKEND: 'Agg' } }); console.log(`ran      ${dir}/${args.join(' ')}`); }
   catch (e) { failed++; console.log(`FAILED   ${dir}/${args.join(' ')}\n${e.stderr}`); }
 }
-const all = (function walk(d) { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.py') ? [p] : []; }); })(EX);
+const all = (function walk(d) { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === '.venv' ? [] : walk(p)) : p.endsWith('.py') ? [p] : []; }); })(EX);
 for (const f of all) { try { execFileSync(py, ['-m', 'py_compile', f], { stdio: 'pipe' }); } catch (e) { failed++; console.log(`SYNTAX   ${f}\n${e.stderr}`); } }
 console.log(`${runs.length} runs, ${all.length} files compiled, ${failed} failures.`);
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,25 @@
+{
+ "states": [
+  "dark",
+  "focus",
+  "sidebar-hidden"
+ ],
+ "date": "2026-12-18",
+ "widths": [
+  1920,
+  1440,
+  1366,
+  1024,
+  768,
+  390,
+  360
+ ],
+ "zoomWidths": [
+  1152,
+  960,
+  720
+ ],
+ "pages": 154,
+ "loads": 1159,
+ "problems": []
+}

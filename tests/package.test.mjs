@@ -15,7 +15,7 @@ const ok = (name, cond, detail = '') => { checks++; if (!cond) problems.push(`${
 
 const MUST_EXCLUDE = ['docs/audits/SEO-05C_CALCULATOR_REPORT.md', 'docs/audits/SEO-04B_TUTORIALS_REPORT.md', 'docs/audits/GEO-AUDIT-REPORT-2026-11-30.md', 'docs/audits/SEO-02_TECHNICAL_GEO_AUDIT.md', 'docs/audits/SEO-02_M3_PROPOSAL.md', 'docs/audits/private/notes.md',
   'search-console/2026-12-01.json', 'data/search-console/x.csv', '.git/config', 'node_modules/a/index.js', 'dist/index.html', 'release/ai-ml-quick-path-source-2026-12-07.zip', 'release/.list.txt',
-  'examples/x/__pycache__/a.pyc', 'examples/x/dotnet/bin/Debug/a.dll', 'examples/x/dotnet/obj/project.assets.json', '.env', '.env.local', 'keys/server.pem', 'cert.pfx', '.claude/settings.local.json', '.claude/launch.json', 'qa/mockups/make-mockups.mjs', 'credentials.json', 'secrets.txt', 'qa/bad.json', 'qa/screenshots/a.png', 'model.npz', 'old/backup.zip'];
+  'examples/x/__pycache__/a.pyc', 'examples/mcp-server-python/.venv/Lib/site-packages/mcp/__init__.py', 'examples/x/.venv/pyvenv.cfg', 'examples/x/dotnet/bin/Debug/a.dll', 'examples/x/dotnet/obj/project.assets.json', '.env', '.env.local', 'keys/server.pem', 'cert.pfx', '.claude/settings.local.json', '.claude/launch.json', 'qa/mockups/make-mockups.mjs', 'credentials.json', 'secrets.txt', 'qa/bad.json', 'qa/screenshots/a.png', 'model.npz', 'old/backup.zip'];
 const MUST_KEEP = ['package.json', 'README.md', 'CLAUDE.md', 'QA_REPORT.md', 'scripts/build.mjs', 'scripts/package.mjs', 'src/data/calculators.mjs', 'public/assets/calc-logic.js', 'tests/e2e.mjs', 'examples/quickpath/quickpath.py',
   'docs/SEO_AND_GEO.md', 'qa/code-status.json', 'src/content/lessons/ml/ml-evaluation.md'];
 for (const f of MUST_EXCLUDE) ok(`rule excludes ${f}`, excludedFromRelease(f));

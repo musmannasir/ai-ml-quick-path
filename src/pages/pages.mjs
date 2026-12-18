@@ -1039,7 +1039,8 @@ function tutorialPage(S, t) {
   // Every C# and Python block must be copied from the tested programs, so the page cannot drift from what verify:code runs.
   // The one exception is a block whose title says "not run" (for example an MLflow call that needs a server): it claims no test.
   for (const [lang, file] of Object.entries(t.example.files)) {
-    const program = new Set(readFileSync(join(S.ROOT, t.example.folder, file), 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+    // A project may have several source files (files.cs can be an array); a line may come from any of them.
+    const program = new Set([].concat(file).flatMap((x) => readFileSync(join(S.ROOT, t.example.folder, x), 'utf8').split(/\r?\n/)).map((l) => l.trim()).filter(Boolean));
     const fence = new RegExp('^```' + lang + '([^\\n]*)\\n([\\s\\S]*?)^```', 'gm');
     for (const m of parts.body.matchAll(fence)) for (const l of (/\bnot run\b/.test(m[1]) ? [] : m[2].split('\n').map((x) => x.trim()).filter(Boolean))) {
       if (!program.has(l)) throw new Error(`src/content/tutorials/${t.id}.md: ${lang} line not found in ${t.example.folder}/${file}: ${l}`);
@@ -1051,6 +1052,10 @@ function tutorialPage(S, t) {
     ? (run.run === 'ran' && run.twinIdentical
       ? `${S.pill({ kind: 'ok', label: 'Python and C# run, same output' })} <span class="small muted">${S.esc(run.date)} by npm run verify:code. Output on this page ${run.sameOutput ? 'matches the run' : '<strong>differs from the run: needs checking</strong>'}.</span>`
       : `${S.pill({ kind: 'warn', label: 'Not verified' })} <span class="small muted">The Python program or its C# twin did not run with the same output.</span>`)
+    : run && run.kind === 'python'
+    ? (run.run === 'ran' && run.sameOutput
+      ? `${S.pill({ kind: 'ok', label: 'Python run with the MCP SDK client' })} <span class="small muted">${S.esc(run.date)} by npm run verify:code in an isolated virtual environment${run.packages && run.packages.mcp ? ', mcp ' + S.esc(run.packages.mcp) : ''}. Output on this page matches the run.</span>`
+      : `${S.pill({ kind: 'warn', label: 'Not verified' })} <span class="small muted">The Python program did not run, or its output differs from this page.</span>`)
     : run && run.result === 'compiled' && run.run === 'ran'
     ? `${S.pill({ kind: 'ok', label: 'C# compiled and run' })} <span class="small muted">${S.esc(run.date)} by npm run verify:code${Object.keys(run.packages || {}).length ? ', ' + Object.entries(run.packages).map(([n, v]) => `${S.esc(n)} ${S.esc(v)}`).join(', ') : ''}. Output on this page ${run.sameOutput ? 'matches the run' : '<strong>differs from the run: needs checking</strong>'}.</span>`
     : `${S.pill({ kind: 'warn', label: 'Not verified' })} <span class="small muted">Run npm run verify:code to compile and run the program.</span>`;

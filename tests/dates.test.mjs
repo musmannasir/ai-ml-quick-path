@@ -50,10 +50,13 @@ if (pageModified('lessons/x.html', { reviewed: '2026-12-03', updated: '' }) !== 
 // 2c. New cases, capstones and cheat sheets get no date until one is added by hand; no stale entries.
 for (const p of ['cases/new-case.html', 'projects/c99-new.html', 'cheat-new-topic.html', 'tutorials/new-tutorial.html', 'calculators/new-calculator.html', 'simulations/new-simulation.html']) if (pageModified(p)) problems.push(`${p}: a new page inherited a date`);
 const known = new Set([...CASES.map((c) => `cases/${c.id}.html`), ...PROJECTS.map((p) => `projects/${p.id}.html`), ...CHEATSHEETS.map((c) => `cheat-${c.id}.html`), ...TUTORIALS.map((t) => `tutorials/${t.id}.html`), ...CALCULATORS.map((c) => `calculators/${c.id}.html`), ...SIM_PAGES.map((p) => `simulations/${p.id}.html`), 'animations.html', 'author.html', 'editorial.html']);
+for (const id of Object.keys(lessons)) known.add(`lessons/${id}.html`);
 for (const p of Object.keys(PAGE_DATES)) if (!known.has(p)) problems.push(`${p}: dated page does not exist`);
-// 2d. The verified set is preserved (73 lessons + 50 listed pages = 123; the ML.NET tutorial was added in SEO-04A, two tutorials in SEO-04B, two in SEO-04C, two calculators in SEO-05A, two in SEO-05B, one in SEO-05C, five simulation pages in SEO-07A). Change this number only with new evidence.
+// A lesson listed here (only to hold a pending publication) must agree with its own `updated:` front matter.
+for (const [p, d] of Object.entries(PAGE_DATES)) { const m = p.match(/^lessons\/(.+)\.html$/); if (m && d.modified !== lessons[m[1]].updated) problems.push(`${p}: modified ${d.modified} differs from the lesson's updated ${lessons[m[1]].updated}`); }
+// 2d. The verified set is preserved (74 lessons + 52 listed pages = 126; the lesson app-mcp was added in DEV-AI-01.1 and the tutorial mcp-server-csharp in DEV-AI-01.2 and mcp-server-python in DEV-AI-01.3; the ML.NET tutorial was added in SEO-04A, two tutorials in SEO-04B, two in SEO-04C, two calculators in SEO-05A, two in SEO-05B, one in SEO-05C, five simulation pages in SEO-07A). Change this number only with new evidence.
 const dated = Object.values(all(lessons)).filter(Boolean).length;
-if (dated !== 123) problems.push(`expected 123 dated pages, found ${dated}`);
+if (dated !== 126) problems.push(`expected 126 dated pages, found ${dated}`);
 // 3. Changing one lesson changes only that lesson's date.
 const id = Object.keys(lessons)[0];
 const after = all({ ...lessons, [id]: { ...lessons[id], updated: today } });

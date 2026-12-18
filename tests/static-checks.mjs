@@ -264,15 +264,19 @@ if (/Strict-Transport-Security: max-age=[0-9]+/.test(readFileSync(join(DIST, '_h
   const ids = new Set(), names = new Set();
   for (const f of files) {
     const rel = f.slice(DIST.length + 1).replace(/\\/g, '/'), html = readFileSync(f, 'utf8');
-    const credited = /^(lessons|cases|projects)\/[^/]+\.html$/.test(rel);
+    // Cases and capstones carry the byline in their page header. Lessons link to the editorial policy from the facts panel,
+    // and no side panel repeats the author (owner decision 2026-12-17).
+    const credited = /^(cases|projects)\/[^/]+\.html$/.test(rel), lessonPage = /^lessons\/[^/]+\.html$/.test(rel);
     if (credited && !/href="\.\.\/author(\.html)?"/.test(html)) problems.push(`${rel}: no "Created and maintained by" link to author.html`);
-    if (credited && !/href="\.\.\/editorial(\.html)?"/.test(html)) problems.push(`${rel}: no link to editorial.html`);
+    if ((credited || lessonPage) && !/href="\.\.\/editorial(\.html)?"/.test(html)) problems.push(`${rel}: no link to editorial.html`);
+    const rail = (html.match(/<aside class="lesson-rail"[\s\S]*?<\/aside>/) || [''])[0];
+    if (/Created and maintained by/.test(rail)) problems.push(`${rel}: the side panel repeats "Created and maintained by"`);
     if (/no named author/.test(html)) problems.push(`${rel}: still says there is no named author`);
     for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       const walk = (o) => { if (!o || typeof o !== 'object') return; if (o['@type'] === 'Person') { ids.add(o['@id']); names.add(o.name); } Object.values(o).forEach(walk); };
       const graph = JSON.parse(m[1])['@graph'] || [];
       walk(graph);
-      if (SITE_URL && credited && !graph.some((n) => n.author && n.author['@type'] === 'Person')) problems.push(`${rel}: structured data has no author`);
+      if (SITE_URL && (credited || lessonPage) && !graph.some((n) => n.author && n.author['@type'] === 'Person')) problems.push(`${rel}: structured data has no author`);
       if (SITE_URL && rel === 'author.html' && !graph.some((n) => n['@type'] === 'ProfilePage' && n.mainEntity?.['@type'] === 'Person')) problems.push('author.html: no ProfilePage with the Person');
     }
   }
@@ -364,5 +368,13 @@ if (process.env.ADSENSE_CLIENT) {
 }
 for (const u of external) problems.push(`outside address not registered in src/data/sources.mjs: ${u}`);
 console.log(`Checked ${files.length} pages, ${links} internal links, ${outside} outside reference links to ${usedSources.size} registered sources, ${external.size} unregistered outside addresses or outside resources (must be 0).`);
+// ---- Marketing documentation stays repository documentation (2026-12-17): nothing from docs/ is served ----
+{
+  const all = (function walk(d) { return readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); })(DIST);
+  for (const f of all) {
+    const rel = f.slice(DIST.length + 1).replace(/\\/g, '/');
+    if (/^docs\/|marketing|MARKETING_RELEASES/i.test(rel)) problems.push(`${rel}: marketing or docs file in the public build`);
+  }
+}
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log('Static checks passed.');

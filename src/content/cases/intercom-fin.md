@@ -1,7 +1,7 @@
 === headline ===
 Intercom Fin case study: AI support agent and resolution metrics
 === summary ===
-**Fin** is Intercom's AI agent. It answers customer questions from a company's help content and hands the conversation to a person when needed. An Intercom page read on 4 December 2026 reports a **76% average resolution rate across 12,000+ customers** and a price of **$0.99 per resolved outcome**. An earlier Intercom blog post reported 41%.
+**Fin** is Intercom's AI agent. It answers customer questions from a company's help content and hands the conversation to a person when needed. Intercom's Fin site, read on 17 December 2026, reports a **76% average resolution rate across 12,000+ customers**, and Intercom's pricing page gives a price of **$0.99 per outcome**. An earlier Intercom blog post reported 41%. These resolution rates are vendor-reported claims: Intercom measures them itself, and nobody has checked them independently.
 
 The most useful lesson is how Intercom defines "resolved". The count includes *assumed* resolutions: conversations closed automatically after 3 minutes with no request for a person and no negative reply. This page explains the published definitions, computes them on a made-up month in Python and C#, and shows how a looser definition would inflate the number.
 === evidence ===
@@ -30,10 +30,10 @@ why: A resolution rate is only as good as its definition. Always ask what counts
 
 | Claim | Source and date | Caveat |
 |---|---|---|
-| 41% average resolution rate, some customers up to 50% | [Intercom blog](source:intercom-blog), earlier post | Older product version |
+| 41% average resolution rate, some customers up to 50% (vendor-reported) | [Intercom blog](source:intercom-blog), earlier post | Vendor claim; older product version |
 | Beta customers' resolution rates rose by 10 percentage points with answers drawn from several sources | [Intercom blog](source:intercom-blog) | Beta customers only |
-| 76% average across 12,000+ customers; ecommerce brands 70–84% | [Intercom comparison page](source:intercom-compare), read 2026-12-04 | Vendor figure; the customer count beside it has changed over time |
-| $0.99 per resolved outcome, on top of seat prices | [Intercom comparison page](source:intercom-compare), read 2026-12-04 | Prices change; check before you rely on them |
+| 76% average across 12,000+ customers (vendor-reported) | [Intercom's Fin site](source:intercom-fin-site), read 2026-12-17 | Vendor claim, not independently verified; the customer count beside it has changed over time |
+| $0.99 per outcome; for Intercom helpdesk customers it is usage-based pricing on top of seats; with another helpdesk a minimum monthly commitment applies | [Intercom pricing page](source:intercom-pricing), read 2026-12-17 | Prices change; check before you rely on them |
 
 **Limits.** All of these are Intercom's own numbers, and none has been checked independently. The mix of customers and the product change over time, so 41% and 76% are not a like-for-like trend. Pricing per resolution also means the definition of "resolved" affects the bill.
 === design ===

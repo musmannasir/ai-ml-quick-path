@@ -466,7 +466,8 @@ for (const w of [320, 390, 768]) {
   const kept = !(await vis('python-example')) && (await page.isChecked('[data-lang-switch] input[value="cs"]'));
   await page.goto(url('lessons/ml-regression.html#python-example'));
   const deep = await vis('python-example');
-  const pill = await page.locator('section[data-lang-section="cs"] .code-evidence .pill').innerText();
+  // The status mark (✓, !) is aria-hidden; compare the label that people and screen readers get.
+  const pill = (await page.locator('section[data-lang-section="cs"] .code-evidence .pill').innerText()).replace(/^[✓!–]\s*/, '');
   expect('Code language switch: C# only hides the Python section and its contents entry, survives reload, deep link to the hidden section shows it; C# status pill comes from the compile record',
     both && csOnly && tocHidden && kept && deep && /^C#:/.test(pill), `both=${both} csOnly=${csOnly} toc=${tocHidden} kept=${kept} deep=${deep} pill=${pill}`);
   await page.context().close();
@@ -1183,11 +1184,19 @@ for (const w of [320, 390, 768]) {
 {
   const page = await newPage({ width: 1280 });
   await page.goto(url('lessons/app-rag.html')); await page.waitForTimeout(150);
-  const fact = await page.evaluate(() => { const a = [...document.querySelectorAll('.facts a')].find((x) => x.getAttribute('href') === '../author.html'); return { name: a && a.textContent, editorial: !!document.querySelector('.facts a[href="../editorial.html"]') }; });
-  expect('Lesson facts: "Created and maintained by" links to the author page and to the editorial policy', fact.name === 'Muhammad Usman' && fact.editorial, JSON.stringify(fact));
-  await page.click('.facts a[href="../author.html"]'); await page.waitForTimeout(150);
+  const fact = await page.evaluate(() => {
+    const rail = document.querySelector('.lesson-rail'), facts = rail.querySelector('.facts'), dd = facts.querySelector('dd');
+    const pills = [...facts.querySelectorAll('.code-status .pill')].map((p) => p.getBoundingClientRect());
+    return { author: /Created and maintained by/.test(rail.textContent), editorial: !!rail.querySelector('.facts-foot a[href="../editorial.html"]'),
+      railScroll: rail.scrollWidth - rail.clientWidth, ddWidth: Math.round(dd.getBoundingClientRect().width), pillLines: pills.map((r) => Math.round(r.height)),
+      details: !!facts.querySelector('details.facts-more > summary') };
+  });
+  expect('Lesson facts: no repeated author row, a link to how the guide is checked, no sideways scrolling, values full width, one-line status pills, code note in a details section',
+    !fact.author && fact.editorial && fact.railScroll <= 1 && fact.ddWidth >= 200 && fact.pillLines.length > 0 && fact.pillLines.every((h) => h < 30) && fact.details, JSON.stringify(fact));
+  await page.goto(url('cases/klarna.html')); await page.waitForTimeout(150);
+  await page.click('main a[href="../author.html"]'); await page.waitForTimeout(150);
   const au = await page.evaluate(() => ({ h1: document.querySelector('h1').textContent, lede: document.querySelector('main .lede').textContent, ads: document.querySelectorAll('.ad-slot, ins.adsbygoogle').length, img: document.querySelectorAll('main img').length, ed: !!document.querySelector('main a[href="editorial.html"]') }));
-  expect('Author page: opens from a lesson, links to the editorial policy, has no advertisement and no photo', au.h1 === 'About the author' && /^Muhammad Usman: Software Engineer/.test(au.lede) && !au.ads && !au.img && au.ed, JSON.stringify(au));
+  expect('Author page: opens from a case study byline, links to the editorial policy, has no advertisement and no photo', au.h1 === 'About the author' && /^Muhammad Usman: Software Engineer/.test(au.lede) && !au.ads && !au.img && au.ed, JSON.stringify(au));
   const bad = [];
   for (const p of ['author.html', 'editorial.html', 'cases/klarna.html']) for (const w of [320, 390, 768, 1440]) { await page.setViewportSize({ width: w, height: 800 }); await page.goto(url(p)); if (!(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))) bad.push(`${p}@${w}`); }
   expect('Author, editorial and case pages: no sideways scrolling at 320 to 1440 px', !bad.length, bad.join(','));
@@ -1241,6 +1250,8 @@ for (const w of [320, 390, 768]) {
     { path: 'tutorials/generative-ai-project-lifecycle.html', pill: 'Python and C# run, same output', back: [['lessons/s-lifecycle.html', 2], ['projects/c04-rag-assistant.html', 1], ['tutorials/local-llm-vs-cloud-api-cost.html', 1]] },
     { path: 'tutorials/model-versioning-and-registry.html', pill: 'Python and C# run, same output', back: [['lessons/ops-mlops.html', 2], ['projects/c01-churn.html', 1], ['tutorials/causal-inference-ab-testing.html', 1]] },
     { path: 'tutorials/causal-inference-ab-testing.html', pill: 'Python and C# run, same output', back: [['lessons/ml-causal.html', 2], ['tutorials/model-versioning-and-registry.html', 1]] },
+    { path: 'tutorials/mcp-server-csharp.html', pill: 'C# compiled and run', back: [['lessons/app-mcp.html', 1], ['lessons/app-frameworks.html', 1], ['projects/c05-agent.html', 1], ['tutorials/mcp-server-python.html', 1]] },
+    { path: 'tutorials/mcp-server-python.html', pill: 'Python run with the MCP SDK client', back: [['lessons/app-mcp.html', 2], ['lessons/app-frameworks.html', 1], ['projects/c05-agent.html', 1], ['tutorials/mcp-server-csharp.html', 1]] },
   ];
   const page = await newPage({ width: 1280 });
   await page.goto(url('tutorials.html'));
@@ -1257,7 +1268,7 @@ for (const w of [320, 390, 768]) {
       return { h1: document.querySelectorAll('h1').length, h1text: document.querySelector('h1').textContent, headline: art.headline, hasLd: ld.length > 0, pub: art.datePublished, mod: art.dateModified,
         times: [...document.querySelectorAll('header time')].map((t) => t.getAttribute('datetime')), crumbs: !!crumbs, text: document.querySelector('header time')?.closest('p, div, header')?.textContent || '',
         steps: steps.length, missing: steps.filter((h) => !document.getElementById(h.slice(1))), summaryFirst: document.querySelector('main section h2')?.id === 'summary',
-        pill: document.querySelector('.code-status .pill')?.textContent || '', pre: [...document.querySelectorAll('figure.code pre')].every((p) => p.tabIndex === 0) };
+        pill: (document.querySelector('.code-status .pill')?.textContent || '').replace(/^[✓!–]\s*/, ''), pre: [...document.querySelectorAll('figure.code pre')].every((p) => p.tabIndex === 0) };
     });
     // Dates follow PAGE_DATES: a pending page shows one date (last change) and has no datePublished; a published page shows
     // "Published on this site" and the last change, equal to datePublished and dateModified (REL-01B.1).
