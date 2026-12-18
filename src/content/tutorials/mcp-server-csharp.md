@@ -22,11 +22,14 @@ note: Each box is one step of this guide; the test client runs them all.
 
 ```hardware Can I run this on my laptop?
 setup: API client | no | No model or paid API is called | not applicable
-setup: CPU only | yes | The .NET 10 SDK on Windows, macOS or Linux; any laptop | measured
+setup: CPU only | yes | The .NET 10 SDK; a laptop CPU is enough, no GPU | measured
 setup: NVIDIA GPU (CUDA) | no | Not used: an MCP server exchanges messages, it does not run a model | not applicable
-setup: Apple silicon (Metal) | no | Not used; the server runs on any CPU | not applicable
+setup: Apple silicon (Metal) | no | Not used: the server needs no GPU | not applicable
+os: Windows 11 | measured | .NET SDK 10.0.400; built, run and tested with the MCP client 2026-12-17
+os: macOS | expected | The .NET 10 SDK is available for macOS; this tutorial was not run on a Mac
+os: Linux | expected | The .NET 10 SDK is available for Linux; this tutorial was not run on Linux
 tested: Windows 11, Intel Core i5-1135G7, 31.7 GB RAM, Intel Iris Xe graphics, no NVIDIA GPU; .NET SDK 10.0.400; built and run 2026-12-17
-note: The first build downloads the NuGet packages, so it needs an internet connection once. An AI app that later uses this server also runs a model, which has its own memory needs.
+note: RAM and disk use were not measured. The first build downloads the NuGet packages, so it needs an internet connection once. An AI app that later uses this server also runs a model, which has its own memory needs.
 ```
 
 ## Prerequisites and package versions

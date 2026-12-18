@@ -8,7 +8,7 @@ maths: none
 goal: Explain how an AI app uses the Model Context Protocol to find and call tools in another program, read every message of one exchange, and tell a protocol error from a tool error.
 prereqs: app-agents, app-frameworks
 reviewed: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 evidence: A message log of one MCP exchange (yours or the example's) with each message labelled discover, list, call, result, tool error or protocol error, and one sentence on what the host should do next for each error.
 code: Python executed 2026-12-17 (examples/mcp-basics/mcp_messages.py, standard library only); the MCP Python SDK server sample was run with the official SDK client (mcp 2.3.0) in an isolated virtual environment on 2026-12-17
 ---
@@ -154,11 +154,14 @@ leaves-out: A made-up shop with one tool and shortened messages. It follows revi
 ## Python example
 ```hardware Can I run this on my laptop?
 setup: API client | no | The examples call no model and no paid API | not applicable
-setup: CPU only | yes | Python 3.10+ (standard library only) or the .NET 10 SDK; any laptop | measured
+setup: CPU only | yes | Python 3 (standard library only) or the .NET 10 SDK; a laptop CPU is enough, no GPU | measured
 setup: NVIDIA GPU (CUDA) | no | Not used: MCP is messages between programs, not model maths | not applicable
-setup: Apple silicon (Metal) | no | Not used; the examples run on any CPU | not applicable
+setup: Apple silicon (Metal) | no | Not used: the examples need no GPU | not applicable
+os: Windows 11 | measured | Python 3.12.10 and .NET SDK 10.0.400; both examples run 2026-12-17
+os: macOS | expected | Python and the .NET 10 SDK are available for macOS; the examples were not run on a Mac
+os: Linux | expected | Python and the .NET 10 SDK are available for Linux; the examples were not run on Linux
 tested: Windows 11, Intel Core i5-1135G7, 31.7 GB RAM, Intel Iris Xe graphics, no NVIDIA GPU; Python and C# examples run 2026-12-17
-note: The MCP SDK samples need the `mcp` package (Python) or the `ModelContextProtocol` package (.NET). A real host also runs a model, which has its own hardware needs.
+note: RAM and disk use were not measured; the examples are small console programs. The MCP SDK samples need the `mcp` package (Python 3.10 or newer) or the `ModelContextProtocol` package (.NET). A real host also runs a model, which has its own hardware needs.
 ```
 
 The whole exchange in plain Python, with the server in the same process so you can read every message (`examples/mcp-basics/mcp_messages.py`, standard library only). The client first asks for a made-up newer version, gets `-32022`, and retries with a version both sides support:

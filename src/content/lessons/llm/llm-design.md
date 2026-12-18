@@ -178,7 +178,7 @@ laptop tiny  vocab   8000 width  256 layers  6 context  256 ->      6.8 M parame
 small        vocab  32000 width  768 layers 12 context 1024 ->    110.3 M parameters | weights bf16   0.22 GB | full training state ~   1.8 GB
 medium       vocab  50000 width 2048 layers 24 context 4096 ->   1318.7 M parameters | weights bf16   2.64 GB | full training state ~  21.1 GB
 ```
-The tiny design trains on any laptop. The 110-million-parameter design (similar in size to early GPT-2) needs a decent GPU. The 1.3-billion design needs a large GPU or several.
+The tiny design trains on an ordinary laptop CPU. The 110-million-parameter design (similar in size to early GPT-2) needs a decent GPU. The 1.3-billion design needs a large GPU or several.
 ```python parameter estimate
 def params(vocab, d, layers, ctx):
     return vocab * d + ctx * d + layers * 12 * d * d     # embeddings + positions + transformer blocks

@@ -22,11 +22,14 @@ note: Each box is one step of this guide; the test client runs them all.
 
 ```hardware Can I run this on my laptop?
 setup: API client | no | No model or paid API is called | not applicable
-setup: CPU only | yes | Python 3.10 or newer on Windows, macOS or Linux; any laptop | measured
+setup: CPU only | yes | Python 3.10 or newer (the SDK needs 3.10); a laptop CPU is enough, no GPU | measured
 setup: NVIDIA GPU (CUDA) | no | Not used: an MCP server exchanges messages, it does not run a model | not applicable
-setup: Apple silicon (Metal) | no | Not used; the server runs on any CPU | not applicable
+setup: Apple silicon (Metal) | no | Not used: the server needs no GPU | not applicable
+os: Windows 11 | measured | Python 3.12.10 and mcp 2.3.0 in a virtual environment; 13 of 13 client checks passed 2026-12-17
+os: macOS | expected | Python 3.10 or newer is available for macOS; this tutorial was not run on a Mac
+os: Linux | expected | Python 3.10 or newer is available for Linux; this tutorial was not run on Linux
 tested: Windows 11, Intel Core i5-1135G7, 31.7 GB RAM, Intel Iris Xe graphics, no NVIDIA GPU; Python 3.12.10; mcp 2.3.0; run 2026-12-17
-note: Installing the SDK downloads about 30 packages, so it needs an internet connection once. An AI app that later uses this server also runs a model, which has its own memory needs.
+note: RAM and disk use were not measured. Installing the SDK downloads about 30 packages, so it needs an internet connection once. An AI app that later uses this server also runs a model, which has its own memory needs.
 ```
 
 ## Prerequisites and a pinned, isolated install
