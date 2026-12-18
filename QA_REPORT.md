@@ -537,6 +537,20 @@ An automated and author-side review of the 12 pages optimised in SEO-03A to SEO-
 
 **Release gates:** set the real publication date of all 5 tutorials at go-live; run `npm run package` (zip missing).
 
+## DEV-AI-REL-01F: release closure and marketing synchronisation, 2026-12-18 (documentation only)
+- Documentation pull request from branch `docs/mcp-foundations-live`: marketing records set to LIVE_VERIFIED and ready for marketing, this report, IMPLEMENTATION_PROGRESS.md and the release plan. No website file changed.
+- Build input audit: a traced production build (`WORKERS_CI=1`, `SITE_URL` set) opened only `scripts/build.mjs`, `src/**`, `public/**`, `qa/code-status.json` and example programs under `examples/**` (334 files). It opened nothing under `docs/`, no root Markdown file and no other `qa/` file.
+- Same build before (main, 48f09b6) and after the documentation changes, each from a clean `git archive` of the tree: all 236 files in `dist/` are identical (compared by SHA-256), including sitemap.xml, llms.txt and _headers.
+- Recommended Cloudflare production build watch path exclusions (owner to apply; nothing was changed): docs/*, migration-src/*, QA_REPORT.md, IMPLEMENTATION_PROGRESS.md, PROJECT_PLAN.md, CONTENT_SOURCES.md, DEPLOYMENT.md, README.md, CLAUDE.md, qa/e2e-results.json, qa/layout-audit.json, qa/zoom-results.json, qa/progress-export.json, qa/roadmaps-print.pdf, qa/print-lesson.pdf, qa/print-assessment.pdf, qa/bad.json. Includes stay `*`.
+
+## DEV-AI-REL-01D: MCP Foundations production release, 2026-12-18
+Pull request 29 was marked ready and merged with a merge commit (48f09b6, parents a7136db and 82097f6). Cloudflare build 05e31b30-b4ad-4c72-b1e2-83fc945f3e0a succeeded; Worker version 3f302cde-97cf-45a9-ac7c-83be16ade5b9 serves 100% of traffic in deployment a8bfb8bc-eaad-41d9-a298-b5604c71c541. Previous production and rollback target: version a308b1f1-9708-4a04-8e4c-b1a81417c7ce. No rollback was needed. Production checks the same day:
+- All 153 sitemap addresses answered 200 (sitemap identical to the local production-equivalent build); each has a self-referencing canonical, one H1, no noindex and no ad code. Every `dateModified` equals the sitemap `lastmod`, and every structured date is shown as a visible `<time>`.
+- The three new pages are live; the tutorials show published 18 December 2026 and changed 17 December 2026, the lesson shows changed 17 December 2026. All 73 site assets referenced by the pages answered 200.
+- Microsoft Edge, 52 page loads (13 pages, light and dark, 1440 and 390 px): no console or CSP errors, no failed requests, no sideways scrolling or overflow, simulations start, animations advance, hardware panels and code shown, no author row in the lesson side panel.
+- Security headers, 301 redirects (http, bare domain, `.html`), robots.txt and llms.txt correct; Cloudflare Web Analytics beacon loaded on every page and reports answered 204; `ads.txt` and the repository documents answer 404.
+- Checks ran through Cloudflare's public address because this machine's DNS resolver returns addresses that time out (see IMPLEMENTATION_PROGRESS.md, maintenance backlog).
+
 ## DEV-AI-REL-01C.1: Cloudflare configuration closure, 2026-12-18 (not merged or deployed)
 The owner turned off Cloudflare builds for non-production branches after the branch-preview command failed (`wrangler.jsonc` has no `previews` block; it was not changed). Read-only results on 2026-12-18:
 - Cloudflare: one build trigger, `main` only (build `npm run build`, deploy `npx wrangler deploy`), modified 06:43 UTC today; `workers.dev` and preview URLs off. Production: deployment ff8d3fcc, version a308b1f1 at 100%, unchanged.

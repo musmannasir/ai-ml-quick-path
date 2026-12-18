@@ -1,9 +1,9 @@
 # DEV-AI-01.2 marketing brief: Build your first MCP server in C# and .NET
 
-Status: draft for owner review, 2026-12-17. Release status **PENDING_RELEASE** (not publicly available). No images have been made and nothing has been posted.
+Status: draft for owner review, 2026-12-17. Release status **LIVE_VERIFIED** (2026-12-18). No images have been made and nothing has been posted.
 
 - **Content:** new practical tutorial. A C# MCP server built with the official SDK (`ModelContextProtocol` 2.4.1): a tool that validates its own input, a tool with a structured result, a resource, a prompt, stdio transport, and a real MCP client test of 13 checks.
-- **Proposed canonical URL:** https://www.aimlquickpath.com/tutorials/mcp-server-csharp (not live).
+- **Canonical URL:** https://www.aimlquickpath.com/tutorials/mcp-server-csharp (live, verified 2026-12-18).
 - **Live URLs to use until release:** https://www.aimlquickpath.com/tutorials (tutorial index) or https://www.aimlquickpath.com/lessons/app-frameworks.
 - **Audience:** .NET developers who want their own tools inside AI apps (code editors, chat assistants, agents); beginners who know basic C#.
 
@@ -70,3 +70,24 @@ Flow diagram of the test client's checks, flow diagram of one tool call through 
 **Release candidate (DEV-AI-REL-01A, 2026-12-17):** this page is part of the MCP Foundations release candidate. Its status is PENDING_RELEASE since 2026-12-17 (DEV-AI-REL-01B, draft pull request; LOCAL_ONLY before): approved for the next release, not publicly available; do not link to it until the release row in docs/MARKETING_RELEASES.md says LIVE_VERIFIED. The joint campaign for the three MCP pages is in that file under "MCP Foundations campaign".
 
 **Intended release date (DEV-AI-REL-01C, 2026-12-18):** the owner chose 18 December 2026. The publication date 2026-12-18 is set in `src/data/page-dates.mjs` on the release branch (pull request 29); the content date stays 2026-12-17. Verified locally on 2026-12-18: the release-date gate (`RELEASE=1 npm run test:dates`) and the Cloudflare-equivalent build (`WORKERS_CI=1`, `SITE_URL` set) pass; the page shows "published 18 December 2026" and "content last changed 17 December 2026", matching its structured data; its canonical address and sitemap entry are correct; static checks, link audit, 228 of 228 Edge browser checks, the layout test (1159 page loads, 0 problems) and the package checks (59) pass. Status stays PENDING_RELEASE (not publicly available) until the live address is checked after the production deployment. If the deployment happens on a later day, the publication date is changed first.
+
+**Production release (DEV-AI-REL-01D, 2026-12-18): LIVE_VERIFIED.** Released on 2026-12-18 with pull request 29 (merge commit 48f09b6), Cloudflare build 05e31b30-b4ad-4c72-b1e2-83fc945f3e0a, Worker version 3f302cde-97cf-45a9-ac7c-83be16ade5b9 (100% of traffic). Checked on the live site the same day: https://www.aimlquickpath.com/tutorials/mcp-server-csharp answers HTTP 200 with a self-referencing canonical tag, one H1, no noindex, "Published on this site 18 December 2026" and "Content last changed 17 December 2026" matching `datePublished`, `dateModified` and the sitemap `lastmod`, a sitemap entry and an llms.txt entry; it renders without errors in Microsoft Edge in light and dark themes at 1440 and 390 px. Posts may now link to it.
+
+## Ready for marketing (DEV-AI-REL-01F, 2026-12-18)
+
+**Campaign status: READY FOR MARKETING.** Page status LIVE_VERIFIED since 2026-12-18. Verified address: https://www.aimlquickpath.com/tutorials/mcp-server-csharp. Release: pull request 29, merge commit 48f09b6, Cloudflare build 05e31b30-b4ad-4c72-b1e2-83fc945f3e0a, Worker version 3f302cde-97cf-45a9-ac7c-83be16ade5b9, deployment a8bfb8bc-eaad-41d9-a298-b5604c71c541. The keywords, hooks, carousel with alt text, reel ideas and Claude's additional organic marketing suggestions above remain valid.
+
+**Hardware learning points (from the page's hardware panel)**
+- The page's panel says: CPU only, yes (the .NET 10 SDK, any laptop; measured). No model, no paid API and no GPU are needed.
+- The first build downloads the NuGet packages once (ModelContextProtocol 2.4.1), so it needs internet access once.
+- Tested on Windows 11, Intel Core i5-1135G7, 31.7 GB RAM, Intel Iris Xe graphics, no NVIDIA GPU (2026-12-17).
+
+**Known limitations (say nothing that contradicts them)**
+- Streamable HTTP is explained but was not run; the tested transport is stdio.
+- Tested on Windows only; macOS and Linux were not run.
+- No manual screen-reader session has been run; automated accessibility-tree checks passed in light and dark themes.
+- Browsers: Microsoft Edge and Google Chrome are tested automatically; Firefox is checked by screenshots only and Safari is untested.
+- Search demand for the keywords was not measured; do not quote volumes, reach or rankings.
+- The order data in every example, simulation and image is made up; say so in captions and alt text.
+
+**Posting rules:** link only to the verified address above; post images only after owner approval; no paid promotion (none is approved); no AdSense or advertising claims; every number in a post must come from the page or its tested run.
