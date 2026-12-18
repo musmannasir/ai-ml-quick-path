@@ -104,6 +104,11 @@ For `https://www.aimlquickpath.com`:
 - Production before the release: commit a7136db (PR 28), Worker version a308b1f1-9708-4a04-8e4c-b1a81417c7ce (number 30), deployment ff8d3fcc-f9d6-4931-a879-302f65728c30, build 8d856a6e-ac68-4052-aa4e-384c0ba30750 (2026-12-16); sitemap 150 addresses; home, sitemap, robots, a lesson and the tutorials index answered 200.
 - Rollback target after the release: version a308b1f1-9708-4a04-8e4c-b1a81417c7ce (the current production version). The version before it is 732d40cd-e985-46e8-b8a9-1548bb042d7b (commit 67f0c22).
 
+## Status of the plan (DEV-AI-REL-01C, 2026-12-18)
+- Approved: the intended release date, 18 December 2026, and the publication-date commit on `release/mcp-foundations` (pull request 29). Not approved yet: marking the pull request ready, the merge and the production deployment.
+- `src/data/page-dates.mjs`: `pending: true` replaced with `published: '2026-12-18'` for `lessons/app-mcp.html`, `tutorials/mcp-server-csharp.html` and `tutorials/mcp-server-python.html`; `created` and `modified` stay 2026-12-17, the real day the content was written and last changed. Sitemap `lastmod` stays 2026-12-17. The tutorials show a visible publication date of 18 December 2026 and `datePublished` 2026-12-18; the lesson shows only its content date (lessons never carry a publication date).
+- If the deployment does not happen on 2026-12-18, change the three `published` dates to the real deployment day before merging, and rerun `RELEASE=1 npm run test:dates` and the `WORKERS_CI` build.
+
 ## Known risks
 - The first `npm run verify:code` on a new machine needs internet to create the Python venv and restore NuGet packages.
 - Lesson C# samples are compiled against the newest NuGet versions (`*`), so a future package release can change their result. Since DEV-AI-REL-01B the MCP samples are pinned (ModelContextProtocol 2.4.1, Microsoft.Extensions.Hosting and Logging.Console 11.0.1), and the tutorials pin their versions.

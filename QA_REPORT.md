@@ -537,6 +537,18 @@ An automated and author-side review of the 12 pages optimised in SEO-03A to SEO-
 
 **Release gates:** set the real publication date of all 5 tutorials at go-live; run `npm run package` (zip missing).
 
+## DEV-AI-REL-01C: publication dates for the 2026-12-18 release, 2026-12-18 (branch release/mcp-foundations; not merged or deployed)
+The owner chose 18 December 2026 as the release day. The three MCP pages now have `published: '2026-12-18'` in `src/data/page-dates.mjs`; their content dates stay 2026-12-17. Results on 2026-12-18:
+- `RELEASE=1 npm run test:dates`: passed, 126 dated pages, 0 pending (the release gate is now open).
+- Cloudflare-equivalent build (`WORKERS_CI=1`, `SITE_URL=https://www.aimlquickpath.com`): exit 0, 154 pages, sitemap 153 addresses (production has 150; the 3 new pages are the only additions).
+- The two tutorials: canonical address correct, visible dates "18 December 2026" (published) and "17 December 2026" (changed), structured data `datePublished` 2026-12-18 and `dateModified` 2026-12-17, sitemap `lastmod` 2026-12-17, no noindex. The lesson: canonical correct, `dateModified` 2026-12-17, no `datePublished` (by design), sitemap `lastmod` 2026-12-17. All three are in llms.txt and linked from other pages (the lesson from the navigation on every page, each tutorial from 7 pages).
+- `npm run test:static` (with `SITE_URL` and `WORKERS_CI`): passed, 154 pages, 22225 internal links, 0 unregistered outside addresses. `audit:links`: passed.
+- `check:maths` 1063 calculations, `check:anims`, `check:sims` 13, `test:calc` 259: passed.
+- `test:e2e:edge`: 228 of 228. `test:layout`: 1159 page loads, 0 problems.
+- `npm run package`: source 684 files, dist 234 files; `test:package`: 59 checks passed.
+- Local IIS (port 8092): deploy exit 0, render check 292 checks passed; port 8091 answers 200; the marketing files are not served (404) and are not in the deploy folder.
+- Marketing: the release table and the three briefs record the intended release date and this evidence; the status stays PENDING_RELEASE until production is checked.
+
 ## DEV-AI-REL-01B: GitHub release preparation and draft PR, 2026-12-17 (branch release/mcp-foundations; not merged or deployed)
 
 - **Corrections:** the C# lesson samples that use the MCP SDK are pinned in `scripts/verify-code.mjs` (`MCP_PINS`: ModelContextProtocol 2.4.1, Microsoft.Extensions.Hosting 11.0.1, Microsoft.Extensions.Logging.Console 11.0.1) and passed again with the SDK client (`verify:code --only=app-mcp,app-frameworks`: C# 89 compiled, 0 failed). Intercom resolution rates are now labelled vendor-reported in the case summary, its evidence table and its results. Marketing rows and briefs moved to PENDING_RELEASE (not publicly available); none is LIVE_VERIFIED; posts promote only LIVE_VERIFIED pages.

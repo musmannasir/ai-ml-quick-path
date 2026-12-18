@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17T13:04:29.295Z",
+  "date": "2026-12-18T04:48:37.529Z",
   "browser": "Chromium (Playwright)",
   "pages": 154,
   "passed": 228,
@@ -11,7 +11,7 @@
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (light): 54282 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (light): 54284 text elements checked",
       "pass": true,
       "detail": ""
     },
@@ -21,7 +21,7 @@
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (dark): 54282 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (dark): 54284 text elements checked",
       "pass": true,
       "detail": ""
     },
@@ -936,7 +936,7 @@
       "detail": ""
     },
     {
-      "name": "Tutorial tutorials/mcp-server-csharp.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (publication pending)",
+      "name": "Tutorial tutorials/mcp-server-csharp.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-18)",
       "pass": true,
       "detail": ""
     },
@@ -946,7 +946,7 @@
       "detail": ""
     },
     {
-      "name": "Tutorial tutorials/mcp-server-python.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (publication pending)",
+      "name": "Tutorial tutorials/mcp-server-python.html: one h1 (= headline when structured data is present), summary first, dates as in PAGE_DATES (published 2026-12-18)",
       "pass": true,
       "detail": ""
     },
