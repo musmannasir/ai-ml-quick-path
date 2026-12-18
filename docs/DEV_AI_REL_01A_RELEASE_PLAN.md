@@ -116,6 +116,12 @@ For `https://www.aimlquickpath.com`:
 - Production unchanged: deployment ff8d3fcc-f9d6-4931-a879-302f65728c30, version a308b1f1-9708-4a04-8e4c-b1a81417c7ce at 100%, commit a7136db. Rollback target after the release: a308b1f1-9708-4a04-8e4c-b1a81417c7ce.
 - After the merge, the first and only Cloudflare build of this content is the production build on `main`. Watch it in the Builds tab and run the smoke test in section 6; if it fails, production stays on a308b1f1.
 
+## Status of the plan (DEV-AI-REL-01D and 01F, 2026-12-18): released
+- Released: pull request 29 merged with a merge commit (48f09b6) at 06:51 UTC; Cloudflare build 05e31b30-b4ad-4c72-b1e2-83fc945f3e0a; Worker version 3f302cde-97cf-45a9-ac7c-83be16ade5b9 at 100%, deployment a8bfb8bc-eaad-41d9-a298-b5604c71c541. The smoke test in section 6 and the wider checks in QA_REPORT.md (DEV-AI-REL-01D) passed; no rollback.
+- Rollback target, if needed later: version a308b1f1-9708-4a04-8e4c-b1a81417c7ce (Deployments, roll back), then a revert pull request.
+- Marketing: the three pages are LIVE_VERIFIED and the campaign is ready for marketing (docs/MARKETING_RELEASES.md).
+- Documentation-only commits to `main` still start a production build until the owner adds the build watch path exclusions: docs/*, migration-src/*, QA_REPORT.md, IMPLEMENTATION_PROGRESS.md, PROJECT_PLAN.md, CONTENT_SOURCES.md, DEPLOYMENT.md, README.md, CLAUDE.md, qa/e2e-results.json, qa/layout-audit.json, qa/zoom-results.json, qa/progress-export.json, qa/roadmaps-print.pdf, qa/print-lesson.pdf, qa/print-assessment.pdf, qa/bad.json. Cloudflare evaluates exclusions first, a `*` also matches nested folders, and a push that changes any other file (or has 20 or more commits) still builds. Do not exclude `*.md` (lessons are Markdown), `qa/code-status.json` (it feeds the code-status pills), `src/*`, `public/*`, `scripts/*`, `examples/*`, `package*.json` or `wrangler.jsonc`.
+
 ## Known risks
 - The first `npm run verify:code` on a new machine needs internet to create the Python venv and restore NuGet packages.
 - Lesson C# samples are compiled against the newest NuGet versions (`*`), so a future package release can change their result. Since DEV-AI-REL-01B the MCP samples are pinned (ModelContextProtocol 2.4.1, Microsoft.Extensions.Hosting and Logging.Console 11.0.1), and the tutorials pin their versions.
