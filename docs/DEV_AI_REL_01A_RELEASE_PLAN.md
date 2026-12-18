@@ -109,6 +109,13 @@ For `https://www.aimlquickpath.com`:
 - `src/data/page-dates.mjs`: `pending: true` replaced with `published: '2026-12-18'` for `lessons/app-mcp.html`, `tutorials/mcp-server-csharp.html` and `tutorials/mcp-server-python.html`; `created` and `modified` stay 2026-12-17, the real day the content was written and last changed. Sitemap `lastmod` stays 2026-12-17. The tutorials show a visible publication date of 18 December 2026 and `datePublished` 2026-12-18; the lesson shows only its content date (lessons never carry a publication date).
 - If the deployment does not happen on 2026-12-18, change the three `published` dates to the real deployment day before merging, and rerun `RELEASE=1 npm run test:dates` and the `WORKERS_CI` build.
 
+## Status of the plan (DEV-AI-REL-01C.1, 2026-12-18)
+- The preview build of commit 58f4cb9 (4d6a55c4-f500-47e9-8b26-8a949348b629) passed the release-date gate and `npm run build`, then failed in the branch-preview deploy command `npx wrangler preview` ("missing a `previews` block"). The owner chose to turn off Cloudflare builds for non-production branches instead of changing `wrangler.jsonc`, and did so in the dashboard on 2026-12-18.
+- Read back on 2026-12-18 (read-only): the one build trigger is unchanged for production: `branch_includes: ["main"]`, path `*`, build `npm run build`, deploy `npx wrangler deploy`, root `/`, last modified 2026-12-18 06:43 UTC (the owner's change). The Worker's `workers.dev` address and preview URLs are off (`enabled: false`, `previews_enabled: false`). `wrangler.jsonc` is unchanged (`workers_dev: false`, `preview_urls: false`).
+- GitHub: `main` has no branch protection, no required checks and no rulesets, so the old red preview check on 58f4cb9 does not block the merge; pushes to the branch no longer start a Cloudflare build. The merge still needs the owner's approval.
+- Production unchanged: deployment ff8d3fcc-f9d6-4931-a879-302f65728c30, version a308b1f1-9708-4a04-8e4c-b1a81417c7ce at 100%, commit a7136db. Rollback target after the release: a308b1f1-9708-4a04-8e4c-b1a81417c7ce.
+- After the merge, the first and only Cloudflare build of this content is the production build on `main`. Watch it in the Builds tab and run the smoke test in section 6; if it fails, production stays on a308b1f1.
+
 ## Known risks
 - The first `npm run verify:code` on a new machine needs internet to create the Python venv and restore NuGet packages.
 - Lesson C# samples are compiled against the newest NuGet versions (`*`), so a future package release can change their result. Since DEV-AI-REL-01B the MCP samples are pinned (ModelContextProtocol 2.4.1, Microsoft.Extensions.Hosting and Logging.Console 11.0.1), and the tutorials pin their versions.

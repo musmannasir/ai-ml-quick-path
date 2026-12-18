@@ -537,6 +537,13 @@ An automated and author-side review of the 12 pages optimised in SEO-03A to SEO-
 
 **Release gates:** set the real publication date of all 5 tutorials at go-live; run `npm run package` (zip missing).
 
+## DEV-AI-REL-01C.1: Cloudflare configuration closure, 2026-12-18 (not merged or deployed)
+The owner turned off Cloudflare builds for non-production branches after the branch-preview command failed (`wrangler.jsonc` has no `previews` block; it was not changed). Read-only results on 2026-12-18:
+- Cloudflare: one build trigger, `main` only (build `npm run build`, deploy `npx wrangler deploy`), modified 06:43 UTC today; `workers.dev` and preview URLs off. Production: deployment ff8d3fcc, version a308b1f1 at 100%, unchanged.
+- GitHub pull request 29: draft, open, mergeable. `main` has no branch protection, required checks or rulesets; the stale red preview check on 58f4cb9 is not required.
+- `RELEASE=1 npm run test:dates`: passed, 0 pending. Cloudflare-equivalent build (`WORKERS_CI=1`, `SITE_URL` set): exit 0, 154 pages, sitemap 153 addresses. `npm run test:static` with the same variables: passed.
+- Marketing status unchanged: PENDING_RELEASE.
+
 ## DEV-AI-REL-01C: publication dates for the 2026-12-18 release, 2026-12-18 (branch release/mcp-foundations; not merged or deployed)
 The owner chose 18 December 2026 as the release day. The three MCP pages now have `published: '2026-12-18'` in `src/data/page-dates.mjs`; their content dates stay 2026-12-17. Results on 2026-12-18:
 - `RELEASE=1 npm run test:dates`: passed, 126 dated pages, 0 pending (the release gate is now open).
