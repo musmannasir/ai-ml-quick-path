@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-18T04:48:37.529Z",
+  "date": "2026-12-18T11:11:51.342Z",
   "browser": "Chromium (Playwright)",
   "pages": 154,
-  "passed": 228,
+  "passed": 230,
   "failed": 0,
   "results": [
     {
@@ -11,7 +11,7 @@
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (light): 54284 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (light): 54755 text elements checked",
       "pass": true,
       "detail": ""
     },
@@ -21,7 +21,7 @@
       "detail": ""
     },
     {
-      "name": "Text contrast WCAG AA on all pages (dark): 54284 text elements checked",
+      "name": "Text contrast WCAG AA on all pages (dark): 54755 text elements checked",
       "pass": true,
       "detail": ""
     },
@@ -331,7 +331,7 @@
       "detail": ""
     },
     {
-      "name": "All fifty-seven simulations start, fit 320 and 1280 px without sideways scrolling, have labelled controls and an announced narrator, and raise no errors",
+      "name": "All fifty-nine simulations start, fit 320 and 1280 px without sideways scrolling, have labelled controls and an announced narrator, and raise no errors",
       "pass": true,
       "detail": ""
     },
@@ -601,6 +601,16 @@
       "detail": ""
     },
     {
+      "name": "Structured-reply simulation: a valid reply is accepted in one call; prose is rescued by one retry (two calls) and the challenge ticks; a bad retry or no retry falls back; a refusal and a made-up order fall back after one call without a retry, and the second challenge ticks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Conversation-history simulation: at 240 estimated tokens all four turns fit and the follow-up is about A-1001; at 200 trimming drops two turns and the assistant must ask; a summary keeps A-1001 (181 tokens) and the challenge ticks; with no history it must ask and the second challenge ticks (the Python program gives the same numbers)",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "name": "Data-check simulation: after the column is renamed, row checks alone pass 7 of 10 rows with nothing noticed (the Python program gives the same), and the challenge ticks",
       "pass": true,
       "detail": ""
@@ -676,7 +686,7 @@
       "detail": ""
     },
     {
-      "name": "Animations: the lesson opens on \"Boxes\"; the diagram has Boxes, Visual and Animated tabs; 9 animations and assets/anim.js are on the page",
+      "name": "Animations: the lesson opens on \"Boxes\"; the diagram has Boxes, Visual and Animated tabs; 11 animations and assets/anim.js are on the page",
       "pass": true,
       "detail": ""
     },
@@ -791,7 +801,7 @@
       "detail": ""
     },
     {
-      "name": "Animations: all 133 scenario end states of the hand-made animations keep their text inside the picture, with no overlaps",
+      "name": "Animations: all 136 scenario end states of the hand-made animations keep their text inside the picture, with no overlaps",
       "pass": true,
       "detail": ""
     },

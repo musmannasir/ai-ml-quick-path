@@ -617,7 +617,7 @@ for (const w of [320, 390, 768]) {
 
 // 12b. Simulations (public/assets/sim.js and sims/*.js)
 {
-  const SIMS = [['dl-neural-nets', 'nn'], ['llm-tokens', 'bpe'], ['llm-tokens', 'gen'], ['dl-transformers', 'attn'], ['ml-algorithms', 'sup'], ['dl-transformers', 'tf1'], ['dl-transformers', 'tf4'], ['dl-transformers', 'tf6'], ['llm-how', 'tf5'], ['ml-learning', 'gd'], ['dl-training', 'train'], ['dl-backprop', 'bp'], ['ml-regression', 'reg'], ['ml-classification', 'cls'], ['ml-generalisation', 'bv'], ['ml-evaluation', 'cv'], ['ml-unsupervised', 'km'], ['ml-unsupervised', 'pca'], ['ml-patterns', 'anom'], ['llm-design', 'mb'], ['llm-design', 'lw'], ['llm-embed-train', 'emb'], ['llm-finetune', 'lora'], ['llm-hardware', 'hw'], ['app-embeddings', 'vs'], ['app-rag', 'rag'], ['dl-vision', 'cnn'], ['dl-sequences', 'seq'], ['dl-nlp-classic', 'txt'], ['dl-generative', 'ae'], ['dl-graphs', 'gnn'], ['dl-speech', 'spec'], ['dl-rl', 'rl'], ['ml-recommenders', 'rec'], ['ml-timeseries', 'ts'], ['ml-bayes', 'bay'], ['ml-causal', 'cau'], ['ai-search', 'srch'], ['ai-logic-plan', 'csp'], ['s-what-is-ai', 'rul'], ['s-lifecycle', 'loop'], ['d-basics', 'spl'], ['d-collect', 'lab'], ['d-clean-eda', 'cln'], ['d-features', 'feat'], ['app-llm-api', 'api'], ['app-agents', 'agent'], ['app-multimodal', 'mm'], ['app-security', 'inj'], ['app-evals', 'evl'], ['app-responsible', 'fair'], ['app-frameworks', 'mcp'], ['ops-data-debt', 'val'], ['ops-mlops', 'rel'], ['ops-monitoring', 'mon'], ['ops-serving', 'srv'], ['ops-architecture', 'arch'], ['llm-eval', 'ppl']];
+  const SIMS = [['dl-neural-nets', 'nn'], ['llm-tokens', 'bpe'], ['llm-tokens', 'gen'], ['dl-transformers', 'attn'], ['ml-algorithms', 'sup'], ['dl-transformers', 'tf1'], ['dl-transformers', 'tf4'], ['dl-transformers', 'tf6'], ['llm-how', 'tf5'], ['ml-learning', 'gd'], ['dl-training', 'train'], ['dl-backprop', 'bp'], ['ml-regression', 'reg'], ['ml-classification', 'cls'], ['ml-generalisation', 'bv'], ['ml-evaluation', 'cv'], ['ml-unsupervised', 'km'], ['ml-unsupervised', 'pca'], ['ml-patterns', 'anom'], ['llm-design', 'mb'], ['llm-design', 'lw'], ['llm-embed-train', 'emb'], ['llm-finetune', 'lora'], ['llm-hardware', 'hw'], ['app-embeddings', 'vs'], ['app-rag', 'rag'], ['dl-vision', 'cnn'], ['dl-sequences', 'seq'], ['dl-nlp-classic', 'txt'], ['dl-generative', 'ae'], ['dl-graphs', 'gnn'], ['dl-speech', 'spec'], ['dl-rl', 'rl'], ['ml-recommenders', 'rec'], ['ml-timeseries', 'ts'], ['ml-bayes', 'bay'], ['ml-causal', 'cau'], ['ai-search', 'srch'], ['ai-logic-plan', 'csp'], ['s-what-is-ai', 'rul'], ['s-lifecycle', 'loop'], ['d-basics', 'spl'], ['d-collect', 'lab'], ['d-clean-eda', 'cln'], ['d-features', 'feat'], ['app-llm-api', 'api'], ['app-llm-api', 'sov'], ['app-llm-api', 'ctx'], ['app-agents', 'agent'], ['app-multimodal', 'mm'], ['app-security', 'inj'], ['app-evals', 'evl'], ['app-responsible', 'fair'], ['app-frameworks', 'mcp'], ['ops-data-debt', 'val'], ['ops-mlops', 'rel'], ['ops-monitoring', 'mon'], ['ops-serving', 'srv'], ['ops-architecture', 'arch'], ['llm-eval', 'ppl']];
   const problems = [];
   for (const [lesson, mod] of SIMS) for (const w of [320, 1280]) {
     const page = await newPage({ width: w });
@@ -634,7 +634,7 @@ for (const w of [320, 390, 768]) {
     if (page.errors.length) problems.push(mod + '@' + w + ' errors: ' + page.errors.join(' | '));
     await page.context().close();
   }
-  expect('All fifty-seven simulations start, fit 320 and 1280 px without sideways scrolling, have labelled controls and an announced narrator, and raise no errors', !problems.length, problems.join('; '));
+  expect('All fifty-nine simulations start, fit 320 and 1280 px without sideways scrolling, have labelled controls and an announced narrator, and raise no errors', !problems.length, problems.join('; '));
 
   // Behaviour of the neural network playground: training runs, the challenge ticks, the tick is remembered, the guess check works.
   const page = await newPage({ width: 1280 });
@@ -898,6 +898,25 @@ for (const w of [320, 390, 768]) {
   check('Fairness simulation: with group B at threshold 0.15 the share of qualified people found is equal, and the challenge ticks', r, r.out[0] === '0 points' && r.out[1] === true);
   r = await run('app-frameworks', 'mcp', `tog('asks the person'); setRange('Messages shown', 9); return [reads()[0], done('ask')];`);
   check('Tool-messages simulation: all nine messages shown with the question to the person, and the challenge ticks', r, r.out[0] === '9 of 9' && r.out[1] === true);
+  // DEV-AI-01.4 (2026-12-18): expected values are printed by examples/sim-apps/apps.py (sov_run and ctx_run).
+  r = await run('app-llm-api', 'sov', `const s = [];
+    s.push(reads().slice(0, 2));
+    setSel('What the model sends back', 'prose'); s.push(reads().slice(0, 2), done('rescue'));
+    tog('The retry comes back valid'); s.push(reads().slice(0, 2));
+    tog('Allow one retry'); s.push(reads().slice(0, 2));
+    setSel('What the model sends back', 'refuse'); tog('Allow one retry'); s.push(reads().slice(0, 2));
+    setSel('What the model sends back', 'madeup'); s.push(reads().slice(0, 2), done('noretry'));
+    return s;`);
+  check('Structured-reply simulation: a valid reply is accepted in one call; prose is rescued by one retry (two calls) and the challenge ticks; a bad retry or no retry falls back; a refusal and a made-up order fall back after one call without a retry, and the second challenge ticks', r,
+    JSON.stringify(r.out) === JSON.stringify([['accepted', '1'], ['accepted after one retry', '2'], true, ['fallback', '2'], ['fallback', '1'], ['fallback', '1'], ['fallback', '1'], true]));
+  r = await run('app-llm-api', 'ctx', `const s = [];
+    s.push(reads());
+    setRange('Context limit', 200); s.push(reads());
+    setSel('When the history does not fit', 'summary'); s.push(reads(), done('small'));
+    tog('Send the conversation history'); s.push(reads()[2], done('nohist'));
+    return s;`);
+  check('Conversation-history simulation: at 240 estimated tokens all four turns fit and the follow-up is about A-1001; at 200 trimming drops two turns and the assistant must ask; a summary keeps A-1001 (181 tokens) and the challenge ticks; with no history it must ask and the second challenge ticks (the Python program gives the same numbers)', r,
+    JSON.stringify(r.out) === JSON.stringify([['236 of 240', '0 of 4', 'order A-1001'], ['193 of 200', '2 of 4', 'nothing: it asks which order'], ['181 of 200', '3 of 4', 'order A-1001'], true, 'nothing: it asks which order', true]));
 }
 
 // 12i. Behaviour of the Phase 7 simulations (production lessons and model scoring)
@@ -1024,7 +1043,8 @@ for (const w of [320, 390, 768]) {
     return { tabs: [...b.querySelectorAll('[role=tab]')].map((t) => t.textContent + ':' + t.getAttribute('aria-selected')).join(','), anim: !b.querySelector('[data-vz-panel=anim]').hidden,
       count: document.querySelectorAll('[data-anim]').length, script: !!document.querySelector('script[src*="assets/anim.js"]') };
   });
-  expect('Animations: the lesson opens on "Boxes"; the diagram has Boxes, Visual and Animated tabs; 9 animations and assets/anim.js are on the page', a.tabs === 'Boxes:true,Visual:false,Animated:false' && !a.anim && a.count === 9 && a.script, JSON.stringify(a));
+  // 11 since DEV-AI-01.4 (2026-12-18): the lesson gained the animated "Four checks" flow and the follow-up story (was 9).
+  expect('Animations: the lesson opens on "Boxes"; the diagram has Boxes, Visual and Animated tabs; 11 animations and assets/anim.js are on the page', a.tabs === 'Boxes:true,Visual:false,Animated:false' && !a.anim && a.count === 11 && a.script, JSON.stringify(a));
   const story = page.locator('[data-anim][data-kind=story]').first();
   await page.locator('[data-vz-tab=anim]').first().click();
   const st = () => story.evaluate((r) => { const c = r.querySelector('.an-case:not([hidden])'); return { ctl: !r.querySelector('.an-ctl').hidden, shown: r.querySelectorAll('.an-case:not([hidden])').length, cur: [...c.querySelectorAll('.an-step')].findIndex((li) => li.classList.contains('cur')), aria: (c.querySelector('[aria-current=step]') || {}).textContent || '', count: r.querySelector('.an-count').textContent, say: r.querySelector('.an-say').textContent, play: r.querySelector('.an-play').getAttribute('aria-label'), pressed: [...r.querySelectorAll('[data-an-scn]')].map((x) => x.getAttribute('aria-pressed')).join(','), arrows: c.querySelectorAll('.an-arrow.done, .an-arrow.cur').length }; });
