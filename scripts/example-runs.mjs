@@ -15,7 +15,7 @@ export const RUNS = [
   ['generalisation', ['generalisation.py']], ['model-compare', ['model_compare.py']], ['linear-deeper', ['linear_deeper.py']],
   ['boosting', ['adaboost.py']], ['clustering', ['clustering.py']], ['seeing-data', ['see_data.py']], ['patterns', ['patterns.py']],
   ['backprop', ['autograd.py']], ['nlp-classic', ['text_basics.py']], ['vision-more', ['vision_more.py']], ['gen-more', ['gen_more.py']],
-  ['rl-value', ['rl_value.py']], ['rl-policy', ['rl_policy.py']], ['mcp-basics', ['mcp_messages.py']],
+  ['rl-value', ['rl_value.py']], ['rl-policy', ['rl_policy.py']], ['mcp-basics', ['mcp_messages.py']], ['support-assistant', ['support_assistant.py']],
   ['case-studies', ['copilot_study.py']], ['case-studies', ['ms_permission_rag.py']], ['case-studies', ['fin_metrics.py']],
   ['lora-budget', ['lora_budget.py']], ['lora-train', ['lora_train.py']], ['embed-search', ['semantic_search.py']], ['embed-train', ['retrieval_metrics.py']], ['forecasting', ['forecast_baselines.py']], ['llm-cost', ['llm_cost.py']], ['genai-eval', ['eval_gate.py']], ['model-registry', ['registry.py']], ['causal-ab', ['causal_ab.py']],
   ['search-games', ['search.py']], ['logic-planning', ['logic.py']], ['causal', ['causal.py']], ['bayes', ['bayes.py']],

@@ -1,6 +1,6 @@
 # DEV-AI-01.1 marketing brief: MCP explained (Facebook and Instagram)
 
-Status: draft for owner review, 2026-12-17. No images have been made and nothing has been posted.
+Status: written 2026-12-17 as a draft for owner review. Social status since 2026-12-18: PARTIALLY_PUBLISHED (Post 06, owner-confirmed; see the section at the end).
 
 - **Topic:** MCP (Model Context Protocol) architecture and fundamentals.
 - **Page:** https://www.aimlquickpath.com/lessons/app-mcp is live (LIVE_VERIFIED on 2026-12-18). Posts link to it directly.
@@ -66,7 +66,7 @@ No invented numbers or reach claims, no screenshots from other sites, and images
 - C# SDK server sample: since DEV-AI-REL-01A the build also drives it with the official MCP SDK client (one valid and one refused call) instead of only starting it; see qa/code-status.json for the result.
 
 **CPU, GPU, RAM and VRAM learning points**
-- MCP itself is messages between programs: the examples need any laptop CPU and no GPU.
+- MCP itself is messages between programs: the examples ran on a laptop CPU (Windows 11) with no GPU.
 - A real assistant also runs a model; its memory needs (RAM, or VRAM on a GPU) come from the model, not from MCP. The lesson's hardware panel links to the GPU memory calculator.
 
 **Organic growth recommendations**
@@ -89,9 +89,9 @@ No invented numbers or reach claims, no screenshots from other sites, and images
 **Campaign status: READY FOR MARKETING.** Page status LIVE_VERIFIED since 2026-12-18. Verified address: https://www.aimlquickpath.com/lessons/app-mcp. Release: pull request 29, merge commit 48f09b6, Cloudflare build 05e31b30-b4ad-4c72-b1e2-83fc945f3e0a, Worker version 3f302cde-97cf-45a9-ac7c-83be16ade5b9, deployment a8bfb8bc-eaad-41d9-a298-b5604c71c541. The keywords, hooks, carousel with alt text, reel ideas and Claude's additional organic marketing suggestions above remain valid.
 
 **Hardware learning points (from the page's hardware panel)**
-- The page's panel "Can I run this on my laptop?" says: CPU only, yes (Python 3.10+ standard library or the .NET 10 SDK, any laptop; measured). No model, no paid API, no NVIDIA GPU and no Apple GPU are needed, because MCP is messages between programs, not model maths.
+- The page's panel "Can I run this on my laptop?" says: CPU only, yes (Python 3.10+ standard library or the .NET 10 SDK; measured on Windows 11). No model, no paid API, no NVIDIA GPU and no Apple GPU are needed, because MCP is messages between programs, not model maths.
 - Tested on Windows 11, Intel Core i5-1135G7, 31.7 GB RAM, Intel Iris Xe graphics, no NVIDIA GPU (2026-12-17).
-- Hook: "You can learn MCP on the laptop you already have." A real assistant also runs a model, whose RAM or VRAM needs come from the model; link the GPU memory calculator for that question.
+- Hook: "You can learn MCP on an ordinary laptop: no GPU needed." (tested on one Windows 11 laptop; do not promise every machine) A real assistant also runs a model, whose RAM or VRAM needs come from the model; link the GPU memory calculator for that question.
 
 **Known limitations (say nothing that contradicts them)**
 - Streamable HTTP is explained but was not run; only stdio was run.
@@ -102,3 +102,10 @@ No invented numbers or reach claims, no screenshots from other sites, and images
 - The order data in every example, simulation and image is made up; say so in captions and alt text.
 
 **Posting rules:** link only to the verified address above; post images only after owner approval; no paid promotion (none is approved); no AdSense or advertising claims; every number in a post must come from the page or its tested run.
+
+## Corrections and social status (DEV-AI-01.4, 2026-12-18)
+
+- **Social status:** PARTIALLY_PUBLISHED. Post 06 (Facebook and Instagram, owner-confirmed, date not recorded) introduced MCP, how it works, the Python and C# examples and the hardware needs; do not repeat that introduction. Published posts are recorded only in `docs/marketing/SOCIAL_POST_LOG.md`, and only when the owner confirms them.
+- **Next distinct angle for this page:** "Two kinds of error, two fixes" (a tool error the model can read against a protocol error for your code), as a carousel and then the simulation Reel. The other shared hooks belong to other posts; see "Revised sequence after Post 06" in `docs/MARKETING_RELEASES.md`.
+- **Hardware wording:** Corrected in DEV-AI-01.4 (2026-12-18, PENDING_RELEASE since 2026-12-18 in DEV-AI-REL-02A/02B, not yet live): tested on Windows 11 only; macOS and Linux are expected to work but were not tested. The live page still shows the older panel until then; posts must use this corrected wording.
+- **Removed:** the phrases "any laptop" and "any CPU", which the test evidence does not support, and the instructions written before the release (placeholder links and "use until release" addresses). The dated release paragraphs above are kept as history.

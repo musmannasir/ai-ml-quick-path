@@ -217,7 +217,8 @@ if (doCs) {
 const TWIN_PAIRS = [['case-studies', 'copilot', 'copilot_study.py'], ['case-studies', 'permission-rag', 'ms_permission_rag.py'], ['case-studies', 'fin-metrics', 'fin_metrics.py'],
   ['lora-budget', 'dotnet', 'lora_budget.py'], ['lora-train', 'dotnet', 'lora_train.py'], ['embed-search', 'dotnet', 'semantic_search.py'], ['embed-train', 'metrics', 'retrieval_metrics.py'], ['forecasting', 'dotnet', 'forecast_baselines.py'],
   ['llm-cost', 'dotnet', 'llm_cost.py'], ['genai-eval', 'dotnet', 'eval_gate.py'],
-  ['model-registry', 'dotnet', 'registry.py'], ['causal-ab', 'dotnet', 'causal_ab.py'], ['mcp-basics', 'dotnet', 'mcp_messages.py']];
+  ['model-registry', 'dotnet', 'registry.py'], ['causal-ab', 'dotnet', 'causal_ab.py'], ['mcp-basics', 'dotnet', 'mcp_messages.py'],
+  ['support-assistant', 'dotnet', 'support_assistant.py']];
 if (doCs && status.tools.dotnet && !only.length) {
   const norm = (t) => String(t || '').replace(/\r\n/g, '\n').trim();
   delete status.caseExamples;

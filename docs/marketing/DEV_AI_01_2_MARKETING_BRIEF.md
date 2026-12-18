@@ -1,10 +1,10 @@
 # DEV-AI-01.2 marketing brief: Build your first MCP server in C# and .NET
 
-Status: draft for owner review, 2026-12-17. Release status **LIVE_VERIFIED** (2026-12-18). No images have been made and nothing has been posted.
+Status: written 2026-12-17 as a draft for owner review. Release status **LIVE_VERIFIED** (2026-12-18). Social status: READY FOR MARKETING (no dedicated post confirmed; Post 06 mentioned the Python and C# examples).
 
 - **Content:** new practical tutorial. A C# MCP server built with the official SDK (`ModelContextProtocol` 2.4.1): a tool that validates its own input, a tool with a structured result, a resource, a prompt, stdio transport, and a real MCP client test of 13 checks.
 - **Canonical URL:** https://www.aimlquickpath.com/tutorials/mcp-server-csharp (live, verified 2026-12-18).
-- **Live URLs to use until release:** https://www.aimlquickpath.com/tutorials (tutorial index) or https://www.aimlquickpath.com/lessons/app-frameworks.
+- **Related live pages:** https://www.aimlquickpath.com/lessons/app-mcp and https://www.aimlquickpath.com/tutorials/mcp-server-python (both LIVE_VERIFIED on 2026-12-18).
 - **Audience:** .NET developers who want their own tools inside AI apps (code editors, chat assistants, agents); beginners who know basic C#.
 
 ## Competitive advantages
@@ -12,7 +12,7 @@ Status: draft for owner review, 2026-12-17. Release status **LIVE_VERIFIED** (20
 - A real SDK client tests the server: discovery, valid calls, invalid input, a missing argument, an unknown tool, resources, prompts and clean shutdown.
 - Teaches the details that break real servers: logs must not go to standard output, the SDK does not enforce input rules, and only `McpException` messages reach the model.
 - Security from the start: the signed-in customer comes from the host, never from the model; "not yours" and "not found" give the same answer.
-- Free, no account, no paid API, runs on any laptop CPU.
+- Free, no account, no paid API; tested on a laptop CPU (Windows 11) with no GPU.
 
 ## Keywords (demand not measured)
 - Primary: MCP server C#; build MCP server .NET.
@@ -27,7 +27,7 @@ Status: draft for owner review, 2026-12-17. Release status **LIVE_VERIFIED** (20
 5. "Same server, two protocol versions: 2026-07-28 and the older handshake both pass."
 
 ## Suggested Facebook caption
-Want your own tools inside AI assistants and code editors? Our free step-by-step tutorial builds a Model Context Protocol (MCP) server in C# with the official .NET SDK: a tool that checks its input, a resource, a prompt, and a real client test with 13 passing checks. It runs on any laptop, with no paid API. Link: (live URL above until release)
+Want your own tools inside AI assistants and code editors? Our free step-by-step tutorial builds a Model Context Protocol (MCP) server in C# with the official .NET SDK: a tool that checks its input, a resource, a prompt, and a real client test with 13 passing checks. It was tested on an ordinary Windows laptop with no GPU and needs no paid API. Link: https://www.aimlquickpath.com/tutorials/mcp-server-csharp
 
 ## Instagram carousel (6 slides, 1080x1080)
 | Slide | Text | Alt text |
@@ -54,7 +54,7 @@ Flow diagram of the test client's checks, flow diagram of one tool call through 
 - Python: no Python code in this tutorial. Its Python companion (DEV-AI-01.3, built 2026-12-17) passed the same 13 checks with the official Python SDK; the two tutorials now link to each other.
 
 ## CPU, GPU, RAM and VRAM learning points
-- An MCP server only exchanges messages: any laptop CPU, no GPU, no VRAM.
+- An MCP server only exchanges messages: it ran on a laptop CPU with no GPU and no VRAM.
 - The first build downloads NuGet packages once.
 - The AI app that uses the server runs a model separately; its RAM or VRAM needs come from the model.
 
@@ -78,7 +78,7 @@ Flow diagram of the test client's checks, flow diagram of one tool call through 
 **Campaign status: READY FOR MARKETING.** Page status LIVE_VERIFIED since 2026-12-18. Verified address: https://www.aimlquickpath.com/tutorials/mcp-server-csharp. Release: pull request 29, merge commit 48f09b6, Cloudflare build 05e31b30-b4ad-4c72-b1e2-83fc945f3e0a, Worker version 3f302cde-97cf-45a9-ac7c-83be16ade5b9, deployment a8bfb8bc-eaad-41d9-a298-b5604c71c541. The keywords, hooks, carousel with alt text, reel ideas and Claude's additional organic marketing suggestions above remain valid.
 
 **Hardware learning points (from the page's hardware panel)**
-- The page's panel says: CPU only, yes (the .NET 10 SDK, any laptop; measured). No model, no paid API and no GPU are needed.
+- The page's panel says: CPU only, yes (the .NET 10 SDK; measured on Windows 11). No model, no paid API and no GPU are needed.
 - The first build downloads the NuGet packages once (ModelContextProtocol 2.4.1), so it needs internet access once.
 - Tested on Windows 11, Intel Core i5-1135G7, 31.7 GB RAM, Intel Iris Xe graphics, no NVIDIA GPU (2026-12-17).
 
@@ -91,3 +91,10 @@ Flow diagram of the test client's checks, flow diagram of one tool call through 
 - The order data in every example, simulation and image is made up; say so in captions and alt text.
 
 **Posting rules:** link only to the verified address above; post images only after owner approval; no paid promotion (none is approved); no AdSense or advertising claims; every number in a post must come from the page or its tested run.
+
+## Corrections and social status (DEV-AI-01.4, 2026-12-18)
+
+- **Social status:** READY FOR MARKETING. No dedicated post is confirmed; Post 06 mentioned the Python and C# examples. Published posts are recorded only in `docs/marketing/SOCIAL_POST_LOG.md`, and only when the owner confirms them.
+- **Next distinct angle for this page:** "`[Required]` does not protect your MCP tool: check the input yourself", as a Reel of the C# test run. The other shared hooks belong to other posts; see "Revised sequence after Post 06" in `docs/MARKETING_RELEASES.md`.
+- **Hardware wording:** Corrected in DEV-AI-01.4 (2026-12-18, PENDING_RELEASE since 2026-12-18 in DEV-AI-REL-02A/02B, not yet live): tested on Windows 11 only; macOS and Linux are expected to work but were not tested. The live page still shows the older panel until then; posts must use this corrected wording.
+- **Removed:** the phrases "any laptop" and "any CPU", which the test evidence does not support, and the instructions written before the release (placeholder links and "use until release" addresses). The dated release paragraphs above are kept as history.
