@@ -263,6 +263,8 @@ checks.push(['fnd', 'examples/sim-apps/apps.py', () => {
   out.push(`agent success: 5 steps ${r3(F.agentSuccess(0.9, 5, 0))}, 10 steps ${r3(F.agentSuccess(0.9, 10, 0))}, 10 steps with checks ${r3(F.agentSuccess(0.9, 10, 0.8))}`);
   out.push('patches of 1, 2, 4, 8 pixels give 64, 16, 4, 1 tokens; first patch strengths ' + [2, 4, 8].map((s) => r2(F.patches(s)[0][0])).join(' '));
   for (const g of [[], ['sep'], ['sep', 'approve'], ['sep', 'approve', 'least']]) { const o = F.injection(g); out.push(`attacks that work with guards ${g.join('+') || 'none'}: ${F.ATTACKS.filter((a) => o[a]).join(' ') || 'none'}`); }
+  for (const kase of Object.keys(F.SOV)) for (const [al, gd] of [[true, true], [true, false], [false, true]]) { const v = F.sovRun(kase, al, gd); out.push(`reply ${kase}, retry ${al ? 'on' : 'off'}, retry ${gd ? 'good' : 'bad'}: ${v.stages.join(' ')}, ${v.calls} model call${v.calls === 1 ? '' : 's'}, ${v.outcome}`); }
+  for (const [use, lim, mode] of [[true, 240, 'trim'], [true, 200, 'trim'], [true, 200, 'summary'], [true, 160, 'summary'], [false, 240, 'trim']]) { const v = F.ctxRun(use, lim, mode); out.push(`history ${use ? 'on' : 'off'}, limit ${lim}, ${mode}: ${v.kept} turns kept, ${v.dropped} dropped, summary ${v.summary ? 'yes' : 'no'}, about ${v.total} tokens, follow-up ${v.oid || 'asks which order'}`); }
   out.push(`margin of error at 80%: 20 cases ${r3(F.margin(0.8, 20))}, 100 cases ${r3(F.margin(0.8, 100))}, 500 cases ${r3(F.margin(0.8, 500))}`);
   for (const n of [20, 100, 500]) { const sr = F.sampleRates(n); out.push(`10 test sets of ${n} cases, observed pass rate from ${r2(Math.min(...sr))} to ${r2(Math.max(...sr))}`); }
   const [ga, gb] = F.groups();

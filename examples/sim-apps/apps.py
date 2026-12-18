@@ -7,6 +7,7 @@ Run:  python apps.py
 """
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sim-supervised"))
@@ -201,6 +202,68 @@ def injection(guards):
     return {a: not any(a in STOPS[g] for g in guards) for a in ATTACKS}
 
 
+# ---- structured output: where a model reply is stopped (same rules as examples/support-assistant) ----
+SOV = {"ok": (0, False), "prose": (2, True), "missing": (3, True), "types": (3, True), "cut": (1, True),
+       "refuse": (1, False), "notyours": (4, False), "madeup": (4, False)}
+
+
+def sov_run(case, allow_retry, retry_good):
+    stage, retry = SOV[case]
+    stages = ["pass" if stage == 0 or i + 1 < stage else "fail" if i + 1 == stage else "skipped" for i in range(4)]
+    if stage == 0:
+        return stages, 1, "accepted"
+    if case == "notyours":
+        return stages, 1, "safe answer"
+    if retry and allow_retry:
+        return (stages, 2, "accepted after one retry") if retry_good else (stages, 2, "fallback")
+    return stages, 1, "fallback"
+
+
+# ---- conversation history and the context window (estimates: characters / 4, rounded up) ----
+CTX_SYSTEM = ("You answer questions about this customer's orders only. Reply with JSON matching SupportReply. "
+              "If you do not know which order is meant, ask for the order number. Never invent order details. "
+              "Orders on this account: A-1001 shipped, arrives 22 December; A-1002 processing, no delivery date yet.")
+CTX_TURNS = [("Where is my order A-1001?", "Order A-1001 has been shipped."),
+             ("Do you sell gift cards?", "I can help with orders on this account, such as where an order is or when it arrives."),
+             ("Can I change my address?", "I can help with orders on this account, such as where an order is or when it arrives."),
+             ("Do you ship abroad?", "I can help with orders on this account, such as where an order is or when it arrives.")]
+CTX_QUESTION, CTX_ANSWER = "When will it arrive?", 60
+
+
+def est(text):
+    return math.ceil(len(text) / 4)
+
+
+def ctx_summary(dropped):
+    ids = []
+    for q, a in dropped:
+        for m in re.findall(r"A-\d{4}", q + " " + a):
+            if m not in ids:
+                ids.append(m)
+    return "Summary of earlier turns: " + ("the customer asked about order " + " and ".join(ids) + "." if ids else "no order number was mentioned.")
+
+
+def ctx_run(use_history, limit, mode):
+    turns, dropped, summary = (list(CTX_TURNS) if use_history else []), [], None
+
+    def total():
+        return (est(CTX_SYSTEM) + est(CTX_QUESTION) + CTX_ANSWER + (est(summary) if summary else 0)
+                + sum(est(q) + est(a) for q, a in turns))
+    while turns and total() > limit:
+        dropped.append(turns.pop(0))
+        summary = ctx_summary(dropped) if mode == "summary" else None
+    if summary and total() > limit:
+        summary = None
+    texts = ([summary] if summary else []) + [t for p in turns for t in p] + [CTX_QUESTION]
+    oid = None
+    for t in reversed(texts):
+        found = re.findall(r"A-\d{4}", t)
+        if found:
+            oid = found[-1]
+            break
+    return len(turns), len(dropped), summary, total(), oid
+
+
 # ---- test-set size ----
 def margin(p, n):
     return 1.96 * math.sqrt(p * (1 - p) / n)
@@ -251,6 +314,13 @@ if __name__ == "__main__":
     print("patches of 1, 2, 4, 8 pixels give 64, 16, 4, 1 tokens; first patch strengths " + " ".join("%.2f" % patches(s)[0][0] for s in (2, 4, 8)))
     for guards in ([], ["sep"], ["sep", "approve"], ["sep", "approve", "least"]):
         print("attacks that work with guards %s: %s" % ("+".join(guards) or "none", " ".join(a for a, v in injection(guards).items() if v) or "none"))
+    for case in SOV:
+        for allow, good in ((True, True), (True, False), (False, True)):
+            stages, calls, outcome = sov_run(case, allow, good)
+            print("reply %s, retry %s, retry %s: %s, %d model call%s, %s" % (case, "on" if allow else "off", "good" if good else "bad", " ".join(stages), calls, "" if calls == 1 else "s", outcome))
+    for use, limit, mode in ((True, 240, "trim"), (True, 200, "trim"), (True, 200, "summary"), (True, 160, "summary"), (False, 240, "trim")):
+        kept, dropped, summary, tot, oid = ctx_run(use, limit, mode)
+        print("history %s, limit %d, %s: %d turns kept, %d dropped, summary %s, about %d tokens, follow-up %s" % ("on" if use else "off", limit, mode, kept, dropped, "yes" if summary else "no", tot, oid or "asks which order"))
     print("margin of error at 80%%: 20 cases %.3f, 100 cases %.3f, 500 cases %.3f" % (margin(0.8, 20), margin(0.8, 100), margin(0.8, 500)))
     for n in (20, 100, 500):
         s = sample_rates(n)

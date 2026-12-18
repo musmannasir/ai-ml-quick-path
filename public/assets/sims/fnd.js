@@ -97,5 +97,43 @@
   F.groups = function () { return [[1.0, 51], [0.6, 52]].map(function (g) { var r = lcg(g[1]), out = []; for (var k = 0; k < 200; k++) out.push([k % 2, (k % 2) * g[0] + 0.6 * gauss(r)]); return out; }); };
   F.fairMetrics = function (g, thr) { var tp = 0, pos = 0, sel = 0, ok = 0; g.forEach(function (e) { if (e[0] === 1) pos++; if (e[1] >= thr) sel++; if (e[0] === 1 && e[1] >= thr) tp++; if ((e[1] >= thr) === (e[0] === 1)) ok++; }); return { sel: sel / g.length, tpr: tp / pos, acc: ok / g.length }; };
 
+  // ---- structured output: where a model reply is stopped (same rules as examples/support-assistant) ----
+  // stage: where the reply fails (0 none, 1 received, 2 parse, 3 schema, 4 business); retry: whether one retry can help.
+  F.SOV = {
+    ok: { stage: 0, retry: false, why: '' },
+    prose: { stage: 2, retry: true, why: 'not valid JSON (text around the object)' },
+    missing: { stage: 3, retry: true, why: 'missing required fields' },
+    types: { stage: 3, retry: true, why: 'wrong type or a value that is not allowed' },
+    cut: { stage: 1, retry: true, why: 'incomplete: cut off at the length limit' },
+    refuse: { stage: 1, retry: false, why: 'the model refused' },
+    notyours: { stage: 4, retry: false, why: 'the order is not on the signed-in account' },
+    madeup: { stage: 4, retry: false, why: 'the status contradicts the order record' }
+  };
+  F.SOV_STAGES = ['Reply received complete', 'Parses as JSON', 'Matches the schema', 'Passes business rules'];
+  F.sovRun = function (kase, allowRetry, retryGood) {
+    var c = F.SOV[kase], stages = F.SOV_STAGES.map(function (_, i) { return c.stage === 0 || i + 1 < c.stage ? 'pass' : i + 1 === c.stage ? 'fail' : 'skipped'; });
+    if (c.stage === 0) return { stages: stages, calls: 1, outcome: 'accepted', shown: 'model' };
+    if (kase === 'notyours') return { stages: stages, calls: 1, outcome: 'safe answer', shown: 'safe' };
+    if (c.retry && allowRetry) return retryGood ? { stages: stages, calls: 2, outcome: 'accepted after one retry', shown: 'model' } : { stages: stages, calls: 2, outcome: 'fallback', shown: 'fallback' };
+    return { stages: stages, calls: 1, outcome: 'fallback', shown: 'fallback' };
+  };
+
+  // ---- conversation history and the context window (estimates: characters / 4, rounded up) ----
+  F.CTX_SYSTEM = "You answer questions about this customer's orders only. Reply with JSON matching SupportReply. If you do not know which order is meant, ask for the order number. Never invent order details. Orders on this account: A-1001 shipped, arrives 22 December; A-1002 processing, no delivery date yet.";
+  F.CTX_TURNS = [['Where is my order A-1001?', 'Order A-1001 has been shipped.'], ['Do you sell gift cards?', 'I can help with orders on this account, such as where an order is or when it arrives.'], ['Can I change my address?', 'I can help with orders on this account, such as where an order is or when it arrives.'], ['Do you ship abroad?', 'I can help with orders on this account, such as where an order is or when it arrives.']];
+  F.CTX_QUESTION = 'When will it arrive?';
+  F.CTX_ANSWER = 60;
+  F.est = function (t) { return Math.ceil(t.length / 4); };
+  F.ctxSummary = function (dropped) { var ids = []; dropped.forEach(function (t) { (t[0] + ' ' + t[1]).replace(/A-\d{4}/g, function (m) { if (ids.indexOf(m) < 0) ids.push(m); return m; }); }); return 'Summary of earlier turns: ' + (ids.length ? 'the customer asked about order ' + ids.join(' and ') + '.' : 'no order number was mentioned.'); };
+  F.ctxRun = function (useHistory, limit, mode) {
+    var turns = useHistory ? F.CTX_TURNS.slice() : [], dropped = [], summary = null;
+    var total = function () { var t = F.est(F.CTX_SYSTEM) + F.est(F.CTX_QUESTION) + F.CTX_ANSWER + (summary ? F.est(summary) : 0); turns.forEach(function (p) { t += F.est(p[0]) + F.est(p[1]); }); return t; };
+    while (turns.length && total() > limit) { dropped.push(turns.shift()); summary = mode === 'summary' ? F.ctxSummary(dropped) : null; }
+    if (summary && total() > limit) summary = null;
+    var texts = (summary ? [summary] : []).concat([].concat.apply([], turns)).concat([F.CTX_QUESTION]), oid = null;
+    for (var k = texts.length - 1; k >= 0 && !oid; k--) { var m = texts[k].match(/A-\d{4}/g); if (m) oid = m[m.length - 1]; }
+    return { kept: turns.length, dropped: dropped.length, summary: summary, total: total(), fits: total() <= limit, oid: oid };
+  };
+
   Q.logic.fnd = F;
 })();
